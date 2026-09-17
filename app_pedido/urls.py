@@ -1,46 +1,45 @@
 from django.urls import path
 from django.http import HttpResponse
 
-def vista(request):
-    return HttpResponse("""
-    <!DOCTYPE html><html><head><meta charset="utf-8"><title>Pedido</title>
+urlpatterns = [
+    path('', lambda request: HttpResponse("""
+    <!DOCTYPE html><html><head><meta charset="utf-8"><title>Envíos</title>
     <style>
       *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
       body{min-height:100vh;display:flex;justify-content:center;align-items:center;
-        background:linear-gradient(135deg,#00261a,#000f08);color:#fff;overflow:hidden;}
+        background:linear-gradient(135deg,#004d40,#001a14);color:#fff;overflow:hidden;}
       .card{text-align:center;padding:70px 80px;border-radius:28px;
-        background:rgba(52,211,153,0.07);backdrop-filter:blur(20px);
-        border:1px solid rgba(52,211,153,0.3);box-shadow:0 0 60px rgba(52,211,153,0.25);
+        background:rgba(0,230,118,0.07);backdrop-filter:blur(20px);
+        border:1px solid rgba(0,230,118,0.3);box-shadow:0 0 60px rgba(0,230,118,0.25);
         animation:aparecer 1s ease, flotar 5s ease-in-out infinite;}
       @keyframes aparecer{from{opacity:0;transform:scale(0.85);}to{opacity:1;transform:scale(1);}}
       @keyframes flotar{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
       .emoji{font-size:5rem;display:block;margin-bottom:15px;
-        filter:drop-shadow(0 0 30px #34D399);animation:latir 1.8s ease-in-out infinite;}
-      @keyframes latir{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+        filter:drop-shadow(0 0 30px #00e676);animation:latir 1.5s ease-in-out infinite;}
+      @keyframes latir{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
       h1{font-size:3.2rem;margin-bottom:10px;
-        background:linear-gradient(90deg,#34D399,#10B981,#34D399);
+        background:linear-gradient(90deg,#69f0ae,#00e676,#69f0ae);
         background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
         animation:brillo 3s linear infinite;}
       @keyframes brillo{to{background-position:200% center;}}
       .linea{width:90px;height:4px;margin:20px auto;border-radius:4px;
-        background:linear-gradient(90deg,#34D399,#10B981);}
+        background:linear-gradient(90deg,#69f0ae,#00e676);}
       p{font-size:1.2rem;opacity:0.9;margin-bottom:12px;line-height:1.6;}
       .bye{font-style:italic;opacity:0.65;font-size:1rem;
-        padding-top:20px;border-top:1px solid rgba(52,211,153,0.2);}
+        padding-top:20px;border-top:1px solid rgba(0,230,118,0.2);}
       a{display:inline-block;margin-top:25px;padding:12px 32px;border-radius:50px;
-        background:linear-gradient(90deg,#34D399,#10B981);color:#000;font-weight:700;
+        background:linear-gradient(90deg,#69f0ae,#00e676);color:#000;font-weight:700;
         text-decoration:none;transition:.3s;}
-      a:hover{transform:scale(1.08);box-shadow:0 0 30px #34D399;}
+      a:hover{transform:scale(1.08);box-shadow:0 0 30px #00e676;}
     </style></head><body>
       <div class="card">
-        <span class="emoji">📦</span>
-        <h1>Pedido</h1>
+        <span class="emoji">🚚</span>
+        <h1>Envíos</h1>
         <div class="linea"></div>
-        <p>Bienvenido al corazón del sistema: <b>los pedidos</b>. 💚</p>
-        <p class="bye">👋 ¡Pedido gestionado con éxito! Hasta la próxima orden.</p>
+        <p>¡Bienvenido al módulo de <b>Envíos</b>! Tu paquete en camino en tiempo récord. 📦</p>
+        <p class="bye">👋 Rastrea tus envíos en tiempo real.</p>
         <a href="/">← Inicio</a>
       </div>
     </body></html>
-    """)
-
-urlpatterns = [path('', vista)]
+    """)),
+]

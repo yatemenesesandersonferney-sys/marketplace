@@ -1,8 +1,8 @@
 from django.urls import path
 from django.http import HttpResponse
 
-def vista(request):
-    return HttpResponse("""
+urlpatterns = [
+    path('', lambda request: HttpResponse("""
     <!DOCTYPE html><html><head><meta charset="utf-8"><title>Calificación</title>
     <style>
       *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
@@ -41,6 +41,5 @@ def vista(request):
         <a href="/">← Inicio</a>
       </div>
     </body></html>
-    """)
-
-urlpatterns = [path('', vista)]
+    """)),
+]
