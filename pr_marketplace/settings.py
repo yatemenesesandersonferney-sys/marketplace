@@ -37,6 +37,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    'app_administrador',
+    'app_calificacion',
+    'app_cliente',
+    'app_detalle_pedido',
+    'app_envio',
+    'app_pedido',
+    'app_producto',
+    'app_repartidor',
+    'app_usuario',
+    'app_vendedor',
 ]
 
 MIDDLEWARE = [
@@ -49,12 +60,12 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = 'pr_marketplace.urls'
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'pr_marketplace' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -66,7 +77,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = 'pr_marketplace.wsgi.application'
 
 
 # Database

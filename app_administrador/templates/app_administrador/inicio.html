@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saludo Dashboard</title>
+    <!-- Importamos una fuente moderna similar a la de la imagen -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-red: #dc2626; /* Rojo del botón Admin */
+            --primary-red-light: #fee2e2;
+            --blue-light: #eff6ff;
+            --blue-icon: #3b82f6;
+            --green-light: #f0fdf4;
+            --green-icon: #22c55e;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Contenedor principal simulando el panel */
+        .dashboard-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 24px 32px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Barra superior (Header) */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 24px;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            background-color: #facc15; /* Amarillo del logo */
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .badge-admin {
+            background-color: var(--primary-red-light);
+            color: var(--primary-red);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .header-actions {
+            color: var(--text-muted);
+            font-size: 20px;
+            display: flex;
+            gap: 16px;
+            cursor: pointer;
+        }
+
+        /* Sección de Saludo */
+        .greeting-section {
+            margin-bottom: 32px;
+        }
+
+        .greeting-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 8px 0;
+        }
+
+        .greeting-subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Tarjetas de resumen (para dar el toque visual de la imagen) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            border: 1px solid #f1f5f9;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: #ffffff;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .icon-blue { background-color: var(--blue-light); color: var(--blue-icon); }
+        .icon-green { background-color: var(--green-light); color: var(--green-icon); }
+
+        .stat-info p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .stat-info h3 {
+            margin: 4px 0 0 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Pestañas de navegación (Tabs) */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab.active {
+            background-color: var(--primary-red);
+            color: white;
+            font-weight: 600;
+        }
+
+        .tab:not(.active):hover {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- Barra Superior con Logo -->
+        <div class="top-bar">
+            <div class="brand-section">
+                <div class="logo-placeholder">⚡</div>
+                <h1 class="brand-title">MarketExpress</h1>
+                <span class="badge-admin">Admin</span>
+            </div>
+            <div class="header-actions">
+                <span>🏠</span>
+                <span>➡️</span>
+            </div>
+        </div>
+
+        <!-- Sección del Saludo -->
+        <div class="greeting-section">
+            <h2 class="greeting-title">¡Hola, Anderson! 👋</h2>
+            <p class="greeting-subtitle">Bienvenido de nuevo al Backoffice SuperAdmin. Aquí tienes el resumen de hoy.</p>
+        </div>
+
+        <!-- Tarjetas de resumen (simulando la parte de abajo) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">👥</div>
+                <div class="stat-info">
+                    <p>Usuarios</p>
+                    <h3>4</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-green">🏪</div>
+                <div class="stat-info">
+                    <p>Vendedores</p>
+                    <h3>1</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestañas de navegación -->
+        <div class="tabs-container">
+            <div class="tab active">👥 Usuarios</div>
+            <div class="tab">📋 Aprobaciones</div>
+            <div class="tab">⚠️ Moderación</div>
+            <div class="tab">📈 Analítica</div>
+        </div>
+
+    </div>
+
+</body>
+</html>

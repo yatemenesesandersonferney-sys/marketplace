@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saludo de Cliente</title>
+    <!-- Importamos la fuente moderna -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            /* Colores para el badge de Cliente (Azul) */
+            --client-blue: #0284c7;
+            --client-blue-light: #e0f2fe;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        /* Contenedor principal (la tarjeta blanca) */
+        .dashboard-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 32px 40px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Barra superior (Header) */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 32px;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            background-color: #facc15; /* Amarillo del logo */
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* El badge ahora es azul y dice Cliente */
+        .badge-client {
+            background-color: var(--client-blue-light);
+            color: var(--client-blue);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .header-actions {
+            color: var(--text-muted);
+            font-size: 20px;
+            display: flex;
+            gap: 16px;
+            cursor: pointer;
+        }
+
+        /* Sección de Saludo */
+        .greeting-section {
+            text-align: center; 
+            padding: 20px 0;
+        }
+
+        .greeting-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 12px 0;
+        }
+
+        .greeting-subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Animación de la mano */
+        .wave {
+            display: inline-block;
+            animation: wave-animation 2.5s infinite;
+            transform-origin: 70% 70%;
+        }
+
+        @keyframes wave-animation {
+            0% { transform: rotate( 0.0deg) }
+            10% { transform: rotate(14.0deg) }
+            20% { transform: rotate(-8.0deg) }
+            30% { transform: rotate(14.0deg) }
+            40% { transform: rotate(-4.0deg) }
+            50% { transform: rotate(10.0deg) }
+            60% { transform: rotate( 0.0deg) }
+            100% { transform: rotate( 0.0deg) }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- Barra Superior -->
+        <div class="top-bar">
+            <div class="brand-section">
+                <div class="logo-placeholder">⚡</div>
+                <h1 class="brand-title">MarketExpress</h1>
+                <!-- Aquí está el cambio a Cliente -->
+                <span class="badge-client">Cliente</span>
+            </div>
+            <div class="header-actions">
+                <span>🏠</span>
+                <span>➡️</span>
+            </div>
+        </div>
+
+        <!-- Saludo para el Cliente -->
+        <div class="greeting-section">
+            <h2 class="greeting-title">¡Hola, Anderson! <span class="wave">👋</span></h2>
+            <p class="greeting-subtitle">Bienvenido a tu cuenta de MarketExpress.<br>¿Qué te gustaría pedir hoy?</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

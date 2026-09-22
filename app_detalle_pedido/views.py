@@ -1,3 +1,4 @@
 from django.shortcuts import render
 
-# Create your views here.
+def inicio_detalle_pedido(request):
+    return render(request, 'app_detalle_pedido/inicio.html')

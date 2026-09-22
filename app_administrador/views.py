@@ -1,3 +1,4 @@
 from django.shortcuts import render
 
-# Create your views here.
+def inicio_administrador(request):
+    return render(request, 'app_administrador/inicio.html')
