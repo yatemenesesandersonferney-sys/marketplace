@@ -1,0 +1,19 @@
+{% extends "app_cliente/base.html" %}
+{% block titulo %}Editar perfil · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="encabezado-pagina"><p class="eyebrow">TU CUENTA</p><h1>Editar perfil</h1></section>
+<section class="tarjeta auth-tarjeta">
+    {% if cliente.Foto_perfil %}<div class="avatar-perfil"><img src="{{ cliente.Foto_perfil.url }}" alt="Foto actual"></div>{% else %}<div class="avatar-perfil avatar-camara">📷</div>{% endif %}
+    <form method="post" enctype="multipart/form-data" class="formulario">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="campo">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <button class="boton boton-azul boton-ancho" type="submit">Guardar cambios</button>
+    </form>
+</section>
+{% endblock %}

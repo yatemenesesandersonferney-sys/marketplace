@@ -1,0 +1,36 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mis pedidos · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="encabezado-pagina">
+    <p class="eyebrow">TU ACTIVIDAD</p>
+    <h1>Mis pedidos</h1>
+    <p class="texto-suave">Consulta el estado y seguimiento de tus compras.</p>
+</section>
+<section class="lista-pedidos">
+    {% for pedido in pedidos %}
+        <article class="tarjeta pedido-tarjeta">
+            <div class="pedido-cabecera">
+                <div><span class="texto-suave">Pedido #{{ pedido.Id_pedido }}</span><h2>{{ pedido.Fecha }}</h2></div>
+                <span class="estado-pedido">{{ pedido.Estado }}</span>
+            </div>
+            <div class="pedido-resumen">
+                {% for detalle in pedido.detalles.all %}
+                    <p>{{ detalle.Cantidad }} × {{ detalle.Id_producto.Nom }}</p>
+                {% endfor %}
+            </div>
+            <div class="pedido-pie">
+                <strong>{{ pedido.Total|cop }}</strong>
+                <a class="boton boton-azul boton-pequeno" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>
+                {% if pedido.Estado == "Entregado" %}<a class="boton boton-claro boton-pequeno" href="{% url 'calificacion:crear' pedido.Id_pedido %}">Calificar entrega</a>{% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <section class="estado-vacio tarjeta">
+            <span aria-hidden="true">▤</span><h2>Aún no tienes pedidos</h2>
+            <p>Tus compras aparecerán aquí para que puedas seguirlas.</p>
+            <a class="boton boton-azul" href="{% url 'cliente:inicio' %}">Explorar productos</a>
+        </section>
+    {% endfor %}
+</section>
+{% endblock %}

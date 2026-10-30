@@ -1,0 +1,17 @@
+{% extends "app_cliente/base.html" %}
+{% block titulo %}Mi perfil · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="encabezado-pagina">
+    <p class="eyebrow">TU CUENTA</p><h1>Mi perfil</h1>
+</section>
+<section class="tarjeta perfil-tarjeta">
+    <div class="avatar-perfil">
+        {% if cliente.Foto_perfil %}<img src="{{ cliente.Foto_perfil.url }}" alt="Foto de {{ usuario.Nombre }}">{% else %}<span>{{ usuario.get_short_name|first|upper }}</span>{% endif %}
+    </div>
+    <h2>{{ usuario.Nombre }}</h2>
+    <p>{{ usuario.Correo }}</p>
+    <p>{{ usuario.Telefono }}</p>
+    <p>{{ cliente.Dire }}</p>
+    <a class="boton boton-azul" href="{% url 'cliente:editar_perfil' %}">Editar perfil</a>
+</section>
+{% endblock %}

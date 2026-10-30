@@ -1,0 +1,25 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Seguimiento · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="encabezado-pagina">
+    <p class="eyebrow">PEDIDO #{{ pedido.Id_pedido }}</p>
+    <h1>Seguimiento de tu pedido</h1>
+    <p class="texto-suave">{{ pedido.envio.Direccion_Entrega }}</p>
+</section>
+<section class="tarjeta seguimiento-tarjeta">
+    <ol class="linea-tiempo">
+        {% for estado in estados %}
+            <li class="{% if forloop.counter0 <= paso_actual %}completado{% endif %}">
+                <span class="punto-tiempo"></span><span>{{ estado }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+    <div class="detalle-seguimiento">
+        <div><span>Estado actual</span><strong>{{ pedido.Estado }}</strong></div>
+        <div><span>Total del pedido</span><strong>{{ pedido.Total|cop }}</strong></div>
+        <div><span>Código de entrega</span><strong>{{ pedido.Codigo_entrega }}</strong></div>
+    </div>
+    <a class="boton boton-azul" href="{{ mapa_url }}" target="_blank" rel="noopener noreferrer">Ver dirección en el mapa</a>
+</section>
+{% endblock %}

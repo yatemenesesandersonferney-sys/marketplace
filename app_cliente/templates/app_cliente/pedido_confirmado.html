@@ -1,0 +1,19 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Pedido confirmado · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="confirmacion tarjeta">
+    <span class="confirmacion-icono">✓</span>
+    <p class="eyebrow">COMPRA EXITOSA</p>
+    <h1>¡Pedido confirmado!</h1>
+    <p class="texto-suave">Tu pedido #{{ pedido.Id_pedido }} está en estado {{ pedido.Estado }}.</p>
+    <div class="codigo-entrega">Código de entrega <strong>{{ pedido.Codigo_entrega }}</strong></div>
+    <div class="confirmacion-datos">
+        <p><span>Total</span><strong>{{ pedido.Total|cop }}</strong></p>
+        <p><span>Envío</span><strong>{{ pedido.envio.Costo_Envio|cop }}</strong></p>
+        <p><span>Dirección</span><strong>{{ pedido.envio.Direccion_Entrega }}</strong></p>
+    </div>
+    <a class="boton boton-azul" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>
+    <a class="enlace-azul" href="{{ mapa_url }}" target="_blank" rel="noopener noreferrer">Abrir dirección en el mapa</a>
+</section>
+{% endblock %}

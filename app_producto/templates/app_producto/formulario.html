@@ -1,0 +1,5 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}{{ titulo }} | MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_producto/css/producto.css' %}">{% endblock %}
+{% block contenido %}<main class="panel form-panel"><a href="{% url 'producto:inicio' %}">← Volver al catálogo</a><h1>{{ titulo }}</h1><form method="post" enctype="multipart/form-data" class="form-grid">{% csrf_token %}{{ form.as_p }}<button type="submit">Guardar producto</button></form></main>{% endblock %}

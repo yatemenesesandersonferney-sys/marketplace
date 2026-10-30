@@ -1,0 +1,191 @@
+import re
+from pathlib import Path
+
+from django import forms
+from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from PIL import Image, UnidentifiedImageError
+
+from app_usuario.models import Usuario
+
+
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def clean_colombian_phone(value):
+    digits = re.sub(r"\D", "", value)
+    if digits.startswith("57") and len(digits) == 12:
+        digits = digits[2:]
+    if len(digits) != 10 or not digits.startswith("3"):
+        raise ValidationError(
+            "Ingresa un celular colombiano válido, por ejemplo 300 000 0000."
+        )
+    return digits
+
+
+def validate_registration_image(uploaded):
+    if uploaded.size > MAX_IMAGE_SIZE:
+        raise ValidationError("La imagen no puede superar los 5 MB.")
+    if Path(uploaded.name).suffix.lower() not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ValidationError("Usa una imagen JPG, PNG o WEBP.")
+    try:
+        uploaded.seek(0)
+        with Image.open(uploaded) as image:
+            if image.format not in {"JPEG", "PNG", "WEBP"}:
+                raise ValidationError("Usa una imagen JPG, PNG o WEBP.")
+            image.verify()
+    except (
+        Image.DecompressionBombError,
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+    ) as error:
+        raise ValidationError("El archivo no es una imagen válida.") from error
+    finally:
+        uploaded.seek(0)
+
+
+def registration_image_field(label, required=False):
+    return forms.ImageField(
+        label=label,
+        required=required,
+        validators=[validate_registration_image],
+        widget=forms.ClearableFileInput(
+            attrs={"accept": ".jpg,.jpeg,.png,.webp"}
+        ),
+    )
+
+
+class RegistroForm(forms.Form):
+    ROLES = (
+        ("cliente", "Cliente"),
+        ("vendedor", "Vendedor"),
+        ("repartidor", "Repartidor"),
+    )
+    role = forms.ChoiceField(
+        choices=ROLES,
+        label="Tipo de cuenta",
+        widget=forms.HiddenInput(),
+    )
+    nombre = forms.CharField(max_length=100, label="Nombre completo")
+    nombre_negocio = forms.CharField(max_length=100, label="Nombre del negocio")
+    calle = forms.CharField(max_length=150, label="Calle")
+    numero = forms.CharField(max_length=20, label="Número")
+    ciudad = forms.CharField(max_length=80, label="Ciudad")
+    telefono = forms.CharField(max_length=20, label="Teléfono")
+    correo = forms.EmailField(max_length=100, label="Correo electrónico")
+    contrasena = forms.CharField(
+        min_length=8,
+        widget=forms.PasswordInput,
+        label="Contraseña",
+    )
+    direccion = forms.CharField(max_length=200, label="Dirección de entrega")
+    foto_perfil = registration_image_field("Foto de perfil")
+    rut_imagen = registration_image_field("Foto del RUT/NIT", required=True)
+    documento_imagen = registration_image_field(
+        "Foto de documento de identidad", required=True
+    )
+    tipo_vehiculo = forms.ChoiceField(
+        choices=(
+            ("", "Selecciona un vehículo"),
+            ("moto", "Moto"),
+            ("bicicleta", "Bicicleta"),
+            ("carro", "Carro"),
+        ),
+        label="Tipo de vehículo",
+    )
+    placa = forms.CharField(max_length=20, required=False, label="Placa")
+
+    CAMPOS_POR_ROL = {
+        "cliente": {
+            "role", "nombre", "telefono", "correo", "contrasena",
+            "direccion",
+        },
+        "vendedor": {
+            "role", "nombre_negocio", "calle", "numero", "ciudad",
+            "telefono", "correo", "contrasena", "foto_perfil",
+            "rut_imagen",
+        },
+        "repartidor": {
+            "role", "nombre", "telefono", "correo", "contrasena",
+            "foto_perfil", "documento_imagen", "tipo_vehiculo", "placa",
+        },
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        selected_role = (
+            self.data.get("role")
+            if self.is_bound
+            else self.initial.get("role", "cliente")
+        )
+        self.selected_role = (
+            selected_role
+            if selected_role in self.CAMPOS_POR_ROL
+            else "cliente"
+        )
+        for field_name in set(self.fields) - self.CAMPOS_POR_ROL[self.selected_role]:
+            self.fields.pop(field_name)
+        if "role" in self.fields:
+            self.fields["role"].initial = self.selected_role
+
+    def clean_telefono(self):
+        return clean_colombian_phone(self.cleaned_data["telefono"])
+
+    def clean_correo(self):
+        correo = self.cleaned_data["correo"].strip().lower()
+        if Usuario.objects.filter(Correo__iexact=correo).exists():
+            raise ValidationError("Ya existe una cuenta con este correo.")
+        return correo
+
+    def clean_contrasena(self):
+        contrasena = self.cleaned_data["contrasena"]
+        user = Usuario(
+            Correo=self.data.get("correo", ""),
+            Nombre=self.data.get("nombre", "")
+            or self.data.get("nombre_negocio", ""),
+        )
+        validate_password(contrasena, user=user)
+        return contrasena
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if (
+            self.selected_role == "repartidor"
+            and cleaned_data.get("tipo_vehiculo") in {"moto", "carro"}
+            and not cleaned_data.get("placa", "").strip()
+        ):
+            self.add_error("placa", "La placa es obligatoria para este vehículo.")
+        return cleaned_data
+
+
+class LoginForm(forms.Form):
+    correo = forms.EmailField(max_length=100, label="Correo electrónico")
+    contrasena = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+    )
+
+
+class RecuperarContrasenaForm(forms.Form):
+    correo = forms.EmailField(max_length=100, label="Correo electrónico")
+
+
+class RestablecerContrasenaForm(forms.Form):
+    contrasena = forms.CharField(
+        min_length=8,
+        widget=forms.PasswordInput,
+        label="Nueva contraseña",
+    )
+    confirmar = forms.CharField(
+        min_length=8,
+        widget=forms.PasswordInput,
+        label="Confirmar contraseña",
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("contrasena") != cleaned_data.get("confirmar"):
+            self.add_error("confirmar", "Las contraseñas no coinciden.")
+        return cleaned_data

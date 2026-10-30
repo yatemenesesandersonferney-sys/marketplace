@@ -1,0 +1,38 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Finalizar compra · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="encabezado-pagina">
+    <p class="eyebrow">ÚLTIMO PASO</p>
+    <h1>Finalizar compra</h1>
+    <p class="texto-suave">Confirma la dirección y el medio de pago.</p>
+</section>
+<div class="disposicion-carrito">
+    <section class="tarjeta panel-checkout">
+        <h2>Dirección de entrega</h2>
+        <p>{{ direccion }}</p>
+        <a class="enlace-azul" href="{% url 'cliente:editar_perfil' %}">Editar mi dirección</a>
+        <h2 class="separador-titulo">Medio de pago</h2>
+        <form method="post" action="{% url 'cliente:confirmar_pago' %}">
+            {% csrf_token %}
+            <fieldset class="opciones-pago">
+                <legend class="sr-only">Selecciona un medio de pago</legend>
+                {% for metodo in metodos_pago %}
+                    <label class="opcion-pago"><input type="radio" name="metodo_pago" value="{{ metodo }}" {% if forloop.first %}checked{% endif %}> <span>{{ metodo }}</span></label>
+                {% endfor %}
+            </fieldset>
+            <button class="boton boton-verde boton-ancho" type="submit">Confirmar pago</button>
+        </form>
+    </section>
+    <aside class="tarjeta resumen-carrito">
+        <h2>Tu pedido</h2>
+        {% for item in items %}
+            <div class="fila-total"><span>{{ item.producto.Nom }} × {{ item.cantidad }}</span><strong>{{ item.subtotal|cop }}</strong></div>
+        {% endfor %}
+        <div class="fila-total"><span>Subtotal</span><strong>{{ subtotal|cop }}</strong></div>
+        <div class="fila-total"><span>IVA (19%)</span><strong>{{ impuestos|cop }}</strong></div>
+        <div class="fila-total"><span>Envío</span><strong>{% if costo_envio %}{{ costo_envio|cop }}{% else %}<span class="texto-verde">Gratis</span>{% endif %}</strong></div>
+        <div class="fila-total total-final"><span>Total</span><strong>{{ total|cop }}</strong></div>
+    </aside>
+</div>
+{% endblock %}

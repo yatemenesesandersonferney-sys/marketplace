@@ -1,0 +1,29 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Ingresar · MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
+{% block contenido %}
+<main class="auth-contenedor">
+    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
+    <section class="tarjeta auth-tarjeta">
+        <span class="auth-icono" aria-hidden="true">🏪</span>
+        <p class="eyebrow">QUÉ BUENO TENERTE DE VUELTA</p>
+        <h1>Inicia sesión</h1>
+        <p class="texto-suave">Ingresa para continuar con tus compras.</p>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% for field in form %}
+                <div class="campo">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="boton boton-azul boton-ancho" type="submit">Iniciar sesión</button>
+        </form>
+        <a class="enlace-azul enlace-recuperar" href="{% url 'usuario:recuperar' %}">¿Olvidaste tu contraseña?</a>
+        <p class="texto-centro">¿Aún no tienes cuenta? <a class="enlace-azul" href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crear cuenta</a></p>
+    </section>
+</main>
+{% endblock %}

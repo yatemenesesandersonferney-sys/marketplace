@@ -1,0 +1,7 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Pagos | MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_pago/css/pago.css' %}">{% endblock %}
+{% block contenido %}
+<main class="panel panel-pago"><header class="panel-header"><div><p class="eyebrow">MarketExpress</p><h1>Pagos</h1><p>Registro de transacciones.</p></div><a href="{% url 'administrador:inicio' %}">Panel administrador</a></header><div class="table-scroll"><table><thead><tr><th>Pago</th><th>Método</th><th>Fecha</th><th>Valor</th><th>Pedido</th></tr></thead><tbody>{% for pago in pagos %}<tr><td>#{{ pago.pk }}</td><td>{{ pago.Met }}</td><td>{{ pago.Fec }}</td><td>${{ pago.Val|floatformat:0 }}</td><td>{% if pago.pedido %}#{{ pago.pedido.pk }}{% else %}Sin pedido{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No hay pagos registrados.</td></tr>{% endfor %}</tbody></table></div></main>
+{% endblock %}

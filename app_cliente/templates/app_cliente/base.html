@@ -1,0 +1,47 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
+{% block contenido %}
+{% if request.user.is_authenticated %}
+<header class="header-cliente">
+    <a class="marca" href="{% url 'cliente:inicio' %}">
+        <span class="logo-caja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/></svg></span>
+        <span>MarketExpress<small>Cliente · Comprar</small></span>
+    </a>
+    <nav class="acciones-header" aria-label="Navegación principal">
+        <a class="icono-header notificacion-link" href="{% url 'cliente:pedidos' %}" aria-label="Mis pedidos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
+        <a class="icono-header" href="{% url 'cliente:perfil' %}" aria-label="Mi perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+        <a class="icono-header carrito-link" href="{% url 'cliente:carrito' %}" aria-label="Carrito"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11h10.9l2-8H6M9 20h.01M17 20h.01"/></svg><span class="badge-numero">{{ carrito_cantidad }}</span></a>
+        <a class="icono-header escudo-admin" href="{% url 'administrador:acceso' %}" aria-label="Administración"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/></svg></a>
+        <a class="icono-header" href="{% url 'inicio_principal' %}" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-7v-6h-4v6H3z"/></svg></a>
+        <form method="post" action="{% url 'usuario:logout' %}">
+            {% csrf_token %}
+            <button class="icono-header enlace-header" type="submit" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button>
+        </form>
+    </nav>
+</header>
+<div class="promo"><div class="promo-interior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V4h6l11 9ZM7 8h.01"/></svg><span>Envío gratis en compras superiores a $100.000</span><span class="promo-separador">·</span><span>Ofertas en productos seleccionados</span></div></div>
+<nav class="pestanas-cliente" aria-label="Secciones de cliente">
+    <a href="{% url 'cliente:inicio' %}" class="{% if request.resolver_match.url_name == 'inicio' %}activa{% endif %}">Explorar</a>
+    <a href="{% url 'cliente:pedidos' %}" class="{% if request.resolver_match.url_name == 'pedidos' %}activa{% endif %}">Mis pedidos</a>
+</nav>
+{% else %}
+<header class="header-publico">
+    <a class="marca" href="{% url 'inicio_principal' %}">
+        <span class="logo-caja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/></svg></span><span>MarketExpress</span>
+    </a>
+    <nav class="acciones-publicas">
+        <a href="{% url 'register' %}?role=vendedor">Vende con nosotros</a>
+        <a href="{% url 'register' %}?role=repartidor">Reparte con nosotros</a>
+        <a class="enlace-azul" href="{% url 'usuario:login' %}">Ingresar</a>
+        <a class="boton boton-azul boton-pequeno" href="{% url 'register' %}">Crear cuenta</a>
+        <a class="icono-header escudo-admin" href="{% url 'administrador:acceso' %}" aria-label="Administración"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/></svg></a>
+    </nav>
+</header>
+<div class="promo"><div class="promo-interior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V4h6l11 9ZM7 8h.01"/></svg><span>Envío gratis en compras superiores a $100.000</span><span class="promo-separador">·</span><span>Ofertas en productos seleccionados</span></div></div>
+{% endif %}
+<main class="contenedor-principal">
+    {% block cliente_contenido %}{% endblock %}
+</main>
+<footer class="pie-pagina">MarketExpress · Compra fácil, recibe en casa</footer>
+{% endblock %}

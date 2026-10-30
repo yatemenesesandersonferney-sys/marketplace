@@ -1,0 +1,23 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Mi negocio | MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_vendedor/css/vendedor.css' %}">{% endblock %}
+{% block contenido %}
+<main class="panel panel-vendedor">
+    <header class="panel-header">
+        <div><p class="eyebrow">MarketExpress</p><h1>Mi negocio</h1><p>Actualiza los datos visibles de {{ vendedor.Nom_Nego }}.</p></div>
+        <a class="button-link" href="{% url 'vendedor:inicio' %}">Volver al panel</a>
+    </header>
+    <form method="post" enctype="multipart/form-data" class="formulario">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="campo">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <button class="boton boton-azul" type="submit">Guardar cambios</button>
+    </form>
+</main>
+{% endblock %}

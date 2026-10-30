@@ -1,0 +1,7 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Calificar pedido #{{ pedido.pk }} | MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_calificacion/css/calificacion.css' %}">{% endblock %}
+{% block contenido %}
+<main class="panel panel-calificacion form-panel"><a href="{% url 'cliente:pedidos' %}">← Volver a mis pedidos</a><p class="eyebrow">Pedido #{{ pedido.pk }}</p><h1>Califica tu entrega</h1><p>Repartidor: {{ repartidor.Id_repar.Nombre }}</p><form method="post" class="form-grid">{% csrf_token %}{{ form.as_p }}<button type="submit">Enviar calificación</button></form></main>
+{% endblock %}

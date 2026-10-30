@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from app_repartidor.models import Repartidor
+
+admin.site.register(Repartidor)

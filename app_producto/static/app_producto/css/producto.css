@@ -1,0 +1,127 @@
+.panel {
+    width: min(1100px, 94%);
+    margin: 32px auto;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 30px #0f172a0d;
+}
+
+.panel-producto {
+    --acento: #db2777;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.panel-header h1 {
+    margin: 5px 0;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.button-link,
+button {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: #db2777;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.button-link.secondary {
+    color: #9d174d;
+    background: #fce7f3;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.card {
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+}
+
+.product-card img,
+.image-placeholder {
+    width: 100%;
+    height: 170px;
+    border-radius: 9px;
+    background: #f1f5f9;
+    object-fit: cover;
+}
+
+.image-placeholder {
+    display: grid;
+    place-items: center;
+    color: #64748b;
+}
+
+.product-card h2 {
+    font-size: 18px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-panel {
+    max-width: 720px;
+}
+
+.form-grid {
+    margin-top: 20px;
+}
+
+.form-grid p {
+    display: grid;
+    gap: 7px;
+}
+
+.form-grid input,
+.form-grid textarea,
+.form-grid select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.form-grid button {
+    margin-top: 12px;
+}
+
+@media (max-width: 650px) {
+    .panel {
+        padding: 18px;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

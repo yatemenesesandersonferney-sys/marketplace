@@ -1,0 +1,25 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Acceso de administración · MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
+{% block contenido %}
+<main class="auth-contenedor">
+    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
+    <section class="tarjeta auth-tarjeta">
+        <span class="auth-icono" aria-hidden="true">⬟</span>
+        <p class="eyebrow">ÁREA RESTRINGIDA</p>
+        <h1>Acceso de administración</h1>
+        <p class="texto-suave">Ingresa la clave para continuar.</p>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="campo">
+                <label for="clave">Clave de administrador</label>
+                <input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
+            </div>
+            <button class="boton boton-azul boton-ancho" type="submit">Continuar</button>
+        </form>
+        <p class="texto-centro"><a class="enlace-azul" href="{% url 'inicio_principal' %}">Volver a la tienda</a></p>
+    </section>
+</main>
+{% endblock %}

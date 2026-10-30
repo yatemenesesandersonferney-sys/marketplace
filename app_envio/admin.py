@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from app_envio.models import Envio
+
+admin.site.register(Envio)

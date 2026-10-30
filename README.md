@@ -1,0 +1,159 @@
+# MarketExpress
+
+MarketExpress es una aplicación Django con cuentas `Cliente`, `Vendedor`,
+`Repartidor` y `Administrador`. El registro de vendedores y repartidores crea
+cuentas pendientes; un administrador debe aprobarlas antes de habilitar sus
+paneles.
+
+## Configuración
+
+El proyecto usa SQLite (`db.sqlite3`) por defecto, sesiones Django y el sistema
+de hash de contraseñas de Django. Las fotos de perfil se guardan bajo
+`MEDIA_ROOT`; las imágenes del RUT y del documento de identidad van a
+`PRIVATE_MEDIA_ROOT`, fuera de `MEDIA_URL`. La base de datos conserva las rutas
+de acceso a los archivos; el endpoint de documentos solo las entrega a un
+administrador autenticado y autorizado.
+
+Variables disponibles (ver `.env.example`):
+
+| Variable | Uso | Valor local |
+|---|---|---|
+| `DJANGO_DEBUG` | Modo Django; en producción debe ser `False` | `True` |
+| `DJANGO_SECRET_KEY` | Clave de firma, obligatoria en producción | Reemplazar por una clave aleatoria |
+| `DJANGO_ALLOWED_HOSTS` | Hosts separados por comas | `localhost,127.0.0.1` |
+| `ADMIN_ACCESS_CODE` | Código adicional requerido para abrir el panel administrativo | `56071` solo en desarrollo |
+| `PRIVATE_MEDIA_ROOT` | Carpeta privada para documentos de verificación | `private_media` |
+
+En Windows PowerShell, configura variables para la sesión actual antes de
+arrancar el servidor, por ejemplo:
+
+```powershell
+$env:DJANGO_DEBUG = "True"
+$env:DJANGO_SECRET_KEY = "una-clave-local-larga-y-aleatoria"
+$env:ADMIN_ACCESS_CODE = "56071"
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+También puedes copiar `.env.example` como `.env`: el proyecto lo carga
+automáticamente (las variables del sistema tienen prioridad).
+
+Instala las dependencias con:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+## Despliegue en producción
+
+El proyecto incluye lo necesario para plataformas tipo Render, Railway o un
+servidor Linux con Gunicorn:
+
+| Archivo | Función |
+|---|---|
+| `requirements.txt` | Dependencias fijadas (Django, Gunicorn, WhiteNoise, psycopg) |
+| `build.sh` | Instala dependencias, ejecuta `collectstatic` y `migrate` |
+| `Procfile` | Arranca Gunicorn con `pr_marketplace.wsgi` |
+| `.python-version` | Versión de Python (3.14) |
+
+Variables mínimas en producción:
+
+| Variable | Ejemplo |
+|---|---|
+| `DJANGO_DEBUG` | `False` |
+| `DJANGO_SECRET_KEY` | Generar con `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DJANGO_ALLOWED_HOSTS` | `midominio.com,www.midominio.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://midominio.com,https://www.midominio.com` |
+| `ADMIN_ACCESS_CODE` | Código privado |
+| `DATABASE_URL` | `postgres://usuario:clave@host:5432/marketexpress` (recomendado) |
+| `DJANGO_SERVE_MEDIA` | `True` si no hay Nginx sirviendo `/media/` |
+
+Con `DJANGO_DEBUG=False` el proyecto activa redirección a HTTPS, cookies
+seguras, HSTS y confía en el encabezado `X-Forwarded-Proto` del proxy. Los
+archivos estáticos se comprimen y versionan con WhiteNoise; las páginas de
+error 400, 403, 404 y 500 son propias. Los registros salen por consola.
+
+Pasos:
+
+```bash
+./build.sh
+gunicorn pr_marketplace.wsgi:application --bind 0.0.0.0:8000
+python manage.py createsuperuser
+python manage.py check --deploy
+```
+
+`MEDIA_ROOT` y `PRIVATE_MEDIA_ROOT` deben vivir en un disco persistente (en
+Render/Railway, un volumen montado). El directorio privado nunca debe
+exponerse desde el servidor web. Para recuperar contraseñas por correo,
+configura `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
+y las variables `DJANGO_EMAIL_*`.
+
+## Registro e inicio de sesión
+
+- Registro: `http://127.0.0.1:8000/register/` (pestañas Cliente, Vendedor y
+  Driver).
+- Inicio de sesión: `http://127.0.0.1:8000/login/`.
+- Salir: botón de cierre de sesión; el endpoint acepta solo `POST`.
+- Clientes quedan activos y entran al inicio (`/`).
+- Vendedores y repartidores quedan `Pendiente`; el acceso se deniega hasta la
+  aprobación administrativa.
+- Los documentos de verificación aceptan JPG, PNG y WEBP de hasta 5 MB.
+  Los celulares se normalizan a diez dígitos colombianos.
+
+## Aprobación administrativa y prueba manual
+
+1. Aplica las migraciones y crea un administrador:
+
+   ```powershell
+   .\venv\Scripts\python.exe manage.py migrate
+   .\venv\Scripts\python.exe manage.py createsuperuser
+   ```
+
+2. Abre `/register/?role=vendedor`. Registra negocio, dirección, correo,
+   contraseña y una imagen del RUT. Se confirma el envío y la sesión no se
+   activa todavía.
+3. Abre `/register/?role=repartidor`. Registra nombre, celular, correo,
+   contraseña, documento, vehículo y placa cuando aplique.
+4. Inicia sesión con el administrador. Al abrir `/administrador/`, ingresa el
+   `ADMIN_ACCESS_CODE`; en “Verificaciones pendientes”, aprueba cada cuenta.
+   La acción actualiza el perfil y el estado de usuario a `Activo`.
+5. Inicia sesión con el vendedor: debe entrar a `/vendedor/`. Comprueba resumen,
+   catálogo, pedidos y edición de negocio. Cada consulta y cambio de producto o
+   pedido se limita al vendedor de la sesión.
+6. Inicia sesión con el repartidor: debe entrar a `/repartidor/`. Activa la
+   disponibilidad, acepta un pedido listo y actualiza la entrega. Los pedidos
+   disponibles se refrescan cada 10 segundos; una actualización condicional de
+   base de datos evita que dos repartidores acepten el mismo envío.
+7. Prueba que una cuenta pendiente recibe el aviso de revisión y que un usuario
+   de otro rol es redirigido a su propio panel.
+
+## Esquema y migraciones
+
+El esquema de producción es el que define Django en los modelos y migraciones;
+las tablas conservan nombres y columnas heredados (`Usuario`, `Vendedor`,
+`Repartidor`, `Producto`, `Pedido`, entre otras). Ejecuta `migrate` en vez de
+crear tablas paralelas manualmente. Las migraciones nuevas añaden la URL del RUT
+del vendedor, la foto de perfil del repartidor y el estado `Preparando` al flujo
+de pedidos.
+
+El SQL efectivo para cada motor se obtiene con:
+
+```powershell
+.\venv\Scripts\python.exe manage.py sqlmigrate app_vendedor 0003
+.\venv\Scripts\python.exe manage.py sqlmigrate app_repartidor 0003
+.\venv\Scripts\python.exe manage.py sqlmigrate app_pedido 0003
+```
+
+En términos relacionales, `Usuario` es la tabla de identidad y rol; `Cliente`,
+`Vendedor` y `Repartidor` tienen una relación uno-a-uno con ella. `Producto`
+pertenece a un único vendedor; `Detalle_Pedido` relaciona productos con
+pedidos; `Envio` vincula un pedido con cero o un repartidor. Los guards Django
+validan sesión, estado y rol en cada vista mutadora o de panel, y todas las
+consultas operativas se acotan al perfil del usuario autenticado.
+
+## Verificación automatizada
+
+```powershell
+.\venv\Scripts\python.exe manage.py check
+.\venv\Scripts\python.exe manage.py test app_usuario app_vendedor app_repartidor app_producto app_administrador
+```

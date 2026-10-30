@@ -1,0 +1,110 @@
+.panel {
+    width: min(1100px, 94%);
+    margin: 32px auto;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 30px #0f172a0d;
+}
+
+.panel-repartidor {
+    --acento: #2563eb;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.panel-header h1 {
+    margin: 5px 0;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.badge {
+    padding: 7px 14px;
+    border-radius: 20px;
+    color: var(--acento);
+    background: #eff6ff;
+    font-weight: 700;
+}
+
+.availability {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0;
+    padding: 15px;
+    border-radius: 12px;
+    background: #ecfdf5;
+}
+
+.notice {
+    padding: 14px 18px;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    color: #854d0e;
+    background: #fffbeb;
+}
+
+.panel-section {
+    margin-top: 28px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.card {
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+button {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: var(--acento);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+    .panel {
+        padding: 18px;
+    }
+
+    .panel-header,
+    .availability {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

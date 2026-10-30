@@ -1,0 +1,20 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Nueva contraseña · MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
+{% block contenido %}
+<main class="auth-contenedor">
+    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
+    <section class="tarjeta auth-tarjeta">
+        <p class="eyebrow">CASI LISTO</p>
+        <h1>Crea una nueva contraseña</h1>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="campo"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}</div>
+            {% endfor %}
+            <button class="boton boton-azul boton-ancho" type="submit">Guardar contraseña</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

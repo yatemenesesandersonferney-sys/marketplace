@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1f5f9">
+    <title>{% block titulo %}MarketExpress{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'app_usuario/css/base.css' %}">
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    <div class="franja-superior"></div>
+    {% if request.user.is_authenticated %}
+        <header class="sesion-header">
+            <a class="marca" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
+            <span class="sesion-usuario">{{ request.user.Nombre }} · {{ request.user.TD }}</span>
+            <form method="post" action="{% url 'usuario:logout' %}">
+                {% csrf_token %}
+                <button class="boton boton-claro" type="submit" aria-label="Cerrar sesión">↪ Cerrar sesión</button>
+            </form>
+        </header>
+    {% endif %}
+    {% if messages %}
+        <div class="toasts" aria-live="polite">
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+</body>
+</html>

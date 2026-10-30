@@ -1,0 +1,23 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Mi perfil | MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_repartidor/css/repartidor.css' %}">{% endblock %}
+{% block contenido %}
+<main class="panel panel-repartidor">
+    <header class="panel-header">
+        <div><p class="eyebrow">MarketExpress</p><h1>Mi perfil</h1><p>Actualiza tus datos de repartidor.</p></div>
+        <a class="button-link" href="{% url 'repartidor:inicio' %}">Volver al panel</a>
+    </header>
+    <form method="post" enctype="multipart/form-data" class="formulario">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="campo">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit">Guardar cambios</button>
+    </form>
+</main>
+{% endblock %}

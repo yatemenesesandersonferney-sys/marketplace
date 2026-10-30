@@ -1,0 +1,63 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}{{ producto.Nom }} · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<nav class="migas"><a href="{% url 'cliente:inicio' %}">Explorar</a><span> / </span>{{ producto.Nom }}</nav>
+<section class="detalle-producto">
+    <div class="detalle-imagen">
+        {% if producto.Foto_url %}<img src="{{ producto.Foto_url.url }}" alt="{{ producto.Nom }}">
+        {% else %}<span class="placeholder-imagen">▧</span>{% endif %}
+    </div>
+    <div class="detalle-info">
+        <span class="categoria-producto">{{ producto.categoria }}</span>
+        <h1>{{ producto.Nom }}</h1>
+        <p class="estrellas-resumen">{% if promedio %}{{ promedio|floatformat:1 }} · {% endif %}★★★★★ <span>({{ opiniones|length }} opiniones)</span></p>
+        <p class="precio precio-grande">{{ producto.Prec|cop }}</p>
+        <p class="texto-suave">{{ producto.Desc_text }}</p>
+        <p class="stock-resumen">{% if producto.Stock %}{{ producto.Stock }} unidades disponibles{% else %}Agotado{% endif %}</p>
+        {% if producto.envio_gratis %}<span class="etiqueta etiqueta-verde">Envío gratis</span>{% endif %}
+        {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'cliente:agregar_carrito' producto.Id_prod %}" class="acciones-detalle">
+                {% csrf_token %}
+                <button class="boton boton-azul boton-ancho" type="submit" {% if not producto.Stock %}disabled{% endif %}>Agregar al carrito</button>
+            </form>
+        {% else %}
+            <a class="boton boton-azul boton-ancho" href="{% url 'usuario:login' %}?next={% url 'cliente:detalle_producto' producto.Id_prod %}">Inicia sesión para comprar</a>
+        {% endif %}
+    </div>
+</section>
+<section class="seccion-opiniones">
+    <div class="titulo-listado"><h2>Opiniones de clientes</h2><span>{{ opiniones|length }} opiniones</span></div>
+    {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'cliente:opinar_producto' producto.Id_prod %}" class="tarjeta formulario-opinion">
+            {% csrf_token %}
+            <fieldset class="campo-estrellas">
+                <legend>Tu calificación</legend>
+                <div class="estrellas-interactivas">
+                    {% for radio in form.Puntuacion %}
+                        {{ radio.tag }}<label for="{{ radio.id_for_label }}" aria-label="{{ radio.choice_label }} estrellas">★</label>
+                    {% endfor %}
+                </div>
+                {% for error in form.Puntuacion.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+            </fieldset>
+            <label class="campo">
+                <span>¿Qué te pareció el producto?</span>
+                {{ form.Comentario }}
+                {% for error in form.Comentario.errors %}<span class="error-campo">{{ error }}</span>{% endfor %}
+            </label>
+            <button class="boton boton-azul" type="submit">Enviar opinión</button>
+        </form>
+    {% endif %}
+    <div class="lista-opiniones">
+        {% for opinion in opiniones %}
+            <article class="tarjeta opinion">
+                <div class="opinion-cabecera"><strong>{{ opinion.Id_clie.Id_clie.Nombre }}</strong><span class="estrellas-resumen">{% if opinion.Puntuacion >= 1 %}★{% endif %}{% if opinion.Puntuacion >= 2 %}★{% endif %}{% if opinion.Puntuacion >= 3 %}★{% endif %}{% if opinion.Puntuacion >= 4 %}★{% endif %}{% if opinion.Puntuacion >= 5 %}★{% endif %}</span></div>
+                <p>{{ opinion.Comentario }}</p>
+                <time>{{ opinion.Fecha }}</time>
+            </article>
+        {% empty %}
+            <p class="texto-suave">Aún no hay opiniones para este producto.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

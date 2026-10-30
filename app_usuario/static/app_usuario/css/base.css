@@ -1,0 +1,241 @@
+:root {
+    --azul: #2563eb;
+    --amarillo: #facc15;
+    --verde: #22c55e;
+    --rojo: #ef4444;
+    --fondo: #f1f5f9;
+    --blanco: #fff;
+    --texto: #0f172a;
+    --suave: #64748b;
+    --borde: #e2e8f0;
+    --sombra: 0 10px 30px rgba(15, 23, 42, .06);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    margin: 0;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.franja-superior {
+    height: 5px;
+    background: linear-gradient(90deg, var(--azul), #60a5fa 55%, var(--amarillo));
+}
+
+.sesion-header {
+    display: flex;
+    min-height: 66px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px clamp(16px, 4vw, 48px);
+    border-bottom: 1px solid var(--borde);
+    background: var(--blanco);
+}
+
+.sesion-header .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+}
+
+.sesion-header .logo-caja {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--amarillo);
+}
+
+.sesion-header form {
+    margin: 0;
+}
+
+.sesion-usuario {
+    margin-left: auto;
+    color: var(--suave);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.tarjeta {
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    background: var(--blanco);
+    box-shadow: var(--sombra);
+}
+
+.boton {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+.boton:hover {
+    filter: brightness(.96);
+    transform: translateY(-1px);
+}
+
+.boton:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.boton-azul {
+    color: var(--blanco);
+    background: var(--azul);
+}
+
+.boton-verde {
+    color: var(--blanco);
+    background: var(--verde);
+}
+
+.boton-claro {
+    color: var(--azul);
+    background: #eff6ff;
+}
+
+.boton-ancho {
+    width: 100%;
+}
+
+.boton-pequeno {
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.enlace-azul {
+    color: var(--azul);
+    font-weight: 650;
+}
+
+.texto-suave {
+    color: var(--suave);
+    line-height: 1.6;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.toasts {
+    position: fixed;
+    z-index: 20;
+    top: 18px;
+    left: 50%;
+    display: grid;
+    width: min(92vw, 460px);
+    gap: 10px;
+    transform: translateX(-50%);
+}
+
+.toast {
+    padding: 14px 18px;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    color: #14532d;
+    background: #f0fdf4;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .16);
+    animation: toast-aparece 5.5s ease forwards;
+}
+
+.toast-error {
+    border-color: #fecaca;
+    color: #991b1b;
+    background: #fef2f2;
+}
+
+.toast-warning {
+    border-color: #fde68a;
+    color: #854d0e;
+    background: #fffbeb;
+}
+
+@keyframes toast-aparece {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    10%,
+    75% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-8px);
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .sesion-header {
+        flex-wrap: wrap;
+    }
+
+    .sesion-header .marca {
+        font-size: 14px;
+    }
+
+    .sesion-header .boton {
+        min-height: 38px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+}

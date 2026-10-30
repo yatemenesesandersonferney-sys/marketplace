@@ -1,0 +1,56 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Tu carrito · MarketExpress{% endblock %}
+{% block cliente_contenido %}
+<section class="encabezado-pagina">
+    <p class="eyebrow">TU COMPRA</p>
+    <h1>Mi carrito</h1>
+    <p class="texto-suave">Revisa tus productos antes de continuar.</p>
+</section>
+{% if items %}
+<div class="disposicion-carrito">
+    <section class="lista-carrito">
+        {% for item in items %}
+            <article class="tarjeta item-carrito">
+                <a class="miniatura-carrito" href="{% url 'cliente:detalle_producto' item.producto.Id_prod %}">
+                    {% if item.producto.Foto_url %}<img src="{{ item.producto.Foto_url.url }}" alt="{{ item.producto.Nom }}">{% else %}<span class="placeholder-imagen">▧</span>{% endif %}
+                </a>
+                <div class="info-carrito">
+                    <h2><a href="{% url 'cliente:detalle_producto' item.producto.Id_prod %}">{{ item.producto.Nom }}</a></h2>
+                    <p class="precio">{{ item.producto.Prec|cop }}</p>
+                    <div class="controles-cantidad">
+                        <form method="post" action="{% url 'cliente:cambiar_cantidad' item.producto.Id_prod 'restar' %}">{% csrf_token %}<button aria-label="Restar una unidad" type="submit">−</button></form>
+                        <span>{{ item.cantidad }}</span>
+                        <form method="post" action="{% url 'cliente:cambiar_cantidad' item.producto.Id_prod 'sumar' %}">{% csrf_token %}<button aria-label="Agregar una unidad" type="submit">+</button></form>
+                    </div>
+                </div>
+                <div class="acciones-item-carrito">
+                    <strong>{{ item.subtotal|cop }}</strong>
+                    <form method="post" action="{% url 'cliente:eliminar_carrito' item.producto.Id_prod %}">{% csrf_token %}<button class="boton-papelera" aria-label="Eliminar {{ item.producto.Nom }}" type="submit">🗑</button></form>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+    <aside class="tarjeta resumen-carrito">
+        <h2>Resumen del pedido</h2>
+        <div class="fila-total"><span>Subtotal</span><strong>{{ subtotal|cop }}</strong></div>
+        <div class="fila-total"><span>IVA (19%)</span><strong>{{ impuestos|cop }}</strong></div>
+        <div class="fila-total"><span>Envío</span><strong>{% if costo_envio %}{{ costo_envio|cop }}{% else %}<span class="texto-verde">Gratis</span>{% endif %}</strong></div>
+        <div class="fila-total total-final"><span>Total</span><strong>{{ total|cop }}</strong></div>
+        {% if request.user.is_authenticated %}
+            <a class="boton boton-azul boton-ancho" href="{% url 'cliente:checkout' %}">Realizar pedido</a>
+        {% else %}
+            <a class="boton boton-azul boton-ancho" href="{% url 'usuario:login' %}">Inicia sesión para continuar</a>
+        {% endif %}
+        <a class="enlace-azul enlace-centro" href="{% url 'cliente:inicio' %}">Seguir comprando</a>
+    </aside>
+</div>
+{% else %}
+<section class="estado-vacio tarjeta">
+    <span aria-hidden="true">🛒</span>
+    <h2>Tu carrito está vacío</h2>
+    <p>Explora el catálogo y encuentra tu próximo favorito.</p>
+    <a class="boton boton-azul" href="{% url 'cliente:inicio' %}">Explorar productos</a>
+</section>
+{% endif %}
+{% endblock %}

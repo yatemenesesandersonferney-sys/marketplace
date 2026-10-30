@@ -1,0 +1,148 @@
+.panel {
+    width: min(1180px, 94%);
+    margin: 32px auto;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 30px #0f172a0d;
+}
+
+.panel-admin {
+    --acento: #e11d48;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.panel-header h1,
+.panel-section h2 {
+    margin: 4px 0;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.badge {
+    padding: 7px 14px;
+    border-radius: 20px;
+    color: var(--acento);
+    background: #ffe4e6;
+    font-weight: 700;
+}
+
+.panel-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.panel-nav a,
+.panel-admin button {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: #e11d48;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.metrics,
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.metrics article,
+.card {
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.metrics strong {
+    display: block;
+    color: var(--acento);
+    font-size: 26px;
+}
+
+.metrics span {
+    color: #64748b;
+}
+
+.panel-section {
+    margin-top: 28px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    margin-top: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+}
+
+th {
+    color: #475569;
+    font-size: 13px;
+}
+
+td form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+td select {
+    min-width: 120px;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.panel-admin a {
+    color: #be123c;
+}
+
+@media (max-width: 650px) {
+    .panel {
+        padding: 18px;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    td form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

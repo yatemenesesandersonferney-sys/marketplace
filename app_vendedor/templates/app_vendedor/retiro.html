@@ -1,0 +1,7 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Solicitar retiro | MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_vendedor/css/vendedor.css' %}">{% endblock %}
+{% block contenido %}
+<main class="panel form-panel"><a href="{% url 'vendedor:inicio' %}">← Volver al panel</a><h1>Solicitar retiro</h1><p>Saldo disponible: ${{ vendedor.saldo|floatformat:0 }}</p><form method="post" class="form-grid">{% csrf_token %}{{ form.as_p }}<button type="submit">Enviar solicitud</button></form></main>
+{% endblock %}

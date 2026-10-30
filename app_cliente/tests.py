@@ -1,3 +1,262 @@
-from django.test import TestCase
+from datetime import date
+from decimal import Decimal
+from urllib.parse import urlparse
 
-# Create your tests here.
+from django.core import mail
+from django.test import TestCase
+from django.urls import reverse
+
+from app_cliente.models import Cliente
+from app_cliente.views import calcular_totales
+from app_calificacion.models import OpinionProducto
+from app_envio.models import Envio
+from app_pago.models import Pago
+from app_pedido.models import Pedido
+from app_producto.models import Producto
+from app_usuario.models import Usuario
+from app_vendedor.models import Vendedor
+
+
+class ClienteFlowTests(TestCase):
+    def setUp(self):
+        self.vendedor_usuario = Usuario.objects.create_user(
+            Correo="tienda@example.com",
+            password="prueba-segura-123",
+            Nombre="Tienda Prueba",
+            Telefono="3000000000",
+            TD="Vendedor",
+            Estado="Activo",
+            Genero="",
+        )
+        self.vendedor = Vendedor.objects.create(
+            Id_ven=self.vendedor_usuario,
+            Nom_Nego="Tienda Prueba",
+            Dire_Nego="Calle 1",
+            Foto_Perf="",
+        )
+        self.producto = Producto.objects.create(
+            Nom="Balón de prueba",
+            Prec=Decimal("20000"),
+            Stock=5,
+            Desc_text="Producto de prueba",
+            Fec_regis=date(2026, 1, 1),
+            Meto_pago_preferido="Efectivo",
+            Id_ven=self.vendedor,
+            activo=True,
+            categoria="Deportes",
+        )
+        self.usuario = Usuario.objects.create_user(
+            Correo="cliente@example.com",
+            password="prueba-segura-123",
+            Nombre="Cliente Prueba",
+            Telefono="3110000000",
+            TD="Cliente",
+            Estado="Activo",
+            Genero="",
+        )
+        self.cliente = Cliente.objects.create(
+            Id_clie=self.usuario,
+            Dire="Carrera 1 # 2-3",
+        )
+
+    def test_catalogo_publico_muestra_solo_productos_activos(self):
+        respuesta = self.client.get(reverse("inicio_principal"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Balón de prueba")
+        self.assertContains(respuesta, "Buscar productos...")
+
+    def test_registro_crea_cliente_y_autentica(self):
+        respuesta = self.client.post(
+            reverse("cliente:registro"),
+            {
+                "nombre": "Nueva Persona",
+                "correo": "nueva@example.com",
+                "telefono": "3001234567",
+                "direccion": "Calle 5",
+                "contrasena": "clave-segura-123",
+            },
+        )
+        self.assertRedirects(respuesta, reverse("cliente:inicio"))
+        nueva = Usuario.objects.get(Correo="nueva@example.com")
+        self.assertTrue(nueva.check_password("clave-segura-123"))
+        self.assertEqual(nueva.cliente.Dire, "Calle 5")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), nueva.pk)
+
+    def test_registro_regresa_a_la_pagina_solicitada(self):
+        destino = reverse("cliente:detalle_producto", args=(self.producto.Id_prod,))
+        respuesta = self.client.post(
+            reverse("cliente:registro"),
+            {
+                "nombre": "Nueva Persona",
+                "correo": "nueva@example.com",
+                "telefono": "3001234567",
+                "direccion": "Calle 5",
+                "contrasena": "clave-segura-123",
+                "next": destino,
+            },
+        )
+        self.assertRedirects(respuesta, destino)
+
+    def test_cuenta_bloqueada_no_inicia_sesion(self):
+        self.usuario.Estado = "Bloqueado"
+        self.usuario.save(update_fields=("Estado",))
+        respuesta = self.client.post(
+            reverse("usuario:login"),
+            {"correo": self.usuario.Correo, "contrasena": "prueba-segura-123"},
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertContains(respuesta, "Esta cuenta no está activa.")
+
+    def test_inicio_de_sesion_con_correo_y_contrasena(self):
+        respuesta = self.client.post(
+            reverse("usuario:login"),
+            {"correo": "CLIENTE@example.com", "contrasena": "prueba-segura-123"},
+        )
+        self.assertRedirects(respuesta, reverse("inicio_principal"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.usuario.pk)
+
+    def test_agregar_producto_y_confirmar_compra(self):
+        self.client.force_login(self.usuario)
+        respuesta = self.client.post(
+            reverse("cliente:agregar_carrito", args=(self.producto.Id_prod,))
+        )
+        self.assertRedirects(
+            respuesta,
+            reverse("cliente:detalle_producto", args=(self.producto.Id_prod,)),
+        )
+        respuesta = self.client.get(reverse("cliente:carrito"))
+        self.assertContains(respuesta, "Realizar pedido")
+        respuesta = self.client.post(
+            reverse("cliente:confirmar_pago"),
+            {"metodo_pago": "Efectivo"},
+        )
+        pedido = Pedido.objects.get(Id_clie=self.cliente)
+        self.assertRedirects(
+            respuesta,
+            reverse("cliente:pedido_confirmado", args=(pedido.Id_pedido,)),
+        )
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.Stock, 4)
+        self.assertEqual(pedido.Total, 29800.0)
+        self.assertEqual(pedido.Id_pago.Met, "Efectivo")
+        self.assertEqual(pedido.detalles.count(), 1)
+        self.assertEqual(Envio.objects.get(Id_Pedido=pedido).Costo_Envio, 6000)
+        self.assertEqual(self.client.session["carrito"], {})
+        respuesta = self.client.post(
+            reverse("cliente:opinar_producto", args=(self.producto.Id_prod,)),
+            {"Puntuacion": "5", "Comentario": "Excelente producto"},
+        )
+        self.assertRedirects(
+            respuesta,
+            reverse("cliente:detalle_producto", args=(self.producto.Id_prod,)),
+        )
+        self.assertEqual(OpinionProducto.objects.get().Puntuacion, 5)
+
+    def test_totales_aplican_iva_y_envio_gratis_desde_cien_mil(self):
+        resumen = calcular_totales([{"subtotal": Decimal("100000")}])
+        self.assertEqual(resumen["impuestos"], Decimal("19000"))
+        self.assertEqual(resumen["costo_envio"], Decimal("0"))
+        self.assertEqual(resumen["total"], Decimal("119000"))
+
+    def test_checkout_rechaza_medio_de_pago_no_permitido(self):
+        self.client.force_login(self.usuario)
+        self.client.post(
+            reverse("cliente:agregar_carrito", args=(self.producto.Id_prod,))
+        )
+        respuesta = self.client.post(
+            reverse("cliente:confirmar_pago"),
+            {"metodo_pago": "Bitcoin"},
+        )
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta["Location"], reverse("cliente:checkout"))
+        self.assertEqual(Pago.objects.count(), 0)
+
+    def test_carrito_permite_sumar_restar_y_eliminar(self):
+        self.client.force_login(self.usuario)
+        self.client.post(
+            reverse("cliente:agregar_carrito", args=(self.producto.Id_prod,))
+        )
+        self.client.post(
+            reverse(
+                "cliente:cambiar_cantidad",
+                args=(self.producto.Id_prod, "sumar"),
+            )
+        )
+        self.assertEqual(
+            self.client.session["carrito"][str(self.producto.Id_prod)],
+            2,
+        )
+        self.client.post(
+            reverse(
+                "cliente:cambiar_cantidad",
+                args=(self.producto.Id_prod, "restar"),
+            )
+        )
+        self.assertEqual(
+            self.client.session["carrito"][str(self.producto.Id_prod)],
+            1,
+        )
+        self.client.post(
+            reverse("cliente:eliminar_carrito", args=(self.producto.Id_prod,))
+        )
+        self.assertEqual(self.client.session["carrito"], {})
+
+    def test_compra_anonima_redirige_a_ingresar(self):
+        respuesta = self.client.post(
+            reverse("cliente:agregar_carrito", args=(self.producto.Id_prod,))
+        )
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertTrue(respuesta["Location"].startswith(reverse("login")))
+        self.assertNotIn("carrito", self.client.session)
+
+    def test_checkout_y_confirmacion_no_permiten_compra_anonima(self):
+        for respuesta in (
+            self.client.get(reverse("cliente:checkout")),
+            self.client.post(
+                reverse("cliente:confirmar_pago"),
+                {"metodo_pago": "Efectivo"},
+            ),
+        ):
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertTrue(
+                respuesta["Location"].startswith(reverse("login"))
+            )
+        self.assertEqual(Pedido.objects.count(), 0)
+        self.assertEqual(Pago.objects.count(), 0)
+
+    def test_catalogo_pide_iniciar_sesion_antes_de_enviar_compra(self):
+        respuesta = self.client.get(reverse("inicio_principal"))
+        self.assertContains(respuesta, "Inicia sesión para comprar")
+        self.assertContains(
+            respuesta,
+            f"{reverse('usuario:login')}?next={reverse('cliente:detalle_producto', args=(self.producto.Id_prod,))}",
+        )
+
+    def test_usuario_vendedor_no_puede_abrir_carrito_de_cliente(self):
+        self.client.force_login(self.vendedor_usuario)
+        respuesta = self.client.get(reverse("cliente:carrito"))
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta["Location"], reverse("vendedor:inicio"))
+
+    def test_recuperacion_de_contrasena_envia_enlace_y_cambia_clave(self):
+        respuesta = self.client.post(
+            reverse("usuario:recuperar"),
+            {"correo": self.usuario.Correo},
+        )
+        self.assertRedirects(respuesta, reverse("usuario:recuperar"))
+        self.assertEqual(len(mail.outbox), 1)
+        enlace = mail.outbox[0].body.split("visita este enlace: ", 1)[1].strip()
+        ruta = urlparse(enlace).path
+        respuesta = self.client.get(ruta)
+        self.assertEqual(respuesta.status_code, 200)
+        respuesta = self.client.post(
+            ruta,
+            {
+                "contrasena": "nueva-clave-segura-456",
+                "confirmar": "nueva-clave-segura-456",
+            },
+        )
+        self.assertRedirects(respuesta, reverse("usuario:login"))
+        self.usuario.refresh_from_db()
+        self.assertTrue(self.usuario.check_password("nueva-clave-segura-456"))

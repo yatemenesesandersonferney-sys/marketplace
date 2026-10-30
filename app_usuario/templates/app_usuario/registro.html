@@ -1,0 +1,38 @@
+{% extends "base_general.html" %}
+{% load static %}
+{% block titulo %}Crear cuenta · MarketExpress{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
+{% block contenido %}
+<main class="auth-contenedor">
+    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
+    <section class="tarjeta auth-tarjeta registro-tarjeta">
+        <span class="auth-icono" aria-hidden="true">🏪</span>
+        <p class="eyebrow">ÚNETE A MARKETEXPRESS</p>
+        <h1>Crea tu cuenta</h1>
+        <p class="texto-suave">Elige cómo quieres usar MarketExpress.</p>
+        <nav class="registro-pestanas" aria-label="Tipo de cuenta">
+            <a class="{% if selected_role == 'cliente' %}activa{% endif %}" href="{% url 'register' %}?role=cliente">Cliente</a>
+            <a class="{% if selected_role == 'vendedor' %}activa{% endif %}" href="{% url 'register' %}?role=vendedor">Vendedor</a>
+            <a class="{% if selected_role == 'repartidor' %}activa{% endif %}" href="{% url 'register' %}?role=repartidor">Driver</a>
+        </nav>
+        <form method="post" class="formulario" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.role }}
+            {% for error in form.non_field_errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+            {% for field in form %}
+                {% if field.name != "role" %}
+                    <div class="campo">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            {% if selected_role != "cliente" %}<p class="texto-suave">La cuenta quedará pendiente de aprobación. Las imágenes deben ser JPG, PNG o WEBP (máximo 5 MB).</p>{% endif %}
+            <button class="boton boton-azul boton-ancho" type="submit">Crear cuenta</button>
+        </form>
+        <p class="texto-centro">¿Ya tienes cuenta? <a class="enlace-azul" href="{% url 'login' %}">Ingresar</a></p>
+    </section>
+</main>
+{% endblock %}

@@ -1,6 +1,9 @@
 from django.urls import path
-from . import views
+
+from app_detalle_pedido import views
+
+app_name = "detalle_pedido"
 
 urlpatterns = [
-    path('', views.inicio_detalle_pedido, name='inicio_detalle_pedido'),
+    path("<int:id>/", views.inicio_detalle_pedido, name="inicio"),
 ]
