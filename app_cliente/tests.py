@@ -33,6 +33,7 @@ class ClienteFlowTests(TestCase):
             Nom_Nego="Tienda Prueba",
             Dire_Nego="Calle 1",
             Foto_Perf="",
+            verificado=True,
         )
         self.producto = Producto.objects.create(
             Nom="Balón de prueba",
@@ -152,6 +153,56 @@ class ClienteFlowTests(TestCase):
             reverse("cliente:detalle_producto", args=(self.producto.Id_prod,)),
         )
         self.assertEqual(OpinionProducto.objects.get().Puntuacion, 5)
+
+    def _comprar(self):
+        self.client.force_login(self.usuario)
+        self.client.post(reverse("cliente:agregar_carrito", args=(self.producto.Id_prod,)))
+        self.client.post(reverse("cliente:confirmar_pago"), {"metodo_pago": "Efectivo"})
+        return Pedido.objects.get(Id_clie=self.cliente)
+
+    def test_cancelar_pedido_devuelve_stock_y_anula_pago(self):
+        pedido = self._comprar()
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.Stock, 4)
+        self.client.post(reverse("cliente:cancelar_pedido", args=(pedido.Id_pedido,)))
+        pedido.refresh_from_db()
+        self.producto.refresh_from_db()
+        self.assertEqual(pedido.Estado, "Cancelado")
+        self.assertEqual(self.producto.Stock, 5)
+        self.assertEqual(pedido.Id_pago.Estado, "Anulado")
+
+    def test_seguimiento_no_muestra_cancelado_como_entregado(self):
+        pedido = self._comprar()
+        self.client.post(reverse("cliente:cancelar_pedido", args=(pedido.Id_pedido,)))
+        respuesta = self.client.get(reverse("cliente:seguimiento_pedido", args=(pedido.Id_pedido,)))
+        self.assertContains(respuesta, "Este pedido fue cancelado")
+        self.assertFalse(any(paso["completado"] for paso in respuesta.context["linea_tiempo"]))
+
+    def test_compra_notifica_a_la_tienda(self):
+        self._comprar()
+        self.assertTrue(
+            self.vendedor_usuario.notificaciones.filter(Titulo__startswith="Nuevo pedido").exists()
+        )
+
+    def test_reclamo_solo_para_pedidos_entregados(self):
+        pedido = self._comprar()
+        url = reverse("cliente:abrir_reclamo", args=(pedido.Id_pedido,))
+        datos = {"Motivo": "Defectuoso", "Descripcion": "Llegó roto"}
+        self.client.post(url, datos)
+        self.assertFalse(hasattr(Pedido.objects.get(pk=pedido.pk), "reclamo"))
+        Pedido.objects.filter(pk=pedido.pk).update(Estado="Entregado")
+        self.client.post(url, datos)
+        self.assertEqual(Pedido.objects.get(pk=pedido.pk).reclamo.Motivo, "Defectuoso")
+
+    def test_productos_de_tiendas_no_verificadas_no_se_muestran(self):
+        self.vendedor.verificado = False
+        self.vendedor.save(update_fields=("verificado",))
+        respuesta = self.client.get(reverse("inicio_principal"))
+        self.assertNotContains(respuesta, "Balón de prueba")
+
+    def test_sugerencias_de_busqueda(self):
+        respuesta = self.client.get(reverse("cliente:sugerencias"), {"q": "bal"})
+        self.assertEqual(respuesta.json()["resultados"][0]["nombre"], "Balón de prueba")
 
     def test_totales_aplican_iva_y_envio_gratis_desde_cien_mil(self):
         resumen = calcular_totales([{"subtotal": Decimal("100000")}])

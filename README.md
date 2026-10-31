@@ -88,6 +88,23 @@ exponerse desde el servidor web. Para recuperar contraseñas por correo,
 configura `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
 y las variables `DJANGO_EMAIL_*`.
 
+## Funcionalidades por rol
+
+- **Cliente:** catálogo con filtros y autocompletado, detalle con calificaciones,
+  carrito, pago (efectivo, tarjeta, transferencia, Nequi), seguimiento con línea de
+  tiempo, cancelación de pedidos, reclamos, reportes de publicaciones y calificación
+  del repartidor.
+- **Vendedor:** panel con métricas, confirmación y preparación de pedidos, etiqueta
+  de envío con código QR, catálogo, finanzas con cuenta bancaria y retiros.
+- **Repartidor:** disponibilidad, aceptación de rutas, verificación del paquete por
+  QR, entrega con código del cliente y foto, novedades con reintento y ganancias.
+- **Administrador:** métricas y ranking, usuarios (bloqueo con motivo),
+  verificaciones, moderación, disputas con reembolso, retiros y exportación a Excel.
+- **Todos:** notificaciones internas (campana) y por correo en los eventos clave.
+
+Los cambios frente a las historias de usuario y los diagramas están en
+[`docs/ACTUALIZACION_DOCUMENTOS.md`](docs/ACTUALIZACION_DOCUMENTOS.md).
+
 ## Registro e inicio de sesión
 
 - Registro: `http://127.0.0.1:8000/register/` (pestañas Cliente, Vendedor y
@@ -114,8 +131,8 @@ y las variables `DJANGO_EMAIL_*`.
    activa todavía.
 3. Abre `/register/?role=repartidor`. Registra nombre, celular, correo,
    contraseña, documento, vehículo y placa cuando aplique.
-4. Inicia sesión con el administrador. Al abrir `/administrador/`, ingresa el
-   `ADMIN_ACCESS_CODE`; en “Verificaciones pendientes”, aprueba cada cuenta.
+4. Inicia sesión con una cuenta de administrador (el escudo rojo solo aparece
+   para ellas). Al abrir `/administrador/`, ingresa el `ADMIN_ACCESS_CODE`; en “Verificaciones pendientes”, aprueba cada cuenta.
    La acción actualiza el perfil y el estado de usuario a `Activo`.
 5. Inicia sesión con el vendedor: debe entrar a `/vendedor/`. Comprueba resumen,
    catálogo, pedidos y edición de negocio. Cada consulta y cambio de producto o

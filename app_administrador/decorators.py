@@ -1,17 +1,4 @@
-from functools import wraps
-from urllib.parse import urlencode
+from app_usuario.decorators import rol_requerido
 
-from django.shortcuts import redirect
-from django.urls import reverse
-
-
-def acceso_administrador_requerido(view):
-    @wraps(view)
-    def protegida(request, *args, **kwargs):
-        if not request.session.get("admin_access_granted"):
-            acceso_url = reverse("administrador:acceso")
-            query = urlencode({"next": request.get_full_path()})
-            return redirect(f"{acceso_url}?{query}")
-        return view(request, *args, **kwargs)
-
-    return protegida
+# Exige cuenta de administrador activa y, además, la clave privada de acceso.
+acceso_administrador_requerido = rol_requerido("Administrador")

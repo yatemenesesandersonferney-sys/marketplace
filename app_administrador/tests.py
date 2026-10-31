@@ -22,8 +22,13 @@ class AdministradorViewsTests(TestCase):
         session["admin_access_granted"] = True
         session.save()
 
-    def test_acceso_admin_solicita_clave_y_no_acepta_una_incorrecta(self):
+    def admin_sin_clave(self):
         cliente = self.client_class()
+        cliente.force_login(self.admin)
+        return cliente
+
+    def test_acceso_admin_solicita_clave_y_no_acepta_una_incorrecta(self):
+        cliente = self.admin_sin_clave()
         url_inicio = reverse("administrador:inicio")
         respuesta = cliente.get(url_inicio)
         self.assertRedirects(
@@ -50,22 +55,34 @@ class AdministradorViewsTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, "Panel de administración")
 
-    def test_acceso_al_panel_no_requiere_usuario_administrador_iniciado(self):
+    def test_visitante_anonimo_no_puede_usar_la_clave(self):
         cliente = self.client_class()
-        respuesta = cliente.post(
-            reverse("administrador:acceso"),
-            {"clave": "56071"},
-        )
-        self.assertRedirects(
-            respuesta,
-            reverse("administrador:inicio"),
-            fetch_redirect_response=False,
-        )
+        respuesta = cliente.post(reverse("administrador:acceso"), {"clave": "56071"})
+        self.assertTrue(respuesta["Location"].startswith(reverse("login")))
+        self.assertNotIn("admin_access_granted", cliente.session)
         respuesta = cliente.get(reverse("administrador:inicio"))
-        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta["Location"].startswith(reverse("login")))
+
+    def test_usuario_que_no_es_admin_no_entra_aunque_conozca_la_clave(self):
+        cliente_usuario = Usuario.objects.create_user(
+            Correo="curioso@example.com",
+            password="clave-segura-123",
+            Nombre="Cliente Curioso",
+            Telefono="3009999999",
+            TD="Cliente",
+            Estado="Activo",
+        )
+        cliente = self.client_class()
+        cliente.force_login(cliente_usuario)
+        respuesta = cliente.post(reverse("administrador:acceso"), {"clave": "56071"})
+        self.assertRedirects(respuesta, reverse("inicio_principal"), fetch_redirect_response=False)
+        self.assertNotIn("admin_access_granted", cliente.session)
+        respuesta = cliente.get(reverse("administrador:usuarios"))
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertNotIn(reverse("administrador:usuarios"), respuesta["Location"])
 
     def test_acceso_admin_bloquea_despues_de_cinco_intentos(self):
-        cliente = self.client_class()
+        cliente = self.admin_sin_clave()
         url_acceso = reverse("administrador:acceso")
         for intento in range(5):
             respuesta = cliente.post(url_acceso, {"clave": "incorrecta"})
@@ -109,8 +126,49 @@ class AdministradorViewsTests(TestCase):
         self.assertContains(respuesta, "Panel de administración")
         self.assertContains(respuesta, "Solicitudes de retiro")
 
+    def test_paginas_de_administracion_renderizan(self):
+        for nombre in (
+            "administrador:usuarios",
+            "administrador:verificaciones",
+            "administrador:moderacion",
+            "administrador:disputas",
+            "administrador:retiros",
+            "administrador:reportes",
+        ):
+            with self.subTest(pagina=nombre):
+                self.assertEqual(self.client.get(reverse(nombre)).status_code, 200)
+
+    def test_exportar_reporte_genera_excel(self):
+        respuesta = self.client.get(
+            reverse("administrador:exportar_reporte"),
+            {"desde": "2026-01-01", "hasta": "2026-12-31"},
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn("spreadsheetml", respuesta["Content-Type"])
+        self.assertTrue(respuesta.content.startswith(b"PK"))
+
+    def test_bloquear_usuario_exige_motivo_y_notifica(self):
+        objetivo = Usuario.objects.create_user(
+            Correo="fraude@example.com",
+            password="clave-segura-123",
+            Nombre="Usuario Fraude",
+            Telefono="3008888888",
+            TD="Cliente",
+            Estado="Activo",
+        )
+        url = reverse("administrador:cambiar_estado_usuario", args=(objetivo.pk,))
+        self.client.post(url, {"estado": "Bloqueado", "motivo": ""})
+        objetivo.refresh_from_db()
+        self.assertEqual(objetivo.Estado, "Activo")
+
+        self.client.post(url, {"estado": "Bloqueado", "motivo": "Pagos fraudulentos"})
+        objetivo.refresh_from_db()
+        self.assertEqual(objetivo.Estado, "Bloqueado")
+        self.assertEqual(objetivo.Motivo_bloqueo, "Pagos fraudulentos")
+        self.assertTrue(objetivo.notificaciones.filter(Titulo__icontains="suspendida").exists())
+
     def test_panel_admin_sin_autorizacion_redirige_a_validacion_de_clave(self):
-        cliente = self.client_class()
+        cliente = self.admin_sin_clave()
         respuesta = cliente.get(reverse("administrador:inicio"))
         self.assertRedirects(
             respuesta,

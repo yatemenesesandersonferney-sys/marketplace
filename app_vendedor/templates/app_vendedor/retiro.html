@@ -1,7 +1,49 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Solicitar retiro | MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_vendedor/css/vendedor.css' %}">{% endblock %}
-{% block contenido %}
-<main class="panel form-panel"><a href="{% url 'vendedor:inicio' %}">← Volver al panel</a><h1>Solicitar retiro</h1><p>Saldo disponible: ${{ vendedor.saldo|floatformat:0 }}</p><form method="post" class="form-grid">{% csrf_token %}{{ form.as_p }}<button type="submit">Enviar solicitud</button></form></main>
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Finanzas{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Finanzas{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Finanzas</h1><p>El valor de cada pedido entregado se suma a tu saldo disponible.</p></div></div>
+
+<section class="metricas">
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "billetera" %} Saldo disponible</span><p class="metrica-valor texto-verde">{{ vendedor.saldo|cop }}</p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "reloj" %} Retiros en proceso</span><p class="metrica-valor">{{ en_proceso|cop }}</p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "check-circulo" %} Total retirado</span><p class="metrica-valor">{{ retirado|cop }}</p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "grafico" %} Ventas entregadas</span><p class="metrica-valor">{{ total_vendido|cop }}</p></div>
+</section>
+
+<div class="rejilla-2-1" style="margin-top:24px">
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Historial de retiros</h2></div>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Solicitud</th><th>Fecha</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+                <tbody>
+                {% for retiro in retiros %}
+                    <tr><td class="celda-principal">#{{ retiro.pk }}</td><td class="texto-2">{{ retiro.fecha|date:"j M Y" }}</td><td class="num">{{ retiro.monto|cop }}</td><td><span class="insignia ins-{{ retiro.estado|tono }}">{{ retiro.get_estado_display }}</span></td></tr>
+                {% empty %}
+                    <tr><td colspan="4"><div class="vacio"><span class="vacio-icono">{% icono "billetera" %}</span><p>Aún no has solicitado retiros.</p></div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Retirar dinero</h2></div>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="tarjeta-cuerpo formulario">
+                {% if vendedor.cuenta_bancaria %}
+                    <div class="documento-miniatura">{% icono "tarjeta" %}<span>{{ vendedor.banco }} · terminada en {{ vendedor.cuenta_bancaria|slice:"-4:" }}</span></div>
+                {% else %}
+                    <div class="alerta alerta-aviso">{% icono "alerta" %}<div>Antes de retirar, <a class="enlace" href="{% url 'vendedor:editar_negocio' %}">vincula una cuenta bancaria</a>.</div></div>
+                {% endif %}
+                {% if form.non_field_errors %}<div class="errores-formulario">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
+                {% for field in form %}{% include "includes/campo.html" %}{% endfor %}
+            </div>
+            <div class="tarjeta-pie"><button type="submit" class="btn btn-exito btn-bloque" {% if not vendedor.saldo %}disabled{% endif %}>Confirmar transferencia</button></div>
+        </form>
+    </section>
+</div>
 {% endblock %}

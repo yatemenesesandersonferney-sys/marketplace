@@ -1,0 +1,49 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Retiros{% endblock %}
+{% block migas %}<strong>Administración</strong> · Retiros{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Solicitudes de retiro</h1><p>Al rechazar una solicitud, el dinero vuelve al saldo del vendedor.</p></div></div>
+<section class="tarjeta">
+    <div class="tarjeta-cabecera"><h2>Pendientes</h2><span class="insignia ins-amarillo sin-punto">{{ pendientes|length }}</span></div>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Tienda</th><th>Cuenta destino</th><th>Fecha</th><th class="num">Monto</th><th class="acciones">Resolución</th></tr></thead>
+            <tbody>
+            {% for retiro in pendientes %}
+                <tr>
+                    <td class="celda-principal">{{ retiro.vendedor.Nom_Nego }}</td>
+                    <td class="texto-2">{% if retiro.vendedor.cuenta_bancaria %}{{ retiro.vendedor.banco }} · {{ retiro.vendedor.cuenta_bancaria }}{% else %}<span class="texto-rojo">Sin cuenta</span>{% endif %}</td>
+                    <td class="texto-2">{{ retiro.fecha|date:"j M Y" }}</td>
+                    <td class="num negrita">{{ retiro.monto|cop }}</td>
+                    <td class="acciones">
+                        <form method="post" action="{% url 'administrador:resolver_retiro' retiro.pk %}" class="grupo-botones" style="justify-content:flex-end">
+                            {% csrf_token %}
+                            <button class="btn btn-secundario btn-sm" name="estado" value="Rechazado" type="submit">Rechazar</button>
+                            <button class="btn btn-exito btn-sm" name="estado" value="Aprobado" type="submit">Aprobar</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5"><div class="vacio"><span class="vacio-icono">{% icono "billetera" %}</span><p>No hay retiros pendientes.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="tarjeta" style="margin-top:24px">
+    <div class="tarjeta-cabecera"><h2>Resueltos recientemente</h2></div>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Tienda</th><th>Fecha</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+            {% for retiro in resueltos %}
+                <tr><td>{{ retiro.vendedor.Nom_Nego }}</td><td class="texto-2">{{ retiro.fecha|date:"j M Y" }}</td><td class="num">{{ retiro.monto|cop }}</td><td><span class="insignia ins-{{ retiro.estado|tono }}">{{ retiro.get_estado_display }}</span></td></tr>
+            {% empty %}
+                <tr><td colspan="4" class="texto-2">Sin historial.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -77,6 +77,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         related_query_name="usuario_marketplace",
     )
     is_superuser = models.BooleanField(default=False)
+    # EXTRA: motivo registrado por el administrador al bloquear la cuenta.
+    Motivo_bloqueo = models.TextField(blank=True, default="", db_column="Motivo_bloqueo")
 
     objects = UsuarioManager()
 
@@ -106,7 +108,11 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     @property
     def is_staff(self):
-        return self.is_superuser or self.TD == self.Tipo.ADMINISTRADOR
+        return self.is_superuser or self.TD == TipoUsuario.ADMINISTRADOR
+
+    @property
+    def es_administrador(self):
+        return self.is_superuser or self.TD == TipoUsuario.ADMINISTRADOR
 
     def get_full_name(self):
         return self.Nombre

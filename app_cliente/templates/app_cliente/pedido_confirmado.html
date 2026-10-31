@@ -1,19 +1,30 @@
 {% extends "app_cliente/base.html" %}
 {% load marketplace %}
-{% block titulo %}Pedido confirmado · MarketExpress{% endblock %}
+{% block titulo %}Pedido confirmado{% endblock %}
 {% block cliente_contenido %}
-<section class="confirmacion tarjeta">
-    <span class="confirmacion-icono">✓</span>
-    <p class="eyebrow">COMPRA EXITOSA</p>
-    <h1>¡Pedido confirmado!</h1>
-    <p class="texto-suave">Tu pedido #{{ pedido.Id_pedido }} está en estado {{ pedido.Estado }}.</p>
-    <div class="codigo-entrega">Código de entrega <strong>{{ pedido.Codigo_entrega }}</strong></div>
-    <div class="confirmacion-datos">
-        <p><span>Total</span><strong>{{ pedido.Total|cop }}</strong></p>
-        <p><span>Envío</span><strong>{{ pedido.envio.Costo_Envio|cop }}</strong></p>
-        <p><span>Dirección</span><strong>{{ pedido.envio.Direccion_Entrega }}</strong></p>
+<section class="tarjeta confirmacion">
+    <div class="tarjeta-cuerpo pila-lg" style="padding:36px 28px">
+        <div>
+            <span class="confirmacion-icono">{% icono "check" %}</span>
+            <h1>¡Pedido confirmado!</h1>
+            <p class="texto-2" style="margin-top:6px">Recibimos tu pedido #{{ pedido.Id_pedido }}. La tienda lo confirmará en breve.</p>
+        </div>
+        <div>
+            <p class="texto-sm texto-2">Tu código de entrega</p>
+            <span class="codigo-grande" style="margin-top:8px">{{ pedido.Codigo_entrega }}</span>
+            <p class="texto-xs texto-2" style="margin-top:8px">Dáselo al repartidor solo cuando recibas el pedido.</p>
+        </div>
+        <dl class="lista-datos" style="text-align:left;padding:16px;border:1px solid var(--borde);border-radius:var(--radio)">
+            <div><dt>Pedido</dt><dd>#{{ pedido.Id_pedido }}</dd></div>
+            <div><dt>Medio de pago</dt><dd>{{ pedido.Id_pago.Met }}</dd></div>
+            <div><dt>Costo de envío</dt><dd>{% if pedido.envio.Costo_Envio %}{{ pedido.envio.Costo_Envio|cop }}{% else %}Gratis{% endif %}</dd></div>
+            <div><dt>Entrega en</dt><dd>{{ pedido.envio.Direccion_Entrega }}</dd></div>
+            <div><dt>Total pagado</dt><dd style="font-size:16px">{{ pedido.Total|cop }}</dd></div>
+        </dl>
+        <div class="grupo-botones" style="justify-content:center">
+            <a class="btn btn-primario" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">{% icono "mapa" "ico-sm" %} Ver seguimiento</a>
+            <a class="btn btn-secundario" href="{% url 'cliente:inicio' %}">Seguir comprando</a>
+        </div>
     </div>
-    <a class="boton boton-azul" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>
-    <a class="enlace-azul" href="{{ mapa_url }}" target="_blank" rel="noopener noreferrer">Abrir dirección en el mapa</a>
 </section>
 {% endblock %}

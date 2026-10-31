@@ -1,25 +1,23 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Acceso de administración · MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
-{% block contenido %}
-<main class="auth-contenedor">
-    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
-    <section class="tarjeta auth-tarjeta">
-        <span class="auth-icono" aria-hidden="true">⬟</span>
-        <p class="eyebrow">ÁREA RESTRINGIDA</p>
-        <h1>Acceso de administración</h1>
-        <p class="texto-suave">Ingresa la clave para continuar.</p>
-        <form method="post" class="formulario">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-            <div class="campo">
-                <label for="clave">Clave de administrador</label>
-                <input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
-            </div>
-            <button class="boton boton-azul boton-ancho" type="submit">Continuar</button>
-        </form>
-        <p class="texto-centro"><a class="enlace-azul" href="{% url 'inicio_principal' %}">Volver a la tienda</a></p>
-    </section>
-</main>
+{% extends "layouts/auth.html" %}
+{% load marketplace %}
+{% block titulo %}Acceso de administración{% endblock %}
+{% block auth_mensaje %}
+    <h2>Área restringida</h2>
+    <p>Además de tu cuenta de administrador, el panel exige una clave privada. Así protegemos la aprobación de cuentas, los reembolsos y los datos de los usuarios.</p>
+{% endblock %}
+{% block auth %}
+<span class="icono-circulo">{% icono "escudo" %}</span>
+<h1>Verificación de administrador</h1>
+<p class="subtitulo">Hola, {{ request.user.get_short_name }}. Ingresa la clave de administración para continuar.</p>
+<form method="post" class="formulario">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="campo campo-codigo">
+        <label for="clave">Clave de administrador</label>
+        <input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+        <span class="ayuda">Tienes 5 intentos por sesión.</span>
+    </div>
+    <button class="btn btn-primario btn-lg btn-bloque" type="submit">Continuar</button>
+</form>
+<p class="auth-alterno"><a class="enlace" href="{% url 'inicio_principal' %}">Volver a la tienda</a></p>
 {% endblock %}

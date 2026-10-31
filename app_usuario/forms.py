@@ -70,6 +70,11 @@ class RegistroForm(forms.Form):
     )
     nombre = forms.CharField(max_length=100, label="Nombre completo")
     nombre_negocio = forms.CharField(max_length=100, label="Nombre del negocio")
+    nit_rut = forms.CharField(
+        max_length=30,
+        label="NIT o RUT",
+        help_text="Número que aparece en el documento que vas a adjuntar.",
+    )
     calle = forms.CharField(max_length=150, label="Calle")
     numero = forms.CharField(max_length=20, label="Número")
     ciudad = forms.CharField(max_length=80, label="Ciudad")
@@ -96,6 +101,8 @@ class RegistroForm(forms.Form):
         label="Tipo de vehículo",
     )
     placa = forms.CharField(max_length=20, required=False, label="Placa")
+    licencia_imagen = registration_image_field("Foto de la licencia de conducción")
+    soat_imagen = registration_image_field("Foto del SOAT")
 
     CAMPOS_POR_ROL = {
         "cliente": {
@@ -103,13 +110,14 @@ class RegistroForm(forms.Form):
             "direccion",
         },
         "vendedor": {
-            "role", "nombre_negocio", "calle", "numero", "ciudad",
+            "role", "nombre_negocio", "nit_rut", "calle", "numero", "ciudad",
             "telefono", "correo", "contrasena", "foto_perfil",
             "rut_imagen",
         },
         "repartidor": {
             "role", "nombre", "telefono", "correo", "contrasena",
             "foto_perfil", "documento_imagen", "tipo_vehiculo", "placa",
+            "licencia_imagen", "soat_imagen",
         },
     }
 
@@ -157,11 +165,25 @@ class RegistroForm(forms.Form):
             and not cleaned_data.get("placa", "").strip()
         ):
             self.add_error("placa", "La placa es obligatoria para este vehículo.")
+        if self.selected_role == "repartidor" and cleaned_data.get("tipo_vehiculo") in {"moto", "carro"}:
+            for campo in ("licencia_imagen", "soat_imagen"):
+                if not cleaned_data.get(campo) and campo not in self.errors:
+                    self.add_error(campo, "Este documento es obligatorio para motos y carros.")
         return cleaned_data
+
+    def clean_nit_rut(self):
+        valor = re.sub(r"[^0-9-]", "", self.cleaned_data["nit_rut"])
+        if len(re.sub(r"\D", "", valor)) < 6:
+            raise ValidationError("Ingresa un NIT o RUT válido.")
+        return valor
 
 
 class LoginForm(forms.Form):
-    correo = forms.EmailField(max_length=100, label="Correo electrónico")
+    correo = forms.CharField(
+        max_length=100,
+        label="Correo o celular",
+        widget=forms.TextInput(attrs={"autocomplete": "username", "autofocus": True}),
+    )
     contrasena = forms.CharField(
         widget=forms.PasswordInput,
         label="Contraseña",

@@ -1,7 +1,36 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Envíos | MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_envio/css/envio.css' %}">{% endblock %}
-{% block contenido %}
-<main class="panel panel-envio"><header class="panel-header"><div><p class="eyebrow">MarketExpress</p><h1>Envíos</h1><p>Seguimiento operativo de las entregas.</p></div><a href="{% url 'administrador:inicio' %}">Panel administrador</a></header><div class="table-scroll"><table><thead><tr><th>Envío</th><th>Pedido</th><th>Dirección</th><th>Repartidor</th><th>Estado</th><th>Costo</th></tr></thead><tbody>{% for envio in envios %}<tr><td>#{{ envio.pk }}</td><td>#{{ envio.Id_Pedido_id }}</td><td>{{ envio.Direccion_Entrega }}</td><td>{% if envio.Id_Repartidor %}{{ envio.Id_Repartidor.Id_repar.Nombre }}{% else %}Sin asignar{% endif %}</td><td>{{ envio.get_Estado_envio_display }}</td><td>${{ envio.Costo_Envio|floatformat:0 }}</td></tr>{% empty %}<tr><td colspan="6">No hay envíos registrados.</td></tr>{% endfor %}</tbody></table></div></main>
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Envíos{% endblock %}
+{% block migas %}<strong>Administración</strong> · Envíos{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Envíos</h1><p>Seguimiento operativo de las entregas.</p></div></div>
+<section class="tarjeta">
+    <form method="get" class="barra-herramientas">
+        <label class="sr-only" for="estado">Estado</label>
+        <select name="estado" id="estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            {% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+        </select>
+    </form>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Envío</th><th>Pedido</th><th>Dirección</th><th>Repartidor</th><th class="num">Intentos</th><th class="num">Costo</th><th>Estado</th></tr></thead>
+            <tbody>
+            {% for envio in envios %}
+                <tr>
+                    <td class="celda-principal">#{{ envio.pk }}</td>
+                    <td><a class="enlace" href="{% url 'detalle_pedido:inicio' envio.Id_Pedido_id %}">#{{ envio.Id_Pedido_id }}</a></td>
+                    <td>{{ envio.Direccion_Entrega|truncatechars:40 }}{% if envio.Estado_envio == "Novedad" %}<div class="celda-sub texto-rojo">{{ envio.Id_Pedido.Motivo_novedad }}</div>{% endif %}</td>
+                    <td>{% if envio.Id_Repartidor %}{{ envio.Id_Repartidor.Id_repar.Nombre }}{% else %}<span class="texto-3">Sin asignar</span>{% endif %}</td>
+                    <td class="num">{{ envio.Intentos }}</td>
+                    <td class="num">{{ envio.Costo_Envio|cop }}</td>
+                    <td><span class="insignia ins-{{ envio.Estado_envio|tono }}">{{ envio.get_Estado_envio_display }}</span></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7"><div class="vacio"><span class="vacio-icono">{% icono "camion" %}</span><p>No hay envíos registrados.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 {% endblock %}

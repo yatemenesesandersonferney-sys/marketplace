@@ -29,15 +29,9 @@ from app_usuario.models import Usuario
 from app_cliente.models import Cliente
 from app_repartidor.models import Repartidor
 from app_vendedor.models import Vendedor
-from app_usuario.decorators import rol_requerido
-
-
-DESTINOS_POR_ROL = {
-    "Cliente": "inicio_principal",
-    "Vendedor": "vendedor:inicio",
-    "Repartidor": "repartidor:inicio",
-    "Administrador": "administrador:inicio",
-}
+from app_notificacion.servicios import notificar_administradores
+from app_usuario.decorators import DESTINOS_POR_ROL, rol_requerido
+from app_usuario.forms import clean_colombian_phone
 
 
 def _destino_usuario(usuario):
@@ -130,6 +124,7 @@ def registro_view(request):
                         ),
                         Foto_Perf=profile_photo,
                         rut_foto_url=rut_url,
+                        nit_rut=form.cleaned_data["nit_rut"],
                         verificado=False,
                     )
                 else:
@@ -139,6 +134,17 @@ def registro_view(request):
                         private=True,
                     )
                     uploaded_files.append(saved)
+                    documentos_vehiculo = {}
+                    for campo, columna in (
+                        ("licencia_imagen", "Foto_Licencia"),
+                        ("soat_imagen", "Foto_Soat"),
+                    ):
+                        if form.cleaned_data.get(campo):
+                            url, saved = _guardar_imagen(
+                                form.cleaned_data[campo], "verificacion", private=True
+                            )
+                            uploaded_files.append(saved)
+                            documentos_vehiculo[columna] = url
                     Repartidor.objects.create(
                         Id_repar=user,
                         Tipo_Vehi=form.cleaned_data["tipo_vehiculo"].title(),
@@ -149,6 +155,7 @@ def registro_view(request):
                         Veri=0,
                         Gana_Totales=0,
                         disponible=False,
+                        **documentos_vehiculo,
                     )
         except IntegrityError:
             for storage, filename in uploaded_files:
@@ -159,10 +166,15 @@ def registro_view(request):
                 login(request, user)
                 messages.success(request, f"¡Bienvenido, {user.Nombre}!")
                 return redirect("inicio_principal")
+            notificar_administradores(
+                "Nueva solicitud de " + ("tienda" if role == "vendedor" else "repartidor"),
+                f"{user.Nombre} envió sus documentos para verificación.",
+                reverse("administrador:verificaciones"),
+            )
             messages.success(
                 request,
-                "Registro recibido. Tu cuenta está en revisión. "
-                "Te avisaremos cuando sea aprobada.",
+                "Documentos recibidos. En un plazo de 24 horas revisaremos tu "
+                "cuenta y te avisaremos por correo.",
             )
             return redirect("usuario:login")
 
@@ -183,6 +195,18 @@ def archivo_privado(request, token):
     raise Http404("El archivo solicitado no existe.")
 
 
+def _buscar_por_correo_o_celular(valor):
+    if "@" in valor:
+        return Usuario.objects.filter(Correo__iexact=valor).first()
+    try:
+        celular = clean_colombian_phone(valor)
+    except Exception:
+        return None
+    coincidencias = list(Usuario.objects.filter(Telefono=celular)[:2])
+    # Un celular repetido no identifica a nadie: se exige el correo.
+    return coincidencias[0] if len(coincidencias) == 1 else None
+
+
 def login_view(request):
     if request.user.is_authenticated:
         if request.user.Estado == "Pendiente":
@@ -196,8 +220,8 @@ def login_view(request):
 
     form = LoginForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        correo = form.cleaned_data["correo"]
-        usuario = Usuario.objects.filter(Correo__iexact=correo).first()
+        correo = form.cleaned_data["correo"].strip()
+        usuario = _buscar_por_correo_o_celular(correo)
 
         usuario_autenticado = authenticate(
             request,

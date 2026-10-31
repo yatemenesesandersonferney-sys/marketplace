@@ -1,36 +1,55 @@
 {% extends "app_cliente/base.html" %}
 {% load marketplace %}
-{% block titulo %}Mis pedidos · MarketExpress{% endblock %}
+{% block titulo %}Mis pedidos{% endblock %}
 {% block cliente_contenido %}
-<section class="encabezado-pagina">
-    <p class="eyebrow">TU ACTIVIDAD</p>
-    <h1>Mis pedidos</h1>
-    <p class="texto-suave">Consulta el estado y seguimiento de tus compras.</p>
-</section>
-<section class="lista-pedidos">
+<div class="cabecera-pagina">
+    <div><h1>Mis pedidos</h1><p>Consulta el estado de tus compras y califica tus entregas.</p></div>
+</div>
+<nav class="segmentos" style="margin-bottom:20px;width:max-content;max-width:100%" aria-label="Filtrar pedidos">
+    <a href="?" class="{% if not filtro %}activo{% endif %}">Todos</a>
+    <a href="?filtro=activos" class="{% if filtro == 'activos' %}activo{% endif %}">En curso</a>
+    <a href="?filtro=entregados" class="{% if filtro == 'entregados' %}activo{% endif %}">Entregados</a>
+    <a href="?filtro=cancelados" class="{% if filtro == 'cancelados' %}activo{% endif %}">Cancelados</a>
+</nav>
+
+<div class="pila-lg">
     {% for pedido in pedidos %}
         <article class="tarjeta pedido-tarjeta">
-            <div class="pedido-cabecera">
-                <div><span class="texto-suave">Pedido #{{ pedido.Id_pedido }}</span><h2>{{ pedido.Fecha }}</h2></div>
-                <span class="estado-pedido">{{ pedido.Estado }}</span>
+            <div class="tarjeta-cabecera">
+                <div class="pedido-datos">
+                    <span>Pedido<strong>#{{ pedido.Id_pedido }}</strong></span>
+                    <span>Fecha<strong>{{ pedido.Fecha|date:"j M Y" }}</strong></span>
+                    <span>Total<strong>{{ pedido.Total|cop }}</strong></span>
+                    <span>Pago<strong>{{ pedido.Id_pago.Met }}</strong></span>
+                </div>
+                <span class="insignia ins-{{ pedido.Estado|tono }}">{{ pedido.Estado|etiqueta_estado }}</span>
             </div>
-            <div class="pedido-resumen">
-                {% for detalle in pedido.detalles.all %}
-                    <p>{{ detalle.Cantidad }} × {{ detalle.Id_producto.Nom }}</p>
-                {% endfor %}
-            </div>
-            <div class="pedido-pie">
-                <strong>{{ pedido.Total|cop }}</strong>
-                <a class="boton boton-azul boton-pequeno" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>
-                {% if pedido.Estado == "Entregado" %}<a class="boton boton-claro boton-pequeno" href="{% url 'calificacion:crear' pedido.Id_pedido %}">Calificar entrega</a>{% endif %}
+            <div class="tarjeta-cuerpo fila-entre fila-envolver" style="align-items:flex-end">
+                <div class="pedido-productos">
+                    {% for detalle in pedido.detalles.all %}
+                        <div class="pedido-producto">
+                            <span class="miniatura">{% if detalle.Id_producto.Foto_url %}<img src="{{ detalle.Id_producto.Foto_url.url }}" alt="">{% endif %}</span>
+                            <div><strong class="texto-sm">{{ detalle.Id_producto.Nom }}</strong><p class="texto-xs texto-2">{{ detalle.Cantidad }} × {{ detalle.Precio_unitario|cop }}</p></div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="grupo-botones">
+                    {% if pedido.Estado == "Entregado" and pedido.Id_pedido not in calificados %}
+                        <a class="btn btn-secundario btn-sm" href="{% url 'calificacion:crear' pedido.Id_pedido %}">{% icono "estrella" "ico-sm" %} Calificar entrega</a>
+                    {% endif %}
+                    <a class="btn btn-primario btn-sm" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>
+                </div>
             </div>
         </article>
     {% empty %}
-        <section class="estado-vacio tarjeta">
-            <span aria-hidden="true">▤</span><h2>Aún no tienes pedidos</h2>
-            <p>Tus compras aparecerán aquí para que puedas seguirlas.</p>
-            <a class="boton boton-azul" href="{% url 'cliente:inicio' %}">Explorar productos</a>
+        <section class="tarjeta">
+            <div class="vacio">
+                <span class="vacio-icono">{% icono "paquete" %}</span>
+                <h3>{% if filtro %}No hay pedidos en esta sección{% else %}Aún no tienes pedidos{% endif %}</h3>
+                <p>Tus compras aparecerán aquí para que puedas seguirlas.</p>
+                <a class="btn btn-primario" href="{% url 'cliente:inicio' %}">Explorar productos</a>
+            </div>
         </section>
     {% endfor %}
-</section>
+</div>
 {% endblock %}

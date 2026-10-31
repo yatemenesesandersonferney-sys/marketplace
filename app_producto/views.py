@@ -12,11 +12,26 @@ from app_vendedor.models import Vendedor
 @rol_requerido("Vendedor")
 def inicio_producto(request):
     vendedor = get_object_or_404(Vendedor, pk=request.user.pk)
-    productos = vendedor.productos.order_by("Nom")
+    productos = vendedor.productos.order_by("-activo", "Nom")
+    query = request.GET.get("q", "").strip()
+    if query:
+        productos = productos.filter(Nom__icontains=query)
+    estado = request.GET.get("estado", "")
+    if estado == "publicados":
+        productos = productos.filter(activo=True, moderado=False)
+    elif estado == "pausados":
+        productos = productos.filter(activo=False)
+    elif estado == "sin_stock":
+        productos = productos.filter(Stock=0)
     return render(
         request,
         "app_producto/inicio.html",
-        {"vendedor": vendedor, "productos": productos},
+        {
+            "vendedor": vendedor,
+            "productos": productos,
+            "query": query,
+            "estado": estado,
+        },
     )
 
 
@@ -64,6 +79,12 @@ def editar_producto(request, id):
 def cambiar_publicacion(request, id):
     vendedor = get_object_or_404(Vendedor, pk=request.user.pk)
     producto = get_object_or_404(Producto, Id_prod=id, Id_ven=vendedor)
+    if producto.moderado:
+        messages.error(
+            request,
+            "Esta publicación fue pausada por moderación y no se puede reactivar.",
+        )
+        return redirect("producto:inicio")
     producto.activo = not producto.activo
     producto.save(update_fields=("activo",))
     estado = "publicado" if producto.activo else "pausado"

@@ -1,70 +1,70 @@
 {% extends "app_cliente/base.html" %}
 {% load marketplace %}
-{% block titulo %}MarketExpress · Explora productos{% endblock %}
+{% block titulo %}{% if query %}Resultados para «{{ query }}»{% else %}Catálogo{% endif %}{% endblock %}
 {% block cliente_contenido %}
-<section class="intro-catalogo">
-    <div>
-        <h1>Deportes, ropa y accesorios</h1>
-        <p class="texto-suave">Encuentra productos para entrenar, jugar o salir.</p>
-    </div>
-</section>
-<form class="buscador" method="get" action="{% if request.user.is_authenticated %}{% url 'cliente:inicio' %}{% else %}{% url 'inicio_principal' %}{% endif %}">
-    <label class="sr-only" for="buscar-productos">Buscar productos</label>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-    <input id="buscar-productos" name="q" type="search" value="{{ query }}" placeholder="Buscar productos..." list="sugerencias">
-    <datalist id="sugerencias">{% for sugerencia in sugerencias %}<option value="{{ sugerencia }}">{% endfor %}</datalist>
-    <button class="buscar-submit" type="submit">Buscar</button>
-</form>
-<nav class="chips" aria-label="Categorías y filtros">
-    <span class="filtro-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg></span>
-    <a class="chip {% if not categoria_actual %}chip-activo{% endif %}" href="?q={{ query|urlencode }}">Todas</a>
+<nav class="filtros" aria-label="Categorías y filtros">
+    {% icono "filtro" %}
+    <a class="filtro {% if not categoria_actual and not filtro_actual %}activo{% endif %}" href="?{% if query %}q={{ query|urlencode }}{% endif %}">Todas</a>
     {% for valor, etiqueta in categorias %}
-        <a class="chip {% if categoria_actual == valor %}chip-activo{% endif %}" href="?q={{ query|urlencode }}&categoria={{ valor|urlencode }}">{{ etiqueta }}</a>
+        <a class="filtro {% if categoria_actual == valor %}activo{% endif %}" href="?q={{ query|urlencode }}&categoria={{ valor|urlencode }}">{{ etiqueta }}</a>
     {% endfor %}
-    <span class="separador-chip"></span>
-    <a class="chip {% if filtro_actual == 'mas_vendido' %}chip-activo{% endif %}" href="?q={{ query|urlencode }}&filtro=mas_vendido">Más vendidos</a>
-    <a class="chip {% if filtro_actual == 'recomendado' %}chip-activo{% endif %}" href="?q={{ query|urlencode }}&filtro=recomendado">Recomendados</a>
-    <a class="chip {% if filtro_actual == 'envio_gratis' %}chip-activo{% endif %}" href="?q={{ query|urlencode }}&filtro=envio_gratis">Envío gratis</a>
+    <span class="divisor" aria-hidden="true"></span>
+    <a class="filtro {% if filtro_actual == 'mas_vendido' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=mas_vendido">Más vendidos</a>
+    <a class="filtro {% if filtro_actual == 'recomendado' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=recomendado">Recomendados</a>
+    <a class="filtro {% if filtro_actual == 'envio_gratis' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=envio_gratis">Envío gratis</a>
 </nav>
-<div class="titulo-listado">
-    <h2>{% if query %}Resultados para “{{ query }}”{% else %}Productos{% endif %}</h2>
-    <span>{{ productos|length }} artículos</span>
+
+<div class="resultado-cabecera">
+    <h1 style="font-size:20px">{% if query %}Resultados para «{{ query }}»{% elif categoria_actual %}{{ categoria_actual }}{% else %}Productos destacados{% endif %}</h1>
+    <span>{{ productos|length }} producto{{ productos|length|pluralize }}</span>
 </div>
+
 <section class="grilla-productos" aria-label="Productos">
     {% for producto in productos %}
-        <article class="tarjeta-producto">
-            <a class="imagen-producto" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">
+        <article class="producto">
+            <a class="producto-imagen" href="{% url 'cliente:detalle_producto' producto.Id_prod %}" aria-label="Ver {{ producto.Nom }}">
                 {% if producto.Foto_url %}
                     <img src="{{ producto.Foto_url.url }}" alt="{{ producto.Nom }}" loading="lazy">
                 {% else %}
-                    <span class="placeholder-imagen" aria-label="Foto no disponible">Foto no disponible</span>
+                    <span class="sin-imagen">{% icono "caja" %}</span>
                 {% endif %}
-                {% if producto.mas_vendido %}<span class="etiqueta etiqueta-amarilla">Más vendido</span>{% endif %}
-                {% if producto.envio_gratis %}<span class="etiqueta etiqueta-verde">Envío gratis</span>{% endif %}
+                <span class="producto-etiquetas">
+                    {% if producto.envio_gratis %}<span class="etiqueta-producto verde">Envío gratis</span>{% endif %}
+                    {% if producto.mas_vendido %}<span class="etiqueta-producto amarilla">Más vendido</span>{% endif %}
+                </span>
             </a>
             <div class="producto-info">
-                <p class="categoria-producto">{{ producto.categoria }}</p>
-                <h3><a href="{% url 'cliente:detalle_producto' producto.Id_prod %}">{{ producto.Nom }}</a></h3>
-                <p class="precio">{{ producto.Prec|cop }}</p>
-                {% if producto.promedio %}<p class="estrellas-resumen" aria-label="Calificación promedio {{ producto.promedio|floatformat:1 }} de 5">★ <span>{{ producto.promedio|floatformat:1 }}</span></p>{% endif %}
+                <a class="producto-nombre" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">{{ producto.Nom }}</a>
+                <p class="producto-precio">{{ producto.Prec|cop }}</p>
+                <p class="producto-meta">
+                    <span>{{ producto.Id_ven.Nom_Nego }}</span>
+                    {% if producto.promedio %}<span aria-hidden="true">·</span>{% estrellas producto.promedio %}<span>({{ producto.total_opiniones }})</span>{% endif %}
+                </p>
             </div>
-            {% if request.user.is_authenticated %}
-                <form method="post" action="{% url 'cliente:agregar_carrito' producto.Id_prod %}">
-                    {% csrf_token %}
-                    <button class="agregar-carrito" type="submit">Agregar al carrito <span aria-hidden="true">+</span></button>
-                </form>
-            {% else %}
-                <div class="producto-accion">
-                    <a class="agregar-carrito" href="{% url 'usuario:login' %}?next={% url 'cliente:detalle_producto' producto.Id_prod %}">Inicia sesión para comprar <span aria-hidden="true">→</span></a>
-                </div>
-            {% endif %}
+            <div class="producto-acciones">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.TD == "Cliente" %}
+                        <form method="post" action="{% url 'cliente:agregar_carrito' producto.Id_prod %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-primario btn-bloque btn-sm" type="submit">{% icono "carrito" "ico-sm" %} Agregar<span class="texto-largo">&nbsp;al carrito</span></button>
+                        </form>
+                    {% else %}
+                        <a class="btn btn-secundario btn-bloque btn-sm" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">Ver detalle</a>
+                    {% endif %}
+                {% else %}
+                    <a class="btn btn-secundario btn-bloque btn-sm" href="{% url 'usuario:login' %}?next={% url 'cliente:detalle_producto' producto.Id_prod %}">Inicia sesión para comprar</a>
+                {% endif %}
+            </div>
         </article>
     {% empty %}
-        <div class="estado-vacio">
-            <span aria-hidden="true">Busca otro producto</span>
-            <h3>No encontramos productos</h3>
-            <p>Prueba con otra búsqueda o explora todas las categorías.</p>
-            <a class="boton boton-azul" href="{% url 'inicio_principal' %}">Ver catálogo completo</a>
+        <div class="tarjeta" style="grid-column:1/-1">
+            <div class="vacio">
+                <span class="vacio-icono">{% icono "buscar" %}</span>
+                <h3>No encontramos productos</h3>
+                <p>Prueba con otra palabra o revisa todas las categorías.</p>
+                <a class="btn btn-secundario" href="{% url 'inicio_principal' %}">Ver todo el catálogo</a>
+            </div>
         </div>
     {% endfor %}
 </section>

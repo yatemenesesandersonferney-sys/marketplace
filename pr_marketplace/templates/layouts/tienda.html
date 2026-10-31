@@ -1,0 +1,124 @@
+{% extends "base_general.html" %}
+{% load marketplace %}
+{% block cuerpo %}
+{% with nombre_url=request.resolver_match.url_name %}
+<header class="tienda-cabecera">
+    <div class="tienda-barra">
+        <a class="marca" href="{% url 'inicio_principal' %}">
+            <span class="marca-logo">{% icono "tienda" %}</span>
+            <span>MarketExpress</span>
+        </a>
+
+        <form class="tienda-buscador" method="get" action="{% url 'inicio_principal' %}" role="search">
+            <label class="sr-only" for="buscar-productos">Buscar productos</label>
+            {% icono "buscar" "ico-buscar" %}
+            <input id="buscar-productos" name="q" type="search" value="{{ query|default:'' }}" placeholder="Buscar productos..." autocomplete="off"
+                   data-sugerencias="{% url 'cliente:sugerencias' %}" aria-controls="lista-sugerencias" aria-expanded="false" aria-autocomplete="list">
+            <ul class="sugerencias" id="lista-sugerencias" role="listbox" hidden></ul>
+        </form>
+
+        {% if request.user.is_authenticated %}
+            <nav class="tienda-acciones" aria-label="Tu cuenta">
+                {% include "includes/campana.html" %}
+                {% if request.user.TD == "Cliente" %}
+                    <a class="icono-accion" href="{% url 'cliente:carrito' %}" aria-label="Carrito ({{ carrito_cantidad }} productos)">
+                        {% icono "carrito" %}
+                        {% if carrito_cantidad %}<span class="contador-badge">{{ carrito_cantidad }}</span>{% endif %}
+                    </a>
+                {% endif %}
+                {% if request.user.es_administrador %}
+                    <a class="icono-accion admin" href="{% url 'administrador:inicio' %}" aria-label="Panel de administración" title="Panel de administración">{% icono "escudo" %}</a>
+                {% endif %}
+                <div class="desplegable">
+                    <button type="button" class="icono-accion" data-desplegable aria-controls="menu-cuenta" aria-expanded="false" aria-label="Mi cuenta">
+                        <span class="avatar" style="width:30px;height:30px;font-size:11.5px">{{ request.user.Nombre|iniciales }}</span>
+                    </button>
+                    <div class="desplegable-menu" id="menu-cuenta" hidden>
+                        <div class="desplegable-cabecera">
+                            <strong>{{ request.user.Nombre }}</strong>
+                            <span>{{ request.user.Correo }}</span>
+                        </div>
+                        {% if request.user.TD == "Cliente" %}
+                            <a href="{% url 'cliente:perfil' %}">{% icono "usuario" %} Mi perfil</a>
+                            <a href="{% url 'cliente:pedidos' %}">{% icono "paquete" %} Mis pedidos</a>
+                        {% elif request.user.TD == "Vendedor" %}
+                            <a href="{% url 'vendedor:inicio' %}">{% icono "panel" %} Panel de mi tienda</a>
+                        {% elif request.user.TD == "Repartidor" %}
+                            <a href="{% url 'repartidor:inicio' %}">{% icono "camion" %} Panel de entregas</a>
+                        {% endif %}
+                        <a href="{% url 'notificacion:lista' %}">{% icono "campana" %} Notificaciones</a>
+                        <form method="post" action="{% url 'usuario:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">{% icono "salir" %} Cerrar sesión</button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+        {% else %}
+            <nav class="enlaces-publicos" aria-label="Accesos">
+                <a class="ocultar-movil" href="{% url 'register' %}?role=vendedor">Vende con nosotros</a>
+                <a class="ocultar-movil" href="{% url 'register' %}?role=repartidor">Reparte con nosotros</a>
+                <a href="{% url 'usuario:login' %}">Ingresar</a>
+                <a class="btn btn-primario btn-sm" href="{% url 'register' %}">Crear cuenta</a>
+            </nav>
+        {% endif %}
+    </div>
+</header>
+
+<div class="franja-promo">
+    <div>
+        {% icono "camion" %}
+        <span>Envío gratis en compras desde $100.000</span>
+        <span class="sep secundario">·</span>
+        <span class="secundario">Paga en efectivo, tarjeta, transferencia o Nequi</span>
+    </div>
+</div>
+
+{% if request.user.is_authenticated and request.user.TD == "Cliente" %}
+    <div class="tienda-subnav">
+        <nav aria-label="Secciones">
+            <a href="{% url 'cliente:inicio' %}" class="{% if nombre_url == 'inicio' or nombre_url == 'inicio_principal' or nombre_url == 'catalogo' or nombre_url == 'detalle_producto' %}activo{% endif %}">{% icono "tienda" "ico-sm" %} Explorar</a>
+            <a href="{% url 'cliente:pedidos' %}" class="{% if nombre_url == 'pedidos' or nombre_url == 'seguimiento_pedido' or nombre_url == 'pedido_confirmado' %}activo{% endif %}">{% icono "paquete" "ico-sm" %} Mis pedidos</a>
+            <a href="{% url 'cliente:carrito' %}" class="{% if nombre_url == 'carrito' or nombre_url == 'checkout' %}activo{% endif %}">{% icono "carrito" "ico-sm" %} Carrito</a>
+            <a href="{% url 'cliente:perfil' %}" class="{% if nombre_url == 'perfil' or nombre_url == 'editar_perfil' %}activo{% endif %}">{% icono "usuario" "ico-sm" %} Mi perfil</a>
+        </nav>
+    </div>
+{% endif %}
+
+<main class="tienda-main">
+    {% block tienda %}{% endblock %}
+</main>
+
+<footer class="tienda-pie">
+    <div class="tienda-pie-interior">
+        <div>
+            <a class="marca" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>MarketExpress</span></a>
+            <p style="margin-top:12px;max-width:320px">Productos de tiendas locales con entrega a domicilio y seguimiento en cada paso.</p>
+        </div>
+        <div>
+            <h4>Comprar</h4>
+            <ul>
+                <li><a href="{% url 'inicio_principal' %}">Catálogo</a></li>
+                <li><a href="{% url 'inicio_principal' %}?filtro=mas_vendido">Más vendidos</a></li>
+                <li><a href="{% url 'inicio_principal' %}?filtro=envio_gratis">Envío gratis</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Trabaja con nosotros</h4>
+            <ul>
+                <li><a href="{% url 'register' %}?role=vendedor">Registra tu tienda</a></li>
+                <li><a href="{% url 'register' %}?role=repartidor">Sé repartidor</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Ayuda</h4>
+            <ul>
+                <li><a href="{% url 'usuario:recuperar' %}">Recuperar contraseña</a></li>
+                {% if request.user.is_authenticated and request.user.TD == "Cliente" %}<li><a href="{% url 'cliente:pedidos' %}">Seguir un pedido</a></li>{% endif %}
+            </ul>
+        </div>
+    </div>
+    <div class="tienda-pie-legal">© {% now "Y" %} MarketExpress. Precios en pesos colombianos (COP); el IVA se calcula al pagar.</div>
+</footer>
+{% endwith %}
+{% endblock %}

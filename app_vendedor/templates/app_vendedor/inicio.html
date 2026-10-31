@@ -1,18 +1,55 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Panel vendedor | MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_vendedor/css/vendedor.css' %}">{% endblock %}
-{% block contenido %}
-<main class="panel panel-vendedor">
-    <header class="panel-header"><div><p class="eyebrow">MarketExpress</p><h1>{{ vendedor.Nom_Nego }}</h1><p>Gestiona tu negocio y pedidos.</p></div><span class="badge">Vendedor</span></header>
-    {% if not vendedor.verificado %}<p class="notice">Tu cuenta de vendedor está pendiente de verificación.</p>{% endif %}
-    <nav class="panel-nav"><a href="#resumen">Resumen</a><a href="{% url 'producto:inicio' %}">Mis productos</a><a href="#pedidos">Pedidos</a><a href="{% url 'vendedor:editar_negocio' %}">Mi negocio</a></nav>
-    <section class="metrics" id="resumen"><article><strong>${{ ventas_hoy|floatformat:0 }}</strong><span>Ventas de hoy</span></article><article><strong>{{ pedidos_pendientes }}</strong><span>Pedidos pendientes</span></article><article><strong>{{ productos_activos }}</strong><span>Productos activos</span></article><article><strong>{% if calificacion_promedio %}{{ calificacion_promedio|floatformat:1 }} / 5{% else %}—{% endif %}</strong><span>Calificación promedio</span></article></section>
-    <section class="panel-section"><h2>Ventas de los últimos 7 días</h2><div class="sales-chart">{% for dia in ventas_7_dias %}<div class="sales-day"><span>{{ dia.fecha|date:"D d" }}</span><div class="sales-track"><i style="width: {{ dia.porcentaje }}%"></i></div><strong>${{ dia.total|floatformat:0 }}</strong></div>{% endfor %}</div></section>
-    <nav class="panel-nav"><a href="{% url 'producto:publicar' %}">Agregar producto</a><a href="{% url 'vendedor:solicitar_retiro' %}">Solicitar retiro</a></nav>
-    <section class="panel-section" id="pedidos"><h2>Pedidos de tus productos</h2><div class="table-scroll"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
-    {% for pedido in pedidos %}<tr><td>#{{ pedido.pk }}</td><td>{{ pedido.Id_clie.Id_clie.Nombre }}</td><td>{{ pedido.Fecha }}</td><td>{{ pedido.Estado }}</td><td>{% if pedido.Estado == "Pendiente" %}<form method="post" action="{% url 'vendedor:marcar_pedido_listo' pedido.pk %}">{% csrf_token %}<button name="estado" value="Preparando" type="submit">Preparar</button></form>{% elif pedido.Estado == "Preparando" or pedido.Estado == "Confirmado" %}<form method="post" action="{% url 'vendedor:marcar_pedido_listo' pedido.pk %}">{% csrf_token %}<button name="estado" value="Listo" type="submit">Listo para recoger</button></form>{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Todavía no hay pedidos.</td></tr>{% endfor %}
-    </tbody></table></div></section>
-    <section class="panel-section"><h2>Retiros recientes</h2><ul class="simple-list">{% for retiro in retiros %}<li><span>${{ retiro.monto|floatformat:0 }} · {{ retiro.fecha }}</span><strong>{{ retiro.estado }}</strong></li>{% empty %}<li>No has solicitado retiros.</li>{% endfor %}</ul></section>
-</main>
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Panel de {{ vendedor.Nom_Nego }}{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Resumen{% endblock %}
+{% block panel %}
+<div class="app-cabecera">
+    <div>
+        <h1>Hola, {{ request.user.get_short_name }}</h1>
+        <p>Así va {{ vendedor.Nom_Nego }} hoy, {% now "j \d\e F" %}.</p>
+    </div>
+</div>
+
+{% if not vendedor.cuenta_bancaria %}
+    <div class="alerta alerta-aviso" style="margin-bottom:20px">{% icono "billetera" %}<div><strong>Vincula tu cuenta bancaria</strong>La necesitas para retirar el dinero de tus ventas. <a class="enlace" href="{% url 'vendedor:editar_negocio' %}">Agregar cuenta</a></div></div>
+{% endif %}
+
+<section class="metricas">
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "dinero" %} Ventas de hoy</span><p class="metrica-valor">{{ ventas_hoy|cop }}</p><p class="metrica-nota">Últimos 7 días: {{ ventas_semana|cop }}</p></div>
+    <div class="tarjeta metrica {% if pedidos_pendientes %}metrica-alerta{% endif %}"><span class="metrica-etiqueta">{% icono "paquete" %} Por confirmar</span><p class="metrica-valor">{{ pedidos_pendientes }}</p><p class="metrica-nota"><a class="enlace" href="{% url 'vendedor:pedidos' %}?estado=Pendiente">Ver pedidos</a></p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "caja" %} Productos publicados</span><p class="metrica-valor">{{ productos_activos }}</p><p class="metrica-nota">{% if productos_sin_stock %}<span class="texto-rojo">{{ productos_sin_stock }} sin existencias</span>{% else %}Todos con existencias{% endif %}</p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "billetera" %} Saldo disponible</span><p class="metrica-valor">{{ vendedor.saldo|cop }}</p><p class="metrica-nota"><a class="enlace" href="{% url 'vendedor:solicitar_retiro' %}">Retirar dinero</a></p></div>
+</section>
+
+<div class="rejilla-2-1" style="margin-top:24px">
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><div><h2>Ventas de los últimos 7 días</h2><p>Pedidos entregados</p></div><strong>{{ ventas_semana|cop }}</strong></div>
+        <div class="tarjeta-cuerpo">
+            <div class="grafico">
+                {% for dia in ventas_7_dias %}
+                    <div class="grafico-col {% if forloop.last %}hoy{% endif %}">
+                        <span class="grafico-valor">{% if dia.total %}{{ dia.total|cop }}{% endif %}</span>
+                        <span class="grafico-pista"><span class="grafico-barra" style="height:{{ dia.porcentaje }}%"></span></span>
+                        <span class="grafico-dia">{{ dia.fecha|date:"D j" }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Más vendidos</h2>{% if calificacion_promedio %}<span class="fila texto-sm">{% estrellas calificacion_promedio %} {{ calificacion_promedio|floatformat:1 }}</span>{% endif %}</div>
+        <ul class="lista-filas">
+            {% for producto in mas_vendidos %}
+                <li><span class="fila"><span class="posicion {% if forloop.first %}oro{% endif %}">{{ forloop.counter }}</span>{{ producto.Id_producto__Nom }}</span><span class="texto-2">{{ producto.unidades }} und.</span></li>
+            {% empty %}
+                <li class="texto-2">Aún no hay ventas entregadas.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section class="tarjeta" style="margin-top:24px">
+    <div class="tarjeta-cabecera"><div><h2>Pedidos que requieren acción</h2><p>Confirma, prepara e imprime la etiqueta de despacho.</p></div><a class="btn btn-secundario btn-sm" href="{% url 'vendedor:pedidos' %}">Ver todos</a></div>
+    {% include "app_vendedor/_tabla_pedidos.html" %}
+</section>
 {% endblock %}

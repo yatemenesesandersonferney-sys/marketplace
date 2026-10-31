@@ -1,5 +1,4 @@
 from decimal import Decimal, ROUND_HALF_UP
-from string import digits
 from urllib.parse import quote_plus
 
 from django.contrib import messages
@@ -7,10 +6,11 @@ from django.contrib.auth import login
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Avg
+from django.db.models import Avg, Count, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.crypto import get_random_string
 from django.utils.timezone import localdate
 from django.views.decorators.http import require_POST
 
@@ -18,14 +18,24 @@ from app_calificacion.models import OpinionProducto
 from app_cliente.forms import (
     OpinionProductoForm,
     PerfilClienteForm,
+    ReclamoForm,
     RegistroClienteForm,
+    ReporteProductoForm,
 )
 from app_cliente.models import Cliente
 from app_detalle_pedido.models import DetallePedido
 from app_envio.models import Envio
 from app_pago.models import Pago
-from app_pedido.models import Pedido
-from app_producto.models import Producto
+from app_notificacion.servicios import notificar, notificar_administradores
+from app_pedido.models import Pedido, Reclamo
+from app_pedido.servicios import (
+    ETIQUETAS_ESTADO,
+    cancelar_pedido,
+    generar_codigo_entrega,
+    generar_codigo_paquete,
+    vendedores_del_pedido,
+)
+from app_producto.models import Producto, ReporteProducto
 from app_usuario.models import Usuario
 from app_usuario.decorators import rol_requerido
 
@@ -33,7 +43,17 @@ from app_usuario.decorators import rol_requerido
 IVA = Decimal("0.19")
 COSTO_ENVIO = Decimal("6000")
 ENVIO_GRATIS_DESDE = Decimal("100000")
-METODOS_PAGO = ("Efectivo", "Tarjeta", "Transferencia")
+METODOS_PAGO = ("Efectivo", "Tarjeta", "Transferencia", "Nequi")
+
+
+def productos_visibles():
+    """Productos que un cliente puede ver: publicados, sin moderar y de tiendas activas."""
+    return Producto.objects.filter(
+        activo=True,
+        moderado=False,
+        Id_ven__verificado=True,
+        Id_ven__Id_ven__Estado="Activo",
+    )
 
 
 def calcular_totales(items):
@@ -56,6 +76,8 @@ def calcular_totales(items):
         "impuestos": impuestos,
         "costo_envio": envio,
         "total": subtotal + impuestos + envio,
+        "falta_envio_gratis": max(ENVIO_GRATIS_DESDE - subtotal, Decimal("0")),
+        "avance_envio": min(int(subtotal * 100 / ENVIO_GRATIS_DESDE), 100),
     }
 
 
@@ -73,7 +95,7 @@ def _cart_items(request, lock=False):
             product_ids.append(product_id)
             quantities[product_id] = quantity
 
-    query = Producto.objects.filter(Id_prod__in=product_ids, activo=True)
+    query = productos_visibles().filter(Id_prod__in=product_ids)
     if lock:
         query = query.select_for_update()
     products = {product.Id_prod: product for product in query}
@@ -145,7 +167,7 @@ def registro_cliente(request):
 
 
 def catalogo_publico(request):
-    productos = Producto.objects.filter(activo=True, Stock__gt=0)
+    productos = productos_visibles().filter(Stock__gt=0).select_related("Id_ven")
     query = request.GET.get("q", "").strip()
     categoria = request.GET.get("categoria", "").strip()
     filtro = request.GET.get("filtro", "").strip()
@@ -159,17 +181,18 @@ def catalogo_publico(request):
         productos = productos.order_by("-mas_vendido", "Nom")
     elif filtro == "envio_gratis":
         productos = productos.filter(envio_gratis=True)
-    productos = productos.annotate(promedio=Avg("opiniones__Puntuacion"))
+    productos = productos.annotate(
+        promedio=Avg("opiniones__Puntuacion"),
+        total_opiniones=Count("opiniones", distinct=True),
+    )
+    if filtro != "recomendado":
+        productos = productos.order_by("-mas_vendido", "-Id_prod")
 
-    sugerencias = Producto.objects.filter(activo=True).order_by("Nom").values_list(
-        "Nom", flat=True
-    )[:50]
     return render(
         request,
         "app_cliente/inicio.html",
         {
             "productos": productos,
-            "sugerencias": sugerencias,
             "query": query,
             "categoria_actual": categoria,
             "filtro_actual": filtro,
@@ -182,19 +205,85 @@ def inicio_cliente(request):
     return catalogo_publico(request)
 
 
+def sugerencias_busqueda(request):
+    """Autocompletado del buscador: devuelve hasta 8 productos que coinciden."""
+    query = request.GET.get("q", "").strip()
+    resultados = []
+    if len(query) >= 2:
+        for producto in (
+            productos_visibles()
+            .filter(Stock__gt=0)
+            .filter(Q(Nom__icontains=query) | Q(categoria__icontains=query))
+            .order_by("-mas_vendido", "Nom")[:8]
+        ):
+            resultados.append(
+                {
+                    "nombre": producto.Nom,
+                    "categoria": producto.get_categoria_display(),
+                    "precio": float(producto.Prec),
+                    "url": reverse("cliente:detalle_producto", args=(producto.Id_prod,)),
+                }
+            )
+    return JsonResponse({"resultados": resultados})
+
+
+def _cliente_compro(usuario, producto):
+    if not usuario.is_authenticated or usuario.TD != "Cliente":
+        return False
+    return (
+        DetallePedido.objects.filter(
+            Id_producto=producto,
+            Id_pedido__Id_clie_id=usuario.pk,
+        )
+        .exclude(Id_pedido__Estado="Cancelado")
+        .exists()
+    )
+
+
 def detalle_producto(request, id):
-    producto = get_object_or_404(Producto, Id_prod=id, activo=True)
-    opiniones = producto.opiniones.select_related("Id_clie").all()
-    promedio = opiniones.aggregate(promedio=Avg("Puntuacion"))["promedio"]
-    form = OpinionProductoForm()
+    producto = get_object_or_404(
+        productos_visibles().select_related("Id_ven"), Id_prod=id
+    )
+    opiniones = producto.opiniones.select_related("Id_clie__Id_clie").all()
+    resumen = opiniones.aggregate(promedio=Avg("Puntuacion"), total=Count("Id_opinion"))
+    distribucion = {
+        fila["Puntuacion"]: fila["total"]
+        for fila in opiniones.values("Puntuacion").annotate(total=Count("Id_opinion"))
+    }
+    barras = [
+        {
+            "estrellas": estrellas,
+            "total": distribucion.get(estrellas, 0),
+            "porcentaje": int(distribucion.get(estrellas, 0) * 100 / resumen["total"])
+            if resumen["total"]
+            else 0,
+        }
+        for estrellas in (5, 4, 3, 2, 1)
+    ]
+    mi_opinion = None
+    if request.user.is_authenticated:
+        mi_opinion = opiniones.filter(Id_clie_id=request.user.pk).first()
+    relacionados = (
+        productos_visibles()
+        .filter(categoria=producto.categoria, Stock__gt=0)
+        .exclude(pk=producto.pk)[:4]
+    )
     return render(
         request,
         "app_cliente/detalle.html",
         {
             "producto": producto,
             "opiniones": opiniones,
-            "promedio": promedio,
-            "form": form,
+            "promedio": resumen["promedio"],
+            "barras": barras,
+            "form": OpinionProductoForm(instance=mi_opinion),
+            "reporte_form": ReporteProductoForm(),
+            "puede_opinar": _cliente_compro(request.user, producto),
+            "mi_opinion": mi_opinion,
+            "relacionados": relacionados,
+            "en_carrito": int(
+                request.session.get("carrito", {}).get(str(producto.Id_prod), 0)
+            ),
         },
     )
 
@@ -207,16 +296,44 @@ def mis_pedidos(request):
         .prefetch_related("detalles__Id_producto")
         .order_by("-Fecha", "-Id_pedido")
     )
-    return render(request, "app_cliente/pedidos.html", {"pedidos": pedidos})
+    filtro = request.GET.get("filtro", "")
+    if filtro == "activos":
+        pedidos = pedidos.exclude(Estado__in=("Entregado", "Cancelado"))
+    elif filtro == "entregados":
+        pedidos = pedidos.filter(Estado="Entregado")
+    elif filtro == "cancelados":
+        pedidos = pedidos.filter(Estado="Cancelado")
+    calificados = set(
+        Pedido.objects.filter(
+            Id_clie_id=request.user.pk, calificaciones__isnull=False
+        ).values_list("Id_pedido", flat=True)
+    )
+    return render(
+        request,
+        "app_cliente/pedidos.html",
+        {
+            "pedidos": pedidos,
+            "filtro": filtro,
+            "calificados": calificados,
+            "etiquetas_estado": ETIQUETAS_ESTADO,
+        },
+    )
 
 
 @rol_requerido("Cliente")
 def mi_perfil(request):
     cliente = get_object_or_404(Cliente, pk=request.user.pk)
+    pedidos = Pedido.objects.filter(Id_clie=cliente)
     return render(
         request,
         "app_cliente/perfil.html",
-        {"cliente": cliente, "usuario": request.user},
+        {
+            "cliente": cliente,
+            "usuario": request.user,
+            "total_pedidos": pedidos.count(),
+            "pedidos_activos": pedidos.exclude(Estado__in=("Entregado", "Cancelado")).count(),
+            "total_opiniones": cliente.opiniones.count(),
+        },
     )
 
 
@@ -243,7 +360,7 @@ def editar_perfil(request):
 @rol_requerido("Cliente")
 @require_POST
 def agregar_carrito(request, id):
-    producto = get_object_or_404(Producto, Id_prod=id, activo=True)
+    producto = get_object_or_404(productos_visibles(), Id_prod=id)
     carrito = request.session.get("carrito", {})
     key = str(producto.Id_prod)
     current = int(carrito.get(key, 0))
@@ -253,6 +370,13 @@ def agregar_carrito(request, id):
         carrito[key] = current + 1
         request.session["carrito"] = carrito
         messages.success(request, f"{producto.Nom} se agregó al carrito.")
+    destino = request.POST.get("next", "")
+    if destino and url_has_allowed_host_and_scheme(
+        destino,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(destino)
     return redirect("cliente:detalle_producto", id=id)
 
 
@@ -276,7 +400,7 @@ def cambiar_cantidad(request, id, accion):
     if accion not in ("sumar", "restar"):
         messages.error(request, "La acción solicitada no es válida.")
         return redirect("cliente:carrito")
-    producto = get_object_or_404(Producto, Id_prod=id, activo=True)
+    producto = get_object_or_404(productos_visibles(), Id_prod=id)
     carrito = request.session.get("carrito", {})
     key = str(producto.Id_prod)
     cantidad = int(carrito.get(key, 0))
@@ -359,7 +483,7 @@ def confirmar_pago(request):
             Estado="Pendiente",
             Id_clie=cliente,
             Id_pago=pago,
-            Codigo_entrega=get_random_string(6, allowed_chars=digits),
+            Codigo_entrega=generar_codigo_entrega(),
         )
         for item in items:
             producto = item["producto"]
@@ -378,7 +502,16 @@ def confirmar_pago(request):
             Costo_Envio=float(totales["costo_envio"]),
             Direccion_Entrega=cliente.Dire,
             Id_Pedido=pedido,
+            Codigo_paquete=generar_codigo_paquete(),
         )
+        for vendedor in vendedores_del_pedido(pedido):
+            notificar(
+                vendedor.Id_ven,
+                f"Nuevo pedido #{pedido.Id_pedido}",
+                f"{request.user.Nombre} compró productos de tu tienda. "
+                "Confírmalo para empezar a prepararlo.",
+                reverse("vendedor:pedidos"),
+            )
 
     request.session["carrito"] = {}
     messages.success(request, "Pedido confirmado.")
@@ -408,7 +541,9 @@ def pedido_confirmado(request, id):
 @rol_requerido("Cliente")
 def seguimiento_pedido(request, id):
     pedido = get_object_or_404(
-        Pedido.objects.select_related("envio"),
+        Pedido.objects.select_related(
+            "envio", "envio__Id_Repartidor__Id_repar", "Id_pago"
+        ).prefetch_related("detalles__Id_producto"),
         Id_pedido=id,
         Id_clie_id=request.user.pk,
     )
@@ -416,34 +551,109 @@ def seguimiento_pedido(request, id):
         "https://www.google.com/maps/search/?api=1&query="
         + quote_plus(pedido.envio.Direccion_Entrega)
     )
-    estados = ("Pendiente", "Confirmado", "Listo", "En_camino", "Entregado")
-    estado_actual = "Entregado" if pedido.Estado == "Cancelado" else pedido.Estado
-    try:
-        paso_actual = estados.index(estado_actual)
-    except ValueError:
-        paso_actual = 0
+    # "Preparando" comparte paso con "Confirmado" en la línea de tiempo.
+    pasos = ("Pendiente", "Confirmado", "Listo", "En_camino", "Entregado")
+    estado_paso = "Confirmado" if pedido.Estado == "Preparando" else pedido.Estado
+    paso_actual = pasos.index(estado_paso) if estado_paso in pasos else -1
+    linea_tiempo = [
+        {
+            "estado": estado,
+            "etiqueta": ETIQUETAS_ESTADO[estado],
+            "completado": paso_actual >= indice,
+            "actual": paso_actual == indice,
+        }
+        for indice, estado in enumerate(pasos)
+    ]
+    reclamo = Reclamo.objects.filter(Id_pedido=pedido).first()
     return render(
         request,
         "app_cliente/seguimiento.html",
         {
             "pedido": pedido,
             "mapa_url": mapa_url,
-            "estados": estados,
-            "paso_actual": paso_actual,
+            "linea_tiempo": linea_tiempo,
+            "etiqueta_estado": ETIQUETAS_ESTADO.get(pedido.Estado, pedido.Estado),
+            "repartidor": pedido.envio.Id_Repartidor,
+            "reclamo": reclamo,
+            "reclamo_form": ReclamoForm(),
+            "puede_reclamar": reclamo is None
+            and pedido.Estado in ("Entregado", "En_camino"),
+            "calificado": pedido.calificaciones.exists(),
         },
     )
 
 
 @rol_requerido("Cliente")
 @require_POST
+def cancelar_pedido_cliente(request, id):
+    pedido = get_object_or_404(Pedido, Id_pedido=id, Id_clie_id=request.user.pk)
+    if not pedido.cancelable:
+        messages.error(request, "Este pedido ya está en preparación y no se puede cancelar.")
+    else:
+        cancelar_pedido(pedido, "Cancelado por el cliente.")
+        messages.success(request, f"Cancelaste el pedido #{pedido.Id_pedido}.")
+    return redirect("cliente:seguimiento_pedido", id=id)
+
+
+@rol_requerido("Cliente")
+@require_POST
+def abrir_reclamo(request, id):
+    pedido = get_object_or_404(Pedido, Id_pedido=id, Id_clie_id=request.user.pk)
+    if pedido.Estado not in ("Entregado", "En_camino") or Reclamo.objects.filter(
+        Id_pedido=pedido
+    ).exists():
+        messages.error(request, "No puedes abrir un reclamo para este pedido.")
+        return redirect("cliente:seguimiento_pedido", id=id)
+    form = ReclamoForm(request.POST)
+    if form.is_valid():
+        reclamo = form.save(commit=False)
+        reclamo.Id_pedido = pedido
+        reclamo.save()
+        notificar_administradores(
+            f"Nuevo reclamo · pedido #{pedido.Id_pedido}",
+            f"{request.user.Nombre}: {reclamo.get_Motivo_display()}.",
+            reverse("administrador:disputas"),
+        )
+        messages.success(request, "Recibimos tu reclamo. Te responderemos pronto.")
+    else:
+        messages.error(request, "Describe el problema para poder revisarlo.")
+    return redirect("cliente:seguimiento_pedido", id=id)
+
+
+@rol_requerido("Cliente")
+@require_POST
+def reportar_producto(request, id):
+    producto = get_object_or_404(productos_visibles(), Id_prod=id)
+    form = ReporteProductoForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Selecciona el motivo del reporte.")
+    else:
+        _, creado = ReporteProducto.objects.get_or_create(
+            Id_prod=producto,
+            Id_clie_id=request.user.pk,
+            defaults={
+                "Motivo": form.cleaned_data["Motivo"],
+                "Detalle": form.cleaned_data["Detalle"],
+            },
+        )
+        if creado:
+            notificar_administradores(
+                "Publicación reportada",
+                f"«{producto.Nom}» fue reportado por un cliente.",
+                reverse("administrador:moderacion"),
+            )
+            messages.success(request, "Gracias. Revisaremos esta publicación.")
+        else:
+            messages.info(request, "Ya habías reportado esta publicación.")
+    return redirect("cliente:detalle_producto", id=id)
+
+
+@rol_requerido("Cliente")
+@require_POST
 def opinar_producto(request, id):
-    producto = get_object_or_404(Producto, Id_prod=id, activo=True)
+    producto = get_object_or_404(productos_visibles(), Id_prod=id)
     cliente = get_object_or_404(Cliente, pk=request.user.pk)
-    comprado = DetallePedido.objects.filter(
-        Id_producto=producto,
-        Id_pedido__Id_clie=cliente,
-    ).exists()
-    if not comprado:
+    if not _cliente_compro(request.user, producto):
         messages.error(request, "Puedes opinar sobre productos de tus pedidos.")
         return redirect("cliente:detalle_producto", id=id)
 

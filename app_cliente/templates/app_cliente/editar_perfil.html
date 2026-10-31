@@ -1,19 +1,30 @@
 {% extends "app_cliente/base.html" %}
-{% block titulo %}Editar perfil · MarketExpress{% endblock %}
+{% load marketplace %}
+{% block titulo %}Editar perfil{% endblock %}
 {% block cliente_contenido %}
-<section class="encabezado-pagina"><p class="eyebrow">TU CUENTA</p><h1>Editar perfil</h1></section>
-<section class="tarjeta auth-tarjeta">
-    {% if cliente.Foto_perfil %}<div class="avatar-perfil"><img src="{{ cliente.Foto_perfil.url }}" alt="Foto actual"></div>{% else %}<div class="avatar-perfil avatar-camara">📷</div>{% endif %}
-    <form method="post" enctype="multipart/form-data" class="formulario">
+<nav class="migas"><a href="{% url 'cliente:perfil' %}">Mi perfil</a>{% icono "chevron-der" %}<span>Editar</span></nav>
+<div class="cabecera-pagina"><div><h1>Editar perfil</h1><p>Actualiza tu celular, dirección de entrega o foto.</p></div></div>
+<section class="tarjeta" style="max-width:640px">
+    <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
-        {% for field in form %}
-            <div class="campo">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+        <div class="tarjeta-cuerpo formulario">
+            <div class="fila" style="gap:16px">
+                <span class="avatar avatar-lg">
+                    {% if cliente.Foto_perfil %}<img id="vista-foto" src="{{ cliente.Foto_perfil.url }}" alt="Foto actual">{% else %}<img id="vista-foto" alt="" hidden>{{ request.user.Nombre|iniciales }}{% endif %}
+                </span>
+                <div class="campo" style="flex:1">
+                    <label for="{{ form.Foto_perfil.id_for_label }}">Foto de perfil <span class="texto-3">(opcional)</span></label>
+                    <input type="file" name="{{ form.Foto_perfil.html_name }}" id="{{ form.Foto_perfil.id_for_label }}" accept=".jpg,.jpeg,.png,.webp" data-vista-previa="vista-foto">
+                    {% for error in form.Foto_perfil.errors %}<span class="error">{{ error }}</span>{% endfor %}
+                </div>
             </div>
-        {% endfor %}
-        <button class="boton boton-azul boton-ancho" type="submit">Guardar cambios</button>
+            {% with field=form.telefono %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.Dire %}{% include "includes/campo.html" %}{% endwith %}
+        </div>
+        <div class="tarjeta-pie grupo-botones" style="justify-content:flex-end">
+            <a class="btn btn-secundario" href="{% url 'cliente:perfil' %}">Cancelar</a>
+            <button class="btn btn-primario" type="submit">Guardar cambios</button>
+        </div>
     </form>
 </section>
 {% endblock %}

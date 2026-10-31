@@ -1,38 +1,54 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Crear cuenta · MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
-{% block contenido %}
-<main class="auth-contenedor">
-    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
-    <section class="tarjeta auth-tarjeta registro-tarjeta">
-        <span class="auth-icono" aria-hidden="true">🏪</span>
-        <p class="eyebrow">ÚNETE A MARKETEXPRESS</p>
-        <h1>Crea tu cuenta</h1>
-        <p class="texto-suave">Elige cómo quieres usar MarketExpress.</p>
-        <nav class="registro-pestanas" aria-label="Tipo de cuenta">
-            <a class="{% if selected_role == 'cliente' %}activa{% endif %}" href="{% url 'register' %}?role=cliente">Cliente</a>
-            <a class="{% if selected_role == 'vendedor' %}activa{% endif %}" href="{% url 'register' %}?role=vendedor">Vendedor</a>
-            <a class="{% if selected_role == 'repartidor' %}activa{% endif %}" href="{% url 'register' %}?role=repartidor">Driver</a>
-        </nav>
-        <form method="post" class="formulario" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.role }}
-            {% for error in form.non_field_errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
-            {% for field in form %}
-                {% if field.name != "role" %}
-                    <div class="campo">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
-                        {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
-                    </div>
-                {% endif %}
-            {% endfor %}
-            {% if selected_role != "cliente" %}<p class="texto-suave">La cuenta quedará pendiente de aprobación. Las imágenes deben ser JPG, PNG o WEBP (máximo 5 MB).</p>{% endif %}
-            <button class="boton boton-azul boton-ancho" type="submit">Crear cuenta</button>
-        </form>
-        <p class="texto-centro">¿Ya tienes cuenta? <a class="enlace-azul" href="{% url 'login' %}">Ingresar</a></p>
-    </section>
-</main>
+{% extends "layouts/auth.html" %}
+{% load marketplace %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block auth_mensaje %}
+    {% if selected_role == "vendedor" %}
+        <h2>Lleva tu negocio a más clientes de tu ciudad.</h2>
+        <p>Publica tu catálogo, recibe pedidos y retira tus ganancias a tu cuenta bancaria.</p>
+        <ul class="auth-beneficios">
+            <li>{% icono "documento" %}<span>Adjunta tu RUT o NIT; revisamos los documentos en menos de 24 horas.</span></li>
+            <li>{% icono "etiqueta" %}<span>Imprime etiquetas con código QR para cada despacho.</span></li>
+            <li>{% icono "billetera" %}<span>Consulta tus ventas y solicita retiros cuando quieras.</span></li>
+        </ul>
+    {% elif selected_role == "repartidor" %}
+        <h2>Gana dinero con cada entrega.</h2>
+        <p>Elige cuándo trabajar, acepta rutas cercanas y recibe el valor del envío por cada pedido entregado.</p>
+        <ul class="auth-beneficios">
+            <li>{% icono "documento" %}<span>Sube tu cédula, licencia y SOAT; los validamos en menos de 24 horas.</span></li>
+            <li>{% icono "navegar" %}<span>Navega a la tienda y al cliente con Google Maps.</span></li>
+            <li>{% icono "dinero" %}<span>Revisa tus ganancias del día y de la semana.</span></li>
+        </ul>
+    {% else %}
+        <h2>Crea tu cuenta y compra en minutos.</h2>
+        <p>Guarda tu dirección, paga como prefieras y sigue tus pedidos hasta la puerta de tu casa.</p>
+        <ul class="auth-beneficios">
+            <li>{% icono "camion" %}<span>Envío gratis en compras desde $100.000.</span></li>
+            <li>{% icono "mapa" %}<span>Seguimiento del pedido en cada etapa.</span></li>
+            <li>{% icono "estrella" %}<span>Califica productos y entregas.</span></li>
+        </ul>
+    {% endif %}
+{% endblock %}
+{% block auth %}
+<h1>Crea tu cuenta</h1>
+<p class="subtitulo">Elige cómo quieres usar MarketExpress.</p>
+<nav class="auth-roles" aria-label="Tipo de cuenta">
+    <a class="{% if selected_role == 'cliente' %}activo{% endif %}" href="{% url 'register' %}?role=cliente">{% icono "carrito" %}Cliente<small>Comprar</small></a>
+    <a class="{% if selected_role == 'vendedor' %}activo{% endif %}" href="{% url 'register' %}?role=vendedor">{% icono "tienda" %}Vendedor<small>Vender</small></a>
+    <a class="{% if selected_role == 'repartidor' %}activo{% endif %}" href="{% url 'register' %}?role=repartidor">{% icono "vehiculo" %}Repartidor<small>Entregar</small></a>
+</nav>
+<form method="post" class="formulario" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.role }}
+    {% if form.non_field_errors %}<div class="errores-formulario">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>{% endif %}
+    {% for field in form %}
+        {% if field.name != "role" %}{% include "includes/campo.html" %}{% endif %}
+    {% endfor %}
+    {% if selected_role != "cliente" %}
+        <div class="alerta alerta-info">{% icono "info" %}<div>Tu cuenta quedará en revisión hasta que aprobemos tus documentos. Formatos: JPG, PNG o WEBP de hasta 5 MB.</div></div>
+    {% endif %}
+    <button class="btn btn-primario btn-lg btn-bloque" type="submit">
+        {% if selected_role == "vendedor" %}Registrar tienda{% elif selected_role == "repartidor" %}Enviar documentos{% else %}Registrarme{% endif %}
+    </button>
+</form>
+<p class="auth-alterno">¿Ya tienes cuenta? <a class="enlace" href="{% url 'login' %}">Ingresar</a></p>
 {% endblock %}

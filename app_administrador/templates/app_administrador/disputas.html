@@ -1,0 +1,55 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Disputas{% endblock %}
+{% block migas %}<strong>Administración</strong> · Disputas{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Disputas de compra</h1><p>Revisa el pedido y las pruebas de entrega antes de decidir.</p></div></div>
+<nav class="segmentos" style="margin-bottom:20px;width:max-content;max-width:100%">
+    {% for valor, etiqueta in estados %}<a href="?estado={{ valor }}" class="{% if estado == valor %}activo{% endif %}">{{ etiqueta }}</a>{% endfor %}
+    <a href="?estado=todos" class="{% if estado == 'todos' %}activo{% endif %}">Todos</a>
+</nav>
+
+<div class="pila-lg">
+{% for reclamo in reclamos %}
+    {% with pedido=reclamo.Id_pedido %}
+    <article class="tarjeta">
+        <div class="tarjeta-cabecera">
+            <div><h2>Pedido #{{ pedido.pk }} · {{ reclamo.get_Motivo_display }}</h2><p>{{ pedido.Id_clie.Id_clie.Nombre }} · abierto hace {{ reclamo.Fecha|timesince }}</p></div>
+            <span class="insignia ins-{{ reclamo.Estado|tono }}">{{ reclamo.get_Estado_display }}</span>
+        </div>
+        <div class="tarjeta-cuerpo rejilla-2">
+            <div class="pila">
+                <h3>Relato del cliente</h3>
+                <p class="texto-2">{{ reclamo.Descripcion }}</p>
+                {% if reclamo.Respuesta %}<div class="alerta alerta-info">{% icono "info" %}<div><strong>Respuesta</strong>{{ reclamo.Respuesta }}</div></div>{% endif %}
+            </div>
+            <div class="pila">
+                <h3>Pruebas del envío</h3>
+                <dl class="lista-datos texto-sm">
+                    <div><dt>Estado del pedido</dt><dd>{{ pedido.Estado|etiqueta_estado }}</dd></div>
+                    <div><dt>Repartidor</dt><dd>{{ pedido.envio.Id_Repartidor.Id_repar.Nombre|default:"Sin asignar" }}</dd></div>
+                    <div><dt>Entregado</dt><dd>{{ pedido.envio.Fecha_entrega|date:"j M Y, H:i"|default:"—" }}</dd></div>
+                    <div><dt>Pago</dt><dd>{{ pedido.Id_pago.Met }} · {{ pedido.Total|cop }} · {{ pedido.Id_pago.get_Estado_display }}</dd></div>
+                    {% if pedido.Motivo_novedad %}<div><dt>Novedad</dt><dd>{{ pedido.Motivo_novedad }}</dd></div>{% endif %}
+                </dl>
+                {% if pedido.Foto_entrega %}<a class="documento-miniatura" href="{{ pedido.Foto_entrega.url }}" target="_blank" rel="noopener">{% icono "camara" %} Ver foto de entrega</a>{% endif %}
+                <div class="texto-sm">{% for detalle in pedido.detalles.all %}<div>{{ detalle.Cantidad }} × {{ detalle.Id_producto.Nom }}</div>{% endfor %}</div>
+            </div>
+        </div>
+        {% if reclamo.Estado == "Abierto" %}
+            <form method="post" action="{% url 'administrador:resolver_reclamo' reclamo.pk %}" class="tarjeta-pie formulario">
+                {% csrf_token %}
+                <div class="campo"><label for="respuesta-{{ reclamo.pk }}">Respuesta al cliente</label><textarea id="respuesta-{{ reclamo.pk }}" name="respuesta" rows="2" placeholder="Obligatoria si rechazas el reclamo."></textarea></div>
+                <div class="grupo-botones" style="justify-content:flex-end">
+                    <button class="btn btn-secundario" name="decision" value="rechazar" type="submit">Rechazar reclamo</button>
+                    <button class="btn btn-exito" name="decision" value="reembolsar" type="submit">{% icono "devolver" "ico-sm" %} Aprobar reembolso</button>
+                </div>
+            </form>
+        {% endif %}
+    </article>
+    {% endwith %}
+{% empty %}
+    <section class="tarjeta"><div class="vacio"><span class="vacio-icono">{% icono "balanza" %}</span><h3>Sin disputas en esta sección</h3></div></section>
+{% endfor %}
+</div>
+{% endblock %}

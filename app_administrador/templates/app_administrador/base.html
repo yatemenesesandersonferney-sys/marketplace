@@ -1,0 +1,29 @@
+{% extends "layouts/panel.html" %}
+{% load marketplace %}
+{% block url_inicio_panel %}{% url 'administrador:inicio' %}{% endblock %}
+{% block rol_usuario %}Administrador{% endblock %}
+{% block navegacion %}
+{% with n=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+    <p class="lateral-grupo">General</p>
+    <a href="{% url 'administrador:inicio' %}" class="{% if ns == 'administrador' and n == 'inicio' %}activo{% endif %}">{% icono "panel" %} Resumen</a>
+    <a href="{% url 'administrador:reportes' %}" class="{% if n == 'reportes' %}activo{% endif %}">{% icono "grafico" %} Reportes</a>
+    <p class="lateral-grupo">Usuarios</p>
+    <a href="{% url 'administrador:usuarios' %}" class="{% if n == 'usuarios' %}activo{% endif %}">{% icono "usuarios" %} Usuarios</a>
+    <a href="{% url 'administrador:verificaciones' %}" class="{% if n == 'verificaciones' %}activo{% endif %}">{% icono "escudo" %} Verificaciones</a>
+    <p class="lateral-grupo">Operación</p>
+    <a href="{% url 'pedido:inicio' %}" class="{% if ns == 'pedido' or ns == 'detalle_pedido' %}activo{% endif %}">{% icono "paquete" %} Pedidos</a>
+    <a href="{% url 'envio:inicio' %}" class="{% if ns == 'envio' %}activo{% endif %}">{% icono "camion" %} Envíos</a>
+    <a href="{% url 'pago:inicio' %}" class="{% if ns == 'pago' %}activo{% endif %}">{% icono "tarjeta" %} Pagos</a>
+    <a href="{% url 'administrador:retiros' %}" class="{% if n == 'retiros' %}activo{% endif %}">{% icono "billetera" %} Retiros</a>
+    <p class="lateral-grupo">Confianza</p>
+    <a href="{% url 'administrador:moderacion' %}" class="{% if n == 'moderacion' %}activo{% endif %}">{% icono "bandera" %} Moderación</a>
+    <a href="{% url 'administrador:disputas' %}" class="{% if n == 'disputas' %}activo{% endif %}">{% icono "balanza" %} Disputas</a>
+    <a href="{% url 'calificacion:inicio' %}" class="{% if ns == 'calificacion' %}activo{% endif %}">{% icono "estrella" %} Calificaciones</a>
+    <p class="lateral-grupo">Sesión</p>
+    <a href="{% url 'notificacion:lista' %}" class="{% if ns == 'notificacion' %}activo{% endif %}">{% icono "campana" %} Notificaciones {% if notificaciones_sin_leer %}<span class="contador">{{ notificaciones_sin_leer }}</span>{% endif %}</a>
+    <a href="{% url 'inicio_principal' %}">{% icono "tienda" %} Ver la tienda</a>
+{% endwith %}
+{% endblock %}
+{% block acciones_barra %}
+<form method="post" action="{% url 'administrador:salir' %}" class="en-linea">{% csrf_token %}<button type="submit" class="btn btn-secundario btn-sm">{% icono "candado" "ico-sm" %} Salir del modo admin</button></form>
+{% endblock %}

@@ -74,6 +74,7 @@ class RepartidorViewsTests(TestCase):
             Estado="Listo",
             Id_clie=cliente,
             Id_pago=pago,
+            Codigo_entrega="123456",
         )
         pedido.detalles.create(
             Id_producto=producto,
@@ -86,6 +87,7 @@ class RepartidorViewsTests(TestCase):
             Costo_Envio=6000,
             Direccion_Entrega="Calle 3",
             Id_Pedido=pedido,
+            Codigo_paquete="PAQ123",
         )
         self.client.force_login(self.repartidor_usuario)
 
@@ -120,6 +122,28 @@ class RepartidorViewsTests(TestCase):
         self.envio.refresh_from_db()
         self.assertEqual(self.envio.Id_Repartidor_id, self.repartidor.pk)
 
+    def test_codigo_de_paquete_incorrecto_no_permite_recoger(self):
+        self.client.post(reverse("repartidor:aceptar_envio", args=(self.envio.pk,)))
+        self.client.post(
+            reverse("repartidor:actualizar_estado", args=(self.envio.pk,)),
+            {"accion": "recogido", "codigo_paquete": "OTRO99"},
+        )
+        self.envio.refresh_from_db()
+        self.assertEqual(self.envio.Estado_envio, Envio.EstadoEnvio.REPARTIDOR_ASIGNADO)
+
+    def test_reportar_novedad_y_reintentar(self):
+        url = reverse("repartidor:actualizar_estado", args=(self.envio.pk,))
+        self.client.post(reverse("repartidor:aceptar_envio", args=(self.envio.pk,)))
+        self.client.post(url, {"accion": "recogido", "codigo_paquete": "paq123"})
+        self.client.post(url, {"accion": "novedad", "motivo": "Cliente ausente"})
+        self.envio.refresh_from_db()
+        self.assertEqual(self.envio.Estado_envio, Envio.EstadoEnvio.NOVEDAD)
+        self.assertEqual(self.envio.Intentos, 1)
+        self.assertIn("Cliente ausente", self.envio.Id_Pedido.Motivo_novedad)
+        self.client.post(url, {"accion": "reintentar"})
+        self.envio.refresh_from_db()
+        self.assertEqual(self.envio.Estado_envio, Envio.EstadoEnvio.EN_CAMINO)
+
     def test_editar_perfil_actualiza_datos_del_repartidor_autenticado(self):
         respuesta = self.client.post(
             reverse("repartidor:editar_perfil"),
@@ -140,12 +164,18 @@ class RepartidorViewsTests(TestCase):
         self.client.post(
             reverse("repartidor:aceptar_envio", args=(self.envio.pk,))
         )
-        for accion in ("recogido", "en_camino", "entregado"):
-            respuesta = self.client.post(
-                reverse("repartidor:actualizar_estado", args=(self.envio.pk,)),
-                {"accion": accion},
-            )
-            self.assertRedirects(respuesta, reverse("repartidor:inicio"))
+        url = reverse("repartidor:actualizar_estado", args=(self.envio.pk,))
+        # El QR de la etiqueta trae "MX|pedido|código".
+        respuesta = self.client.post(
+            url, {"accion": "recogido", "codigo_paquete": f"MX|{self.envio.Id_Pedido_id}|PAQ123"}
+        )
+        self.assertRedirects(respuesta, reverse("repartidor:inicio"))
+        self.client.post(url, {"accion": "entregado", "codigo_entrega": "000000"})
+        self.envio.refresh_from_db()
+        self.assertEqual(self.envio.Estado_envio, Envio.EstadoEnvio.EN_CAMINO)
+        respuesta = self.client.post(url, {"accion": "entregado", "codigo_entrega": "123456"})
+        self.assertRedirects(respuesta, reverse("repartidor:inicio"))
+        self.client.post(url, {"accion": "entregado", "codigo_entrega": "123456"})
         self.envio.refresh_from_db()
         self.repartidor.refresh_from_db()
         self.envio.Id_Pedido.refresh_from_db()

@@ -80,6 +80,12 @@ class VendedorViewsTests(TestCase):
         )
         self.assertEqual(respuesta.status_code, 200)
 
+    def test_panel_con_ventas_entregadas_renderiza(self):
+        Pedido.objects.filter(pk=self.pedido.pk).update(Estado="Entregado")
+        respuesta = self.client.get(reverse("vendedor:inicio"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Más vendidos")
+
     def test_pedido_de_un_solo_vendedor_puede_marcarse_listo(self):
         respuesta = self.client.post(
             reverse("vendedor:marcar_pedido_listo", args=(self.pedido.pk,))

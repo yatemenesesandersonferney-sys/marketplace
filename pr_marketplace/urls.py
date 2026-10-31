@@ -24,6 +24,7 @@ urlpatterns = [
     path('repartidor/', include(('app_repartidor.urls', 'repartidor'), namespace='repartidor')),
     path('usuario/', include(('app_usuario.urls', 'usuario'), namespace='usuario')),
     path('vendedor/', include(('app_vendedor.urls', 'vendedor'), namespace='vendedor')),
+    path('notificaciones/', include(('app_notificacion.urls', 'notificacion'), namespace='notificacion')),
 ]
 
 if settings.DEBUG:

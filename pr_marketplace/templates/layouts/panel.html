@@ -1,0 +1,42 @@
+{% extends "base_general.html" %}
+{% load marketplace %}
+{% block cuerpo %}
+<div class="app">
+    <aside class="lateral" aria-label="Menú del panel">
+        <div class="lateral-marca">
+            <a class="marca" href="{% block url_inicio_panel %}{% url 'inicio_principal' %}{% endblock %}">
+                <span class="marca-logo">{% icono "tienda" %}</span>
+                <span>MarketExpress</span>
+            </a>
+        </div>
+        <nav class="lateral-nav">
+            {% block navegacion %}{% endblock %}
+        </nav>
+        <div class="lateral-usuario">
+            <span class="avatar">{% block avatar %}{{ request.user.Nombre|iniciales }}{% endblock %}</span>
+            <div>
+                <strong>{{ request.user.Nombre }}</strong>
+                <span>{% block rol_usuario %}{{ request.user.TD }}{% endblock %}</span>
+            </div>
+            <form method="post" action="{% url 'usuario:logout' %}" class="en-linea">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-fantasma btn-icono btn-sm" aria-label="Cerrar sesión" title="Cerrar sesión">{% icono "salir" %}</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-principal">
+        <header class="app-barra">
+            <button type="button" class="icono-accion btn-menu" data-menu-lateral aria-label="Abrir menú">{% icono "menu" %}</button>
+            <div class="titulo-barra">{% block migas %}{% endblock %}</div>
+            <div class="app-barra-acciones">
+                {% block acciones_barra %}{% endblock %}
+                {% include "includes/campana.html" %}
+            </div>
+        </header>
+        <main class="app-contenido" {% block atributos_main %}{% endblock %}>
+            {% block panel %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

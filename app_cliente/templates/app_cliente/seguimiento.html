@@ -1,25 +1,134 @@
 {% extends "app_cliente/base.html" %}
 {% load marketplace %}
-{% block titulo %}Seguimiento · MarketExpress{% endblock %}
+{% block titulo %}Pedido #{{ pedido.Id_pedido }}{% endblock %}
 {% block cliente_contenido %}
-<section class="encabezado-pagina">
-    <p class="eyebrow">PEDIDO #{{ pedido.Id_pedido }}</p>
-    <h1>Seguimiento de tu pedido</h1>
-    <p class="texto-suave">{{ pedido.envio.Direccion_Entrega }}</p>
-</section>
-<section class="tarjeta seguimiento-tarjeta">
-    <ol class="linea-tiempo">
-        {% for estado in estados %}
-            <li class="{% if forloop.counter0 <= paso_actual %}completado{% endif %}">
-                <span class="punto-tiempo"></span><span>{{ estado }}</span>
-            </li>
-        {% endfor %}
-    </ol>
-    <div class="detalle-seguimiento">
-        <div><span>Estado actual</span><strong>{{ pedido.Estado }}</strong></div>
-        <div><span>Total del pedido</span><strong>{{ pedido.Total|cop }}</strong></div>
-        <div><span>Código de entrega</span><strong>{{ pedido.Codigo_entrega }}</strong></div>
+<nav class="migas"><a href="{% url 'cliente:pedidos' %}">Mis pedidos</a>{% icono "chevron-der" %}<span>Pedido #{{ pedido.Id_pedido }}</span></nav>
+<div class="cabecera-pagina">
+    <div>
+        <div class="fila"><h1>Pedido #{{ pedido.Id_pedido }}</h1><span class="insignia ins-{{ pedido.Estado|tono }}">{{ etiqueta_estado }}</span></div>
+        <p>Realizado el {{ pedido.Fecha|date:"j \d\e F \d\e Y" }} · {{ pedido.Id_pago.Met }}</p>
     </div>
-    <a class="boton boton-azul" href="{{ mapa_url }}" target="_blank" rel="noopener noreferrer">Ver dirección en el mapa</a>
-</section>
+    <div class="grupo-botones">
+        {% if pedido.cancelable %}
+            <form method="post" action="{% url 'cliente:cancelar_pedido' pedido.Id_pedido %}" data-confirmar="¿Cancelar el pedido #{{ pedido.Id_pedido }}? Esta acción no se puede deshacer.">
+                {% csrf_token %}
+                <button class="btn btn-peligro-suave" type="submit">{% icono "x" "ico-sm" %} Cancelar pedido</button>
+            </form>
+        {% endif %}
+        {% if pedido.Estado == "Entregado" and not calificado %}
+            <a class="btn btn-primario" href="{% url 'calificacion:crear' pedido.Id_pedido %}">{% icono "estrella" "ico-sm" %} Calificar entrega</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if pedido.Estado == "Cancelado" %}
+    <div class="alerta alerta-error" style="margin-bottom:20px">{% icono "alerta" %}<div><strong>Este pedido fue cancelado</strong>{{ pedido.Motivo_novedad|default:"El pedido no continuará su proceso." }} Si pagaste en línea, el pago queda anulado.</div></div>
+{% elif pedido.envio.Estado_envio == "Novedad" %}
+    <div class="alerta alerta-aviso" style="margin-bottom:20px">{% icono "alerta" %}<div><strong>Hubo una novedad con la entrega</strong>{{ pedido.Motivo_novedad }} El repartidor intentará entregarlo de nuevo.</div></div>
+{% endif %}
+
+<div class="rejilla-2-1">
+    <div class="pila-lg">
+        {% if pedido.Estado != "Cancelado" %}
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Estado del envío</h2></div>
+            <div class="tarjeta-cuerpo">
+                <ol class="linea-tiempo">
+                    {% for paso in linea_tiempo %}
+                        <li class="{% if paso.completado %}completado{% endif %} {% if paso.actual %}actual{% endif %}">
+                            <span class="punto">{% if paso.completado %}{% icono "check" %}{% endif %}</span>
+                            <span>{{ paso.etiqueta }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Productos</h2></div>
+            <div class="tarjeta-cuerpo pedido-productos">
+                {% for detalle in pedido.detalles.all %}
+                    <div class="pedido-producto">
+                        <span class="miniatura">{% if detalle.Id_producto.Foto_url %}<img src="{{ detalle.Id_producto.Foto_url.url }}" alt="">{% endif %}</span>
+                        <div style="flex:1"><a class="texto-sm negrita" href="{% url 'cliente:detalle_producto' detalle.Id_producto.Id_prod %}">{{ detalle.Id_producto.Nom }}</a><p class="texto-xs texto-2">{{ detalle.Cantidad }} × {{ detalle.Precio_unitario|cop }}</p></div>
+                        <strong>{{ detalle.Subtotal|cop }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="tarjeta-pie">
+                <div class="resumen-fila"><span>Envío</span><strong>{% if pedido.envio.Costo_Envio %}{{ pedido.envio.Costo_Envio|cop }}{% else %}Gratis{% endif %}</strong></div>
+                <div class="resumen-fila"><span>Total pagado (IVA incluido)</span><strong>{{ pedido.Total|cop }}</strong></div>
+            </div>
+        </section>
+
+        {% if reclamo %}
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Tu reclamo</h2><span class="insignia ins-{{ reclamo.Estado|tono }}">{{ reclamo.get_Estado_display }}</span></div>
+                <div class="tarjeta-cuerpo pila">
+                    <p><strong>{{ reclamo.get_Motivo_display }}</strong></p>
+                    <p class="texto-2">{{ reclamo.Descripcion }}</p>
+                    {% if reclamo.Respuesta %}<div class="alerta alerta-info">{% icono "info" %}<div><strong>Respuesta de MarketExpress</strong>{{ reclamo.Respuesta }}</div></div>{% endif %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="pila-lg">
+        {% if pedido.Estado != "Entregado" and pedido.Estado != "Cancelado" %}
+            <section class="tarjeta">
+                <div class="tarjeta-cuerpo centro pila">
+                    <p class="texto-sm texto-2">Código de entrega</p>
+                    <span class="codigo-grande">{{ pedido.Codigo_entrega }}</span>
+                    <p class="texto-xs texto-2">Dáselo al repartidor solo cuando tengas el pedido en tus manos.</p>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Entrega</h2></div>
+            <div class="tarjeta-cuerpo pila">
+                <div class="fila" style="align-items:flex-start">{% icono "ubicacion" %}<p class="texto-sm">{{ pedido.envio.Direccion_Entrega }}</p></div>
+                {% if repartidor %}
+                    <div class="fila">
+                        <span class="avatar">{{ repartidor.Id_repar.Nombre|iniciales }}</span>
+                        <div><strong class="texto-sm">{{ repartidor.Id_repar.Nombre }}</strong><p class="texto-xs texto-2">{{ repartidor.Tipo_Vehi }}{% if repartidor.Num_Lice != "N/A" %} · {{ repartidor.Num_Lice }}{% endif %}</p></div>
+                    </div>
+                {% else %}
+                    <p class="texto-sm texto-2">Asignaremos un repartidor cuando la tienda tenga listo tu pedido.</p>
+                {% endif %}
+                <a class="btn btn-secundario btn-bloque btn-sm" href="{{ mapa_url }}" target="_blank" rel="noopener noreferrer">{% icono "mapa" "ico-sm" %} Ver dirección en el mapa</a>
+            </div>
+        </section>
+
+        {% if puede_reclamar %}
+            <section class="tarjeta">
+                <div class="tarjeta-cuerpo pila">
+                    <h3>¿Problemas con tu pedido?</h3>
+                    <p class="texto-sm texto-2">Si no lo recibiste o llegó en mal estado, abre un reclamo y lo revisaremos.</p>
+                    <button type="button" class="btn btn-secundario btn-bloque btn-sm" data-abrir="dialogo-reclamo">{% icono "balanza" "ico-sm" %} Abrir reclamo</button>
+                </div>
+            </section>
+        {% endif %}
+    </aside>
+</div>
+
+{% if puede_reclamar %}
+<dialog class="dialogo" id="dialogo-reclamo" aria-labelledby="titulo-reclamo">
+    <form method="post" action="{% url 'cliente:abrir_reclamo' pedido.Id_pedido %}">
+        {% csrf_token %}
+        <div class="dialogo-cabecera">
+            <div><h2 id="titulo-reclamo">Abrir reclamo</h2><p>Pedido #{{ pedido.Id_pedido }}</p></div>
+            <button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button>
+        </div>
+        <div class="dialogo-cuerpo formulario">
+            {% for field in reclamo_form %}{% include "includes/campo.html" %}{% endfor %}
+        </div>
+        <div class="dialogo-pie">
+            <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+            <button type="submit" class="btn btn-primario">Enviar reclamo</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
 {% endblock %}

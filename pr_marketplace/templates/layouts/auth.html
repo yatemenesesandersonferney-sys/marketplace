@@ -1,0 +1,27 @@
+{% extends "base_general.html" %}
+{% load marketplace %}
+{% block cuerpo %}
+<div class="auth">
+    <aside class="auth-lado">
+        <a class="marca" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>MarketExpress</span></a>
+        <div>
+            {% block auth_mensaje %}
+                <h2>Las tiendas de tu ciudad, en la puerta de tu casa.</h2>
+                <p>Compra a negocios locales verificados y sigue tu pedido desde que se confirma hasta que lo recibes.</p>
+                <ul class="auth-beneficios">
+                    <li>{% icono "escudo" %}<span>Tiendas y repartidores verificados por nuestro equipo.</span></li>
+                    <li>{% icono "mapa" %}<span>Seguimiento del pedido en cada etapa de la entrega.</span></li>
+                    <li>{% icono "candado" %}<span>Código de entrega personal: solo tú recibes tu paquete.</span></li>
+                </ul>
+            {% endblock %}
+        </div>
+        <small>© {% now "Y" %} MarketExpress</small>
+    </aside>
+    <main class="auth-form">
+        <div class="auth-caja">
+            <a class="marca" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>MarketExpress</span></a>
+            {% block auth %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

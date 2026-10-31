@@ -50,6 +50,7 @@ class RegistroYAccesoTests(TestCase):
                     {
                         "role": "vendedor",
                         "nombre_negocio": "Mercado Central",
+                        "nit_rut": "900123456-7",
                         "calle": "Calle 10",
                         "numero": "12-34",
                         "ciudad": "Bogotá",
@@ -115,6 +116,8 @@ class RegistroYAccesoTests(TestCase):
                         "documento_imagen": self.imagen("cedula.png"),
                         "tipo_vehiculo": "moto",
                         "placa": "ABC123",
+                        "licencia_imagen": self.imagen("licencia.png"),
+                        "soat_imagen": self.imagen("soat.png"),
                     },
                 )
                 self.assertRedirects(respuesta, reverse("usuario:login"))
@@ -123,6 +126,7 @@ class RegistroYAccesoTests(TestCase):
                 self.assertEqual(usuario.TD, "Repartidor")
                 self.assertEqual(usuario.Estado, "Pendiente")
                 self.assertEqual(repartidor.Num_Lice, "ABC123")
+                self.assertTrue(repartidor.Foto_Soat.startswith("/usuario/documentos/"))
                 self.assertFalse(repartidor.disponible)
 
     def test_ruta_vendedor_redirige_al_panel_del_rol_autenticado(self):

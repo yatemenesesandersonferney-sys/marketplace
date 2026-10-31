@@ -1,23 +1,31 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Mi negocio | MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_vendedor/css/vendedor.css' %}">{% endblock %}
-{% block contenido %}
-<main class="panel panel-vendedor">
-    <header class="panel-header">
-        <div><p class="eyebrow">MarketExpress</p><h1>Mi negocio</h1><p>Actualiza los datos visibles de {{ vendedor.Nom_Nego }}.</p></div>
-        <a class="button-link" href="{% url 'vendedor:inicio' %}">Volver al panel</a>
-    </header>
-    <form method="post" enctype="multipart/form-data" class="formulario">
-        {% csrf_token %}
-        {% for field in form %}
-            <div class="campo">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
-            </div>
-        {% endfor %}
-        <button class="boton boton-azul" type="submit">Guardar cambios</button>
-    </form>
-</main>
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mi negocio{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Mi negocio{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Mi negocio</h1><p>Datos visibles para tus clientes y cuenta para recibir tus retiros.</p></div></div>
+<form method="post" enctype="multipart/form-data" novalidate style="max-width:760px" class="pila-lg">
+    {% csrf_token %}
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Datos de la tienda</h2>{% if vendedor.verificado %}<span class="insignia ins-verde">Verificada</span>{% endif %}</div>
+        <div class="tarjeta-cuerpo formulario-2col">
+            {% with field=form.nombre_negocio %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.telefono %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.direccion ancho=True %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.foto_perfil ancho=True %}{% include "includes/campo.html" %}{% endwith %}
+            <div class="campo campo-ancho"><span class="etiqueta-campo">NIT / RUT</span><span class="texto-2">{{ vendedor.nit_rut|default:"No registrado" }}</span></div>
+        </div>
+    </section>
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><div><h2>Cuenta bancaria</h2><p>A esta cuenta transferimos tus retiros.</p></div></div>
+        <div class="tarjeta-cuerpo formulario-2col">
+            {% with field=form.banco %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.cuenta_bancaria %}{% include "includes/campo.html" %}{% endwith %}
+        </div>
+    </section>
+    <div class="grupo-botones" style="justify-content:flex-end">
+        <a class="btn btn-secundario" href="{% url 'vendedor:inicio' %}">Cancelar</a>
+        <button class="btn btn-primario" type="submit">Guardar cambios</button>
+    </div>
+</form>
 {% endblock %}

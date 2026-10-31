@@ -12,4 +12,11 @@ def inicio_envio(request):
         )
         .order_by("-Id_Envio")
     )
-    return render(request, "app_envio/inicio.html", {"envios": envios})
+    estado = request.GET.get("estado", "")
+    if estado in Envio.EstadoEnvio.values:
+        envios = envios.filter(Estado_envio=estado)
+    return render(
+        request,
+        "app_envio/inicio.html",
+        {"envios": envios[:200], "estado": estado, "estados": Envio.EstadoEnvio.choices},
+    )

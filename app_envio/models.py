@@ -40,6 +40,10 @@ class Envio(models.Model):
         choices=EstadoEnvio.choices,
         default=EstadoEnvio.SIN_ASIGNAR,
     )
+    # EXTRA: código impreso en la etiqueta que el repartidor valida al recoger.
+    Codigo_paquete = models.CharField(max_length=8, blank=True, db_column="Codigo_paquete")
+    Intentos = models.PositiveSmallIntegerField(default=0, db_column="Intentos")
+    Fecha_entrega = models.DateTimeField(null=True, blank=True, db_column="Fecha_entrega")
 
     class Meta:
         db_table = "Envio"

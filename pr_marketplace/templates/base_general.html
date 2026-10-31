@@ -1,33 +1,33 @@
-{% load static %}
-<!doctype html>
-<html lang="es">
+{% load static marketplace %}<!doctype html>
+<html lang="es-CO">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f1f5f9">
-    <title>{% block titulo %}MarketExpress{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'app_usuario/css/base.css' %}">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="MarketExpress: compra productos de tiendas locales y recíbelos en tu casa.">
+    <title>{% block titulo %}MarketExpress{% endblock %} · MarketExpress</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23facc15'/%3E%3Cpath d='M9 14v9h14v-9M8 14l2-6h12l2 6M8 14a2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.4 0 2.6 2.6 0 0 0 5.3 0' fill='none' stroke='%230f172a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'marketexpress/css/app.css' %}">
     {% block estilos %}{% endblock %}
 </head>
-<body>
-    <div class="franja-superior"></div>
-    {% if request.user.is_authenticated %}
-        <header class="sesion-header">
-            <a class="marca" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
-            <span class="sesion-usuario">{{ request.user.Nombre }} · {{ request.user.TD }}</span>
-            <form method="post" action="{% url 'usuario:logout' %}">
-                {% csrf_token %}
-                <button class="boton boton-claro" type="submit" aria-label="Cerrar sesión">↪ Cerrar sesión</button>
-            </form>
-        </header>
-    {% endif %}
+<body class="{% block clase_body %}{% endblock %}">
+    {% block cuerpo %}{% endblock %}
+
     {% if messages %}
-        <div class="toasts" aria-live="polite">
+        <div class="toasts" role="status" aria-live="polite">
             {% for message in messages %}
-                <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+                <div class="toast toast-{{ message.tags }}">
+                    {% if message.tags == "success" %}{% icono "check-circulo" %}{% elif message.tags == "error" %}{% icono "alerta" %}{% else %}{% icono "info" %}{% endif %}
+                    <span>{{ message }}</span>
+                    <button type="button" aria-label="Cerrar aviso">{% icono "x" "ico-sm" %}</button>
+                </div>
             {% endfor %}
         </div>
     {% endif %}
-    {% block contenido %}{% endblock %}
+    <script src="{% static 'marketexpress/js/app.js' %}" defer></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

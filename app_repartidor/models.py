@@ -17,6 +17,9 @@ class Repartidor(models.Model):
     Foto_Docu = models.CharField(max_length=255, db_column="Foto_Docu")
     Foto_Vehi = models.CharField(max_length=255, db_column="Foto_Vehi")
     Foto_Perfil = models.CharField(max_length=255, blank=True, default="")
+    # EXTRA: documentos adicionales exigidos para motos y carros.
+    Foto_Licencia = models.CharField(max_length=255, blank=True, default="", db_column="Foto_Licencia")
+    Foto_Soat = models.CharField(max_length=255, blank=True, default="", db_column="Foto_Soat")
     Veri = MySQLTinyIntField(db_column="Veri")
     Gana_Totales = models.FloatField(db_column="Gana_Totales")
     # EXTRA: disponibilidad para recibir nuevas rutas.

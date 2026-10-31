@@ -1,0 +1,54 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Reportes de ventas{% endblock %}
+{% block migas %}<strong>Administración</strong> · Reportes{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Reportes de ventas</h1><p>Pedidos no cancelados entre las fechas seleccionadas.</p></div></div>
+<section class="tarjeta">
+    <form method="get" class="barra-herramientas">
+        <div class="campo"><label for="desde">Desde</label><input id="desde" type="date" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
+        <div class="campo"><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>
+        <div class="grupo-botones" style="align-self:flex-end">
+            <button class="btn btn-secundario" type="submit">Aplicar</button>
+            <a class="btn btn-primario" href="{% url 'administrador:exportar_reporte' %}?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}">{% icono "descarga" "ico-sm" %} Exportar a Excel</a>
+        </div>
+    </form>
+    <div class="tarjeta-cuerpo">
+        <section class="metricas" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+            <div><span class="metrica-etiqueta">Pedidos</span><p class="metrica-valor">{{ resumen.pedidos }}</p></div>
+            <div><span class="metrica-etiqueta">Ventas sin IVA</span><p class="metrica-valor">{{ resumen.subtotal|cop }}</p></div>
+            <div><span class="metrica-etiqueta">IVA (19%)</span><p class="metrica-valor">{{ resumen.iva|cop }}</p></div>
+            <div><span class="metrica-etiqueta">Envíos</span><p class="metrica-valor">{{ resumen.envio|cop }}</p></div>
+            <div><span class="metrica-etiqueta">Total facturado</span><p class="metrica-valor texto-azul">{{ resumen.total|cop }}</p></div>
+        </section>
+    </div>
+</section>
+
+<div class="rejilla-2-1" style="margin-top:24px">
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Detalle de pedidos</h2>{% if resumen.pedidos > 50 %}<span class="texto-sm texto-2">Primeros 50; el Excel incluye todos</span>{% endif %}</div>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Método</th><th class="num">IVA</th><th class="num">Total</th></tr></thead>
+                <tbody>
+                {% for fila in filas %}
+                    <tr><td class="celda-principal">#{{ fila.pedido }}</td><td class="texto-2">{{ fila.fecha|date:"j M" }}</td><td>{{ fila.cliente }}</td><td>{{ fila.metodo }}</td><td class="num">{{ fila.iva|cop }}</td><td class="num negrita">{{ fila.total|cop }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="6"><div class="vacio"><p>No hay ventas en este rango.</p></div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Ventas por tienda</h2></div>
+        <ul class="lista-filas">
+            {% for fila in por_vendedor %}
+                <li><div><strong>{{ fila.Id_producto__Id_ven__Nom_Nego }}</strong><div class="texto-xs texto-2">{{ fila.unidades }} unidades</div></div><strong>{{ fila.total|cop }}</strong></li>
+            {% empty %}
+                <li class="texto-2">Sin ventas.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

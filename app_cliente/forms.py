@@ -2,6 +2,9 @@ from django import forms
 
 from app_calificacion.models import OpinionProducto
 from app_cliente.models import Cliente
+from app_pedido.models import Reclamo
+from app_producto.models import ReporteProducto
+from app_usuario.forms import clean_colombian_phone, validate_registration_image
 
 
 class RegistroClienteForm(forms.Form):
@@ -33,6 +36,10 @@ class PerfilClienteForm(forms.ModelForm):
         self.usuario = usuario
         super().__init__(*args, **kwargs)
         self.fields["telefono"].initial = usuario.Telefono
+        self.fields["Foto_perfil"].validators.append(validate_registration_image)
+
+    def clean_telefono(self):
+        return clean_colombian_phone(self.cleaned_data["telefono"])
 
     def save(self, commit=True):
         cliente = super().save(commit=False)
@@ -56,3 +63,19 @@ class OpinionProductoForm(forms.ModelForm):
         fields = ("Puntuacion", "Comentario")
         labels = {"Comentario": "¿Qué te pareció el producto?"}
         widgets = {"Comentario": forms.Textarea(attrs={"rows": 4})}
+
+
+class ReporteProductoForm(forms.ModelForm):
+    class Meta:
+        model = ReporteProducto
+        fields = ("Motivo", "Detalle")
+        labels = {"Motivo": "Motivo", "Detalle": "Detalle (opcional)"}
+        widgets = {"Detalle": forms.Textarea(attrs={"rows": 3})}
+
+
+class ReclamoForm(forms.ModelForm):
+    class Meta:
+        model = Reclamo
+        fields = ("Motivo", "Descripcion")
+        labels = {"Motivo": "¿Qué pasó?", "Descripcion": "Cuéntanos los detalles"}
+        widgets = {"Descripcion": forms.Textarea(attrs={"rows": 4})}

@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     'app_repartidor',
     'app_usuario',
     'app_vendedor',
+    'app_notificacion',
 ]
 
 MIDDLEWARE = [
@@ -103,6 +104,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'pr_marketplace.context_processors.carrito_context',
+                'pr_marketplace.context_processors.notificaciones_context',
             ],
         },
     },
@@ -161,6 +163,7 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [BASE_DIR / 'static']
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {

@@ -11,6 +11,8 @@ class Vendedor(models.Model):
     nit_rut = models.CharField(max_length=30, blank=True)
     rut_foto_url = models.CharField(max_length=255, blank=True)
     saldo = models.FloatField(default=0)
+    banco = models.CharField(max_length=60, blank=True, default="")
+    cuenta_bancaria = models.CharField(max_length=30, blank=True, default="")
 
     class Meta:
         db_table = "Vendedor"

@@ -1,7 +1,28 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Calificaciones | MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_calificacion/css/calificacion.css' %}">{% endblock %}
-{% block contenido %}
-<main class="panel panel-calificacion"><header class="panel-header"><div><p class="eyebrow">MarketExpress</p><h1>Calificaciones</h1><p>Opiniones registradas sobre pedidos y repartidores.</p></div><a href="{% url 'administrador:inicio' %}">Panel administrador</a></header><div class="table-scroll"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Repartidor</th><th>Puntuación</th><th>Comentario</th><th>Fecha</th></tr></thead><tbody>{% for calificacion in calificaciones %}<tr><td>#{{ calificacion.Id_pedido_id }}</td><td>{{ calificacion.Id_cliente.Id_clie.Nombre }}</td><td>{{ calificacion.Id_repartidor.Id_repar.Nombre }}</td><td>{{ calificacion.Puntuacion }}/5</td><td>{{ calificacion.Comentario }}</td><td>{{ calificacion.Fecha }}</td></tr>{% empty %}<tr><td colspan="6">Aún no hay calificaciones.</td></tr>{% endfor %}</tbody></table></div></main>
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Calificaciones{% endblock %}
+{% block migas %}<strong>Administración</strong> · Calificaciones{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Calificaciones de entregas</h1><p>Opiniones de los clientes sobre los repartidores.</p></div></div>
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Repartidor</th><th>Puntuación</th><th>Comentario</th><th>Fecha</th></tr></thead>
+            <tbody>
+            {% for calificacion in calificaciones %}
+                <tr>
+                    <td class="celda-principal">#{{ calificacion.Id_pedido_id }}</td>
+                    <td>{{ calificacion.Id_cliente.Id_clie.Nombre }}</td>
+                    <td>{{ calificacion.Id_repartidor.Id_repar.Nombre }}</td>
+                    <td>{% estrellas calificacion.Puntuacion %}</td>
+                    <td class="texto-2">{{ calificacion.Comentario|truncatechars:80 }}</td>
+                    <td class="texto-2">{{ calificacion.Fecha|date:"j M Y" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="vacio"><span class="vacio-icono">{% icono "estrella" %}</span><p>Aún no hay calificaciones.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 {% endblock %}

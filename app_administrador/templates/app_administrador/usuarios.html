@@ -1,0 +1,94 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Usuarios{% endblock %}
+{% block migas %}<strong>Administración</strong> · Usuarios{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Usuarios</h1><p>{{ pagina.paginator.count }} cuenta{{ pagina.paginator.count|pluralize }} encontrada{{ pagina.paginator.count|pluralize }}.</p></div></div>
+<section class="tarjeta">
+    <form method="get" class="barra-herramientas">
+        <div class="tienda-buscador">
+            {% icono "buscar" "ico-buscar" %}
+            <input type="search" name="q" value="{{ query }}" placeholder="Nombre, correo o celular" aria-label="Buscar usuarios">
+        </div>
+        <select name="tipo" aria-label="Tipo de cuenta" onchange="this.form.submit()">
+            <option value="">Todos los roles</option>
+            <option value="Cliente" {% if tipo == "Cliente" %}selected{% endif %}>Clientes</option>
+            <option value="Vendedor" {% if tipo == "Vendedor" %}selected{% endif %}>Vendedores</option>
+            <option value="Repartidor" {% if tipo == "Repartidor" %}selected{% endif %}>Repartidores</option>
+            <option value="Administrador" {% if tipo == "Administrador" %}selected{% endif %}>Administradores</option>
+        </select>
+        <select name="estado" aria-label="Estado de la cuenta" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option value="Activo" {% if estado == "Activo" %}selected{% endif %}>Activos</option>
+            <option value="Pendiente" {% if estado == "Pendiente" %}selected{% endif %}>Pendientes</option>
+            <option value="Bloqueado" {% if estado == "Bloqueado" %}selected{% endif %}>Bloqueados</option>
+            <option value="Inactivo" {% if estado == "Inactivo" %}selected{% endif %}>Inactivos</option>
+        </select>
+        <button class="btn btn-secundario btn-sm" type="submit">Buscar</button>
+    </form>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Celular</th><th>Registro</th><th>Estado</th><th class="acciones">Acciones</th></tr></thead>
+            <tbody>
+            {% for usuario in pagina %}
+                <tr>
+                    <td><div class="fila"><span class="avatar" style="width:32px;height:32px;font-size:12px">{{ usuario.Nombre|iniciales }}</span><div><span class="celda-principal">{{ usuario.Nombre }}</span><div class="celda-sub">{{ usuario.Correo }}</div></div></div></td>
+                    <td>{{ usuario.TD }}</td>
+                    <td class="texto-2">{{ usuario.Telefono }}</td>
+                    <td class="texto-2">{{ usuario.Fecha_registro|date:"j M Y" }}</td>
+                    <td><span class="insignia ins-{{ usuario.Estado|tono }}" {% if usuario.Motivo_bloqueo %}title="{{ usuario.Motivo_bloqueo }}"{% endif %}>{{ usuario.Estado }}</span></td>
+                    <td class="acciones">
+                        {% if usuario.pk != request.user.pk %}
+                            {% if usuario.Estado == "Bloqueado" or usuario.Estado == "Inactivo" %}
+                                <form method="post" action="{% url 'administrador:cambiar_estado_usuario' usuario.pk %}" class="en-linea">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-secundario btn-sm" name="estado" value="Activo" type="submit">Reactivar</button></form>
+                            {% elif usuario.Estado == "Activo" %}
+                                <button type="button" class="btn btn-peligro-suave btn-sm" data-abrir="bloquear-{{ usuario.pk }}">Bloquear cuenta</button>
+                            {% else %}
+                                <a class="btn btn-secundario btn-sm" href="{% url 'administrador:verificaciones' %}">Verificar</a>
+                            {% endif %}
+                        {% else %}
+                            <span class="texto-3 texto-sm">Tu cuenta</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="vacio"><span class="vacio-icono">{% icono "usuarios" %}</span><p>No hay usuarios con estos filtros.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagina.has_other_pages %}
+        <div class="paginacion">
+            <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+            <div class="grupo-botones">
+                {% if pagina.has_previous %}<a class="btn btn-secundario btn-sm" href="?q={{ query|urlencode }}&tipo={{ tipo }}&estado={{ estado }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+                {% if pagina.has_next %}<a class="btn btn-secundario btn-sm" href="?q={{ query|urlencode }}&tipo={{ tipo }}&estado={{ estado }}&pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+{% for usuario in pagina %}
+    {% if usuario.Estado == "Activo" and usuario.pk != request.user.pk %}
+    <dialog class="dialogo" id="bloquear-{{ usuario.pk }}" aria-labelledby="titulo-bloquear-{{ usuario.pk }}">
+        <form method="post" action="{% url 'administrador:cambiar_estado_usuario' usuario.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="estado" value="Bloqueado">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="dialogo-cabecera">
+                <div><h2 id="titulo-bloquear-{{ usuario.pk }}">Bloquear a {{ usuario.Nombre }}</h2><p>Se cerrarán sus sesiones{% if usuario.TD == "Vendedor" %}, su tienda dejará de mostrarse{% endif %} y recibirá un correo con el motivo.</p></div>
+                <button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button>
+            </div>
+            <div class="dialogo-cuerpo campo">
+                <label for="motivo-{{ usuario.pk }}">Motivo del bloqueo</label>
+                <textarea id="motivo-{{ usuario.pk }}" name="motivo" rows="3" minlength="5" required placeholder="Ej.: Reportes reiterados de fraude en pagos."></textarea>
+            </div>
+            <div class="dialogo-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-peligro">Bloquear cuenta</button>
+            </div>
+        </form>
+    </dialog>
+    {% endif %}
+{% endfor %}
+{% endblock %}

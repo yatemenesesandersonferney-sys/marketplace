@@ -1,28 +1,13 @@
-{% extends "base_general.html" %}
-{% load static %}
-{% block titulo %}Crear cuenta · MarketExpress{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
-{% block contenido %}
-<main class="auth-contenedor">
-    <a class="marca marca-auth" href="{% url 'inicio_principal' %}"><span class="logo-caja">🏪</span><span>MarketExpress</span></a>
-    <section class="tarjeta auth-tarjeta">
-        <span class="auth-icono" aria-hidden="true">🏪</span>
-        <p class="eyebrow">ÚNETE A MARKETEXPRESS</p>
-        <h1>Crea tu cuenta</h1>
-        <p class="texto-suave">Regístrate para comprar y recibir en casa.</p>
-        <form method="post" class="formulario">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-            {% for field in form %}
-                <div class="campo">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% for error in field.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
-                </div>
-            {% endfor %}
-            <button class="boton boton-azul boton-ancho" type="submit">Registrarse</button>
-        </form>
-        <p class="texto-centro">¿Ya tienes cuenta? <a class="enlace-azul" href="{% url 'usuario:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Ingresar</a></p>
-    </section>
-</main>
+{% extends "layouts/auth.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block auth %}
+<h1>Crea tu cuenta</h1>
+<p class="subtitulo">Regístrate para comprar y recibir en casa.</p>
+<form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for field in form %}{% include "includes/campo.html" %}{% endfor %}
+    <button class="btn btn-primario btn-lg btn-bloque" type="submit">Registrarse</button>
+</form>
+<p class="auth-alterno">¿Ya tienes cuenta? <a class="enlace" href="{% url 'usuario:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Ingresar</a></p>
 {% endblock %}
