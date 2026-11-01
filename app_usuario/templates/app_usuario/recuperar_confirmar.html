@@ -1,5 +1,7 @@
 {% extends "layouts/auth.html" %}
+{% load marketplace %}
 {% block titulo %}Nueva contraseña{% endblock %}
+{% block icono_auth %}{% icono "candado" %}{% endblock %}
 {% block auth %}
 <h1>Crea una nueva contraseña</h1>
 <p class="subtitulo">Usa al menos 8 caracteres que no sean fáciles de adivinar.</p>

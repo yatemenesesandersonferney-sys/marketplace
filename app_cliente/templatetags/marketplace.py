@@ -1,6 +1,7 @@
 from decimal import Decimal, InvalidOperation
 
 from django import template
+from django.utils import formats
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
@@ -155,3 +156,93 @@ def estrellas(valor, clase=""):
 def iniciales(nombre):
     partes = [parte for parte in str(nombre).split() if parte]
     return "".join(parte[0] for parte in partes[:2]).upper() or "?"
+
+
+ICONOS.update({
+    "correo": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+    "corazon": '<path d="M12 20s-7.5-4.6-9.2-9.4A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9.2 4.4C19.5 15.4 12 20 12 20Z"/>',
+    "portapapeles": '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
+    "tendencia": '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    "bicicleta": '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9.5h6.5l3 7.5M12 17l-3-7.5M14 6h2.5l-1 3.5"/>',
+    "megafono": '<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1Z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+})
+
+ICONO_POR_CAMPO = {
+    "correo": "correo",
+    "contrasena": "candado",
+    "confirmar": "candado",
+    "telefono": "telefono",
+    "nombre": "usuario",
+    "nombre_negocio": "tienda",
+    "direccion": "ubicacion",
+    "Dire": "ubicacion",
+    "calle": "ubicacion",
+    "numero": "ubicacion",
+    "ciudad": "ubicacion",
+    "nit_rut": "documento",
+    "placa": "vehiculo",
+    "monto": "dinero",
+    "cuenta_bancaria": "tarjeta",
+    "Nom": "caja",
+    "Prec": "dinero",
+    "Stock": "caja",
+}
+
+
+@register.filter
+def icono_campo(nombre):
+    return ICONO_POR_CAMPO.get(nombre, "")
+
+
+@register.simple_tag
+def grafico_lineas(serie, clave_valor="total", clave_fecha="fecha"):
+    """Gráfico de líneas SVG (sin JavaScript) para series diarias de dinero."""
+    valores = [float(punto.get(clave_valor) or 0) for punto in serie]
+    fechas = [punto.get(clave_fecha) for punto in serie]
+    if not valores:
+        return ""
+    ancho, alto = 700, 220
+    izq, der, arriba, abajo = 52, 12, 12, 30
+    util_x, util_y = ancho - izq - der, alto - arriba - abajo
+    maximo = max(valores) or 1
+    # Cuatro divisiones con valores redondos para las etiquetas del eje.
+    bruto = maximo / 4
+    magnitud = 10 ** max(len(str(int(bruto))) - 1, 0)
+    division = next(m * magnitud for m in (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if m * magnitud >= bruto)
+    tope = division * 4 if max(valores) else 4000
+    def x(i):
+        return izq + (util_x * i / max(len(valores) - 1, 1))
+    def y(v):
+        return arriba + util_y - (v / tope) * util_y
+    puntos = " ".join(f"{x(i):.1f},{y(v):.1f}" for i, v in enumerate(valores))
+    area = f"{x(0):.1f},{arriba + util_y} {puntos} {x(len(valores) - 1):.1f},{arriba + util_y}"
+    partes = [
+        f'<svg class="grafico-lineas" viewBox="0 0 {ancho} {alto}" role="img" '
+        f'aria-label="Ventas de los últimos {len(valores)} días">'
+    ]
+    for n in range(5):
+        valor = tope * n / 4
+        yy = y(valor)
+        if tope >= 4000:
+            miles = valor / 1000
+            etiqueta = (
+                f"${miles:,.0f}k".replace(",", ".")
+                if miles == int(miles)
+                else f"${miles:.1f}k".replace(".", ",")
+            )
+        else:
+            etiqueta = f"${valor:,.0f}".replace(",", ".")
+        partes.append(f'<line class="gl-guia" x1="{izq}" x2="{ancho - der}" y1="{yy:.1f}" y2="{yy:.1f}"/>')
+        partes.append(f'<text class="gl-eje" x="{izq - 8}" y="{yy + 4:.1f}" text-anchor="end">{etiqueta}</text>')
+    partes.append(f'<polygon class="gl-area" points="{area}"/>')
+    partes.append(f'<polyline class="gl-linea" points="{puntos}"/>')
+    for i, (v, fecha) in enumerate(zip(valores, fechas)):
+        dia = formats.date_format(fecha, "D").lower() if fecha else ""
+        valor_texto = f"${v:,.0f}".replace(",", ".")
+        partes.append(
+            f'<circle class="gl-punto{" gl-hoy" if i == len(valores) - 1 else ""}" cx="{x(i):.1f}" cy="{y(v):.1f}" r="4">'
+            f"<title>{dia} {valor_texto}</title></circle>"
+        )
+        partes.append(f'<text class="gl-eje" x="{x(i):.1f}" y="{alto - 8}" text-anchor="middle">{dia}</text>')
+    partes.append("</svg>")
+    return mark_safe("".join(partes))

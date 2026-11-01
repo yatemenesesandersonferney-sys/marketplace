@@ -20,6 +20,7 @@ from django.utils.timezone import localdate
 from django.views.decorators.http import require_POST
 
 from app_administrador.decorators import acceso_administrador_requerido
+from app_administrador.models import Banner
 from app_detalle_pedido.models import DetallePedido
 from app_envio.models import Envio
 from app_notificacion.servicios import notificar
@@ -179,6 +180,25 @@ def inicio_administrador(request):
             "etiquetas_estado": ETIQUETAS_ESTADO,
         },
     )
+
+
+@acceso_administrador_requerido
+def banner_administrador(request):
+    banner = Banner.objects.first()
+    if request.method == "POST":
+        texto = " ".join(request.POST.get("texto", "").split())[:160]
+        activo = request.POST.get("activo") == "si"
+        if not texto:
+            messages.error(request, "Escribe el mensaje del banner.")
+        else:
+            if banner is None:
+                banner = Banner(Texto=texto, Activo=activo)
+            else:
+                banner.Texto, banner.Activo = texto, activo
+            banner.save()
+            messages.success(request, "Banner actualizado.")
+            return redirect("administrador:banner")
+    return render(request, "app_administrador/banner.html", {"banner": banner})
 
 
 @acceso_administrador_requerido

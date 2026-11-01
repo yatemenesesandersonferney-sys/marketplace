@@ -175,6 +175,10 @@ def catalogo_publico(request):
         productos = productos.filter(Nom__icontains=query)
     if categoria in Producto.Categoria.values:
         productos = productos.filter(categoria=categoria)
+    favoritos = [int(valor) for valor in request.session.get("favoritos", [])]
+    solo_favoritos = request.GET.get("favoritos") == "1"
+    if solo_favoritos:
+        productos = productos.filter(Id_prod__in=favoritos)
     if filtro == "mas_vendido":
         productos = productos.filter(mas_vendido=True)
     elif filtro == "recomendado":
@@ -193,6 +197,8 @@ def catalogo_publico(request):
         "app_cliente/inicio.html",
         {
             "productos": productos,
+            "favoritos": favoritos,
+            "solo_favoritos": solo_favoritos,
             "query": query,
             "categoria_actual": categoria,
             "filtro_actual": filtro,
@@ -225,6 +231,29 @@ def sugerencias_busqueda(request):
                 }
             )
     return JsonResponse({"resultados": resultados})
+
+
+@require_POST
+def alternar_favorito(request, id):
+    producto = get_object_or_404(productos_visibles(), Id_prod=id)
+    favoritos = [int(valor) for valor in request.session.get("favoritos", [])]
+    if producto.Id_prod in favoritos:
+        favoritos.remove(producto.Id_prod)
+        agregado = False
+    else:
+        favoritos.append(producto.Id_prod)
+        agregado = True
+    request.session["favoritos"] = favoritos
+    if request.headers.get("Accept") == "application/json":
+        return JsonResponse({"favorito": agregado, "total": len(favoritos)})
+    destino = request.POST.get("next", "")
+    if destino and url_has_allowed_host_and_scheme(
+        destino,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(destino)
+    return redirect("inicio_principal")
 
 
 def _cliente_compro(usuario, producto):

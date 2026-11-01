@@ -138,6 +138,10 @@ class AdministradorViewsTests(TestCase):
             with self.subTest(pagina=nombre):
                 self.assertEqual(self.client.get(reverse(nombre)).status_code, 200)
 
+    def test_banner_editable_se_muestra_en_la_tienda(self):
+        self.client.post(reverse("administrador:banner"), {"texto": "Hasta 50% OFF en tecnología", "activo": "si"})
+        self.assertContains(self.client_class().get(reverse("inicio_principal")), "Hasta 50% OFF en tecnología")
+
     def test_exportar_reporte_genera_excel(self):
         respuesta = self.client.get(
             reverse("administrador:exportar_reporte"),

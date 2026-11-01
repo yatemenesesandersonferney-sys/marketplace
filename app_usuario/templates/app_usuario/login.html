@@ -2,17 +2,29 @@
 {% load marketplace %}
 {% block titulo %}Ingresar{% endblock %}
 {% block auth %}
-<h1>Inicia sesión</h1>
+<h1>Iniciar sesión en MarketExpress</h1>
 <p class="subtitulo">Usa el correo o el celular con el que te registraste.</p>
 <form method="post" class="formulario" novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.GET.next }}">
-    {% for field in form %}{% include "includes/campo.html" %}{% endfor %}
-    <div class="fila-entre">
-        <span></span>
-        <a class="enlace texto-sm" href="{% url 'usuario:recuperar' %}">¿Olvidaste tu contraseña?</a>
+    <div class="campo{% if form.correo.errors %} con-error{% endif %}">
+        <label for="{{ form.correo.id_for_label }}">Correo electrónico o celular</label>
+        <div class="control">{% icono "correo" %}<input type="text" name="correo" id="{{ form.correo.id_for_label }}" value="{{ form.correo.value|default:'' }}" placeholder="tu@correo.com" autocomplete="username" autofocus required></div>
+        {% for error in form.correo.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="campo{% if form.contrasena.errors %} con-error{% endif %}">
+        <label for="{{ form.contrasena.id_for_label }}">Contraseña</label>
+        <div class="control control-clave">{% icono "candado" %}<input type="password" name="contrasena" id="{{ form.contrasena.id_for_label }}" placeholder="••••••••" autocomplete="current-password" required><button type="button" class="ver-clave" data-ver-clave aria-label="Mostrar contraseña">{% icono "ojo" %}</button></div>
+        {% for error in form.contrasena.errors %}<span class="error">{{ error }}</span>{% endfor %}
     </div>
     <button class="btn btn-primario btn-lg btn-bloque" type="submit">Iniciar sesión</button>
 </form>
-<p class="auth-alterno">¿Aún no tienes cuenta? <a class="enlace" href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crear cuenta</a></p>
+<div class="auth-enlaces">
+    <a href="{% url 'usuario:recuperar' %}">¿Olvidaste tu contraseña?</a>
+    <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crear una cuenta nueva</a>
+</div>
+<div class="auth-separador grupo-botones">
+    <a class="btn btn-primario btn-bloque" href="{% url 'register' %}?role=repartidor">{% icono "bicicleta" %} Registrarme como Driver</a>
+    <a class="btn btn-secundario btn-bloque" href="{% url 'register' %}?role=vendedor">{% icono "tienda" %} Registrar mi tienda</a>
+</div>
 {% endblock %}

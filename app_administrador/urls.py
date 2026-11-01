@@ -21,5 +21,6 @@ urlpatterns = [
     path("retiro/<int:id>/resolver/", views.resolver_retiro, name="resolver_retiro"),
     path("pedido/<int:id>/estado/", views.actualizar_estado_pedido, name="actualizar_estado_pedido"),
     path("reportes/", views.reportes_administrador, name="reportes"),
+    path("banner/", views.banner_administrador, name="banner"),
     path("reportes/exportar/", views.exportar_reporte, name="exportar_reporte"),
 ]

@@ -2,43 +2,63 @@
 {% load marketplace %}
 {% block titulo %}{% if query %}Resultados para «{{ query }}»{% else %}Catálogo{% endif %}{% endblock %}
 {% block cliente_contenido %}
+<div class="buscador-catalogo">
+    <form class="buscador" method="get" action="{% url 'inicio_principal' %}" role="search">
+        <label class="sr-only" for="buscar-productos">Buscar productos</label>
+        {% icono "buscar" %}
+        <input id="buscar-productos" name="q" type="search" value="{{ query }}" placeholder="Buscar productos..." autocomplete="off"
+               data-sugerencias="{% url 'cliente:sugerencias' %}" aria-controls="lista-sugerencias" aria-expanded="false" aria-autocomplete="list">
+        <ul class="sugerencias" id="lista-sugerencias" role="listbox" hidden></ul>
+    </form>
+    <a class="boton-favoritos {% if solo_favoritos %}activo{% endif %}" href="{% if solo_favoritos %}?{% else %}?favoritos=1{% endif %}" aria-label="{% if solo_favoritos %}Ver todos los productos{% else %}Ver mis favoritos{% endif %}" title="Mis favoritos">{% icono "corazon" %}</a>
+</div>
+
 <nav class="filtros" aria-label="Categorías y filtros">
     {% icono "filtro" %}
-    <a class="filtro {% if not categoria_actual and not filtro_actual %}activo{% endif %}" href="?{% if query %}q={{ query|urlencode }}{% endif %}">Todas</a>
+    <a class="filtro {% if not categoria_actual and not filtro_actual and not solo_favoritos %}activo{% endif %}" href="?{% if query %}q={{ query|urlencode }}{% endif %}">Todas</a>
     {% for valor, etiqueta in categorias %}
         <a class="filtro {% if categoria_actual == valor %}activo{% endif %}" href="?q={{ query|urlencode }}&categoria={{ valor|urlencode }}">{{ etiqueta }}</a>
     {% endfor %}
     <span class="divisor" aria-hidden="true"></span>
-    <a class="filtro {% if filtro_actual == 'mas_vendido' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=mas_vendido">Más vendidos</a>
-    <a class="filtro {% if filtro_actual == 'recomendado' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=recomendado">Recomendados</a>
+    <a class="filtro {% if filtro_actual == 'mas_vendido' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=mas_vendido">Más vendido</a>
+    <a class="filtro {% if filtro_actual == 'recomendado' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=recomendado">Recomendado para ti</a>
     <a class="filtro {% if filtro_actual == 'envio_gratis' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=envio_gratis">Envío gratis</a>
 </nav>
 
-<div class="resultado-cabecera">
-    <h1 style="font-size:20px">{% if query %}Resultados para «{{ query }}»{% elif categoria_actual %}{{ categoria_actual }}{% else %}Productos destacados{% endif %}</h1>
-    <span>{{ productos|length }} producto{{ productos|length|pluralize }}</span>
-</div>
+{% if query or solo_favoritos %}
+    <div class="resultado-cabecera">
+        <h1 style="font-size:18px">{% if solo_favoritos %}Mis favoritos{% else %}Resultados para «{{ query }}»{% endif %}</h1>
+        <span>{{ productos|length }} producto{{ productos|length|pluralize }}</span>
+    </div>
+{% endif %}
 
 <section class="grilla-productos" aria-label="Productos">
     {% for producto in productos %}
         <article class="producto">
-            <a class="producto-imagen" href="{% url 'cliente:detalle_producto' producto.Id_prod %}" aria-label="Ver {{ producto.Nom }}">
-                {% if producto.Foto_url %}
-                    <img src="{{ producto.Foto_url.url }}" alt="{{ producto.Nom }}" loading="lazy">
-                {% else %}
-                    <span class="sin-imagen">{% icono "caja" %}</span>
-                {% endif %}
-                <span class="producto-etiquetas">
-                    {% if producto.envio_gratis %}<span class="etiqueta-producto verde">Envío gratis</span>{% endif %}
-                    {% if producto.mas_vendido %}<span class="etiqueta-producto amarilla">Más vendido</span>{% endif %}
-                </span>
-            </a>
+            <div class="producto-media">
+                <a class="producto-imagen" href="{% url 'cliente:detalle_producto' producto.Id_prod %}" aria-label="Ver {{ producto.Nom }}">
+                    {% if producto.Foto_url %}
+                        <img src="{{ producto.Foto_url.url }}" alt="{{ producto.Nom }}" loading="lazy">
+                    {% else %}
+                        <span class="sin-imagen">{% icono "caja" %}</span>
+                    {% endif %}
+                    <span class="producto-etiquetas">
+                        {% if producto.envio_gratis %}<span class="etiqueta-producto verde">Envío gratis</span>{% endif %}
+                        {% if producto.mas_vendido %}<span class="etiqueta-producto amarilla">Más vendido</span>{% endif %}
+                    </span>
+                </a>
+                <form method="post" action="{% url 'cliente:favorito' producto.Id_prod %}" class="producto-favorito" data-favorito>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="corazon {% if producto.Id_prod in favoritos %}activo{% endif %}" aria-pressed="{% if producto.Id_prod in favoritos %}true{% else %}false{% endif %}" aria-label="Guardar {{ producto.Nom }} en favoritos">{% icono "corazon" %}</button>
+                </form>
+            </div>
             <div class="producto-info">
                 <a class="producto-nombre" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">{{ producto.Nom }}</a>
                 <p class="producto-precio">{{ producto.Prec|cop }}</p>
                 <p class="producto-meta">
                     <span>{{ producto.Id_ven.Nom_Nego }}</span>
-                    {% if producto.promedio %}<span aria-hidden="true">·</span>{% estrellas producto.promedio %}<span>({{ producto.total_opiniones }})</span>{% endif %}
+                    {% if producto.promedio %}{% estrellas producto.promedio %}<span>{{ producto.promedio|floatformat:1 }}</span>{% endif %}
                 </p>
             </div>
             <div class="producto-acciones">
@@ -47,7 +67,7 @@
                         <form method="post" action="{% url 'cliente:agregar_carrito' producto.Id_prod %}">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                            <button class="btn btn-primario btn-bloque btn-sm" type="submit">{% icono "carrito" "ico-sm" %} Agregar<span class="texto-largo">&nbsp;al carrito</span></button>
+                            <button class="btn btn-primario btn-bloque btn-sm" type="submit">{% icono "carrito" "ico-sm" %} <span>Agregar<span class="texto-largo"> al carrito</span></span></button>
                         </form>
                     {% else %}
                         <a class="btn btn-secundario btn-bloque btn-sm" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">Ver detalle</a>
@@ -60,9 +80,9 @@
     {% empty %}
         <div class="tarjeta" style="grid-column:1/-1">
             <div class="vacio">
-                <span class="vacio-icono">{% icono "buscar" %}</span>
-                <h3>No encontramos productos</h3>
-                <p>Prueba con otra palabra o revisa todas las categorías.</p>
+                <span class="vacio-icono">{% if solo_favoritos %}{% icono "corazon" %}{% else %}{% icono "buscar" %}{% endif %}</span>
+                <h3>{% if solo_favoritos %}Aún no tienes favoritos{% else %}No encontramos productos{% endif %}</h3>
+                <p>{% if solo_favoritos %}Toca el corazón de un producto para guardarlo aquí.{% else %}Prueba con otra palabra o revisa todas las categorías.{% endif %}</p>
                 <a class="btn btn-secundario" href="{% url 'inicio_principal' %}">Ver todo el catálogo</a>
             </div>
         </div>

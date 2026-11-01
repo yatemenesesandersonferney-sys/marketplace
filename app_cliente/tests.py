@@ -200,6 +200,14 @@ class ClienteFlowTests(TestCase):
         respuesta = self.client.get(reverse("inicio_principal"))
         self.assertNotContains(respuesta, "Balón de prueba")
 
+    def test_favoritos_se_guardan_y_filtran(self):
+        url = reverse("cliente:favorito", args=(self.producto.Id_prod,))
+        respuesta = self.client.post(url, HTTP_ACCEPT="application/json")
+        self.assertTrue(respuesta.json()["favorito"])
+        self.assertContains(self.client.get(reverse("inicio_principal"), {"favoritos": "1"}), "Balón de prueba")
+        self.client.post(url, HTTP_ACCEPT="application/json")
+        self.assertNotContains(self.client.get(reverse("inicio_principal"), {"favoritos": "1"}), "Balón de prueba")
+
     def test_sugerencias_de_busqueda(self):
         respuesta = self.client.get(reverse("cliente:sugerencias"), {"q": "bal"})
         self.assertEqual(respuesta.json()["resultados"][0]["nombre"], "Balón de prueba")

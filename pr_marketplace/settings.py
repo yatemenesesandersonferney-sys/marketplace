@@ -105,6 +105,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'pr_marketplace.context_processors.carrito_context',
                 'pr_marketplace.context_processors.notificaciones_context',
+                'pr_marketplace.context_processors.banner_context',
             ],
         },
     },

@@ -4,7 +4,7 @@
 {% block migas %}<strong>Administración</strong> · Resumen{% endblock %}
 {% block panel %}
 <div class="app-cabecera">
-    <div><h1>Panel de administración</h1><p>Actividad de la plataforma al {% now "j \d\e F, H:i" %}.</p></div>
+    <div><h1>Dashboard</h1><span class="sr-only">Panel de administración</span><p>Actividad de la plataforma al {% now "j \d\e F, H:i" %}.</p></div>
     <a class="btn btn-secundario" href="{% url 'administrador:reportes' %}">{% icono "descarga" "ico-sm" %} Exportar ventas</a>
 </div>
 
@@ -28,18 +28,8 @@
 
 <div class="rejilla-2-1" style="margin-top:24px">
     <section class="tarjeta">
-        <div class="tarjeta-cabecera"><div><h2>Ventas de los últimos 7 días</h2><p>Pagos aprobados</p></div></div>
-        <div class="tarjeta-cuerpo">
-            <div class="grafico">
-                {% for dia in ventas_7_dias %}
-                    <div class="grafico-col {% if forloop.last %}hoy{% endif %}">
-                        <span class="grafico-valor">{% if dia.total %}{{ dia.total|cop }}{% endif %}</span>
-                        <span class="grafico-pista"><span class="grafico-barra" style="height:{{ dia.porcentaje }}%"></span></span>
-                        <span class="grafico-dia">{{ dia.fecha|date:"D j" }}</span>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
+        <div class="tarjeta-cabecera"><div><h2>Ventas últimos 7 días</h2><p>Pagos aprobados</p></div></div>
+        <div class="tarjeta-cuerpo">{% grafico_lineas ventas_7_dias %}</div>
     </section>
     <div class="pila-lg">
         <section class="tarjeta">

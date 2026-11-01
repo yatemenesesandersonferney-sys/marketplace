@@ -1,18 +1,12 @@
 {% extends "layouts/panel.html" %}
 {% load marketplace %}
-{% block url_inicio_panel %}{% url 'vendedor:inicio' %}{% endblock %}
-{% block rol_usuario %}Vendedor{% endblock %}
 {% block navegacion %}
 {% with n=request.resolver_match.url_name ns=request.resolver_match.namespace %}
-    <p class="lateral-grupo">Mi tienda</p>
-    <a href="{% url 'vendedor:inicio' %}" class="{% if ns == 'vendedor' and n == 'inicio' %}activo{% endif %}">{% icono "panel" %} Resumen</a>
-    <a href="{% url 'vendedor:pedidos' %}" class="{% if n == 'pedidos' or n == 'etiqueta' %}activo{% endif %}">{% icono "paquete" %} Pedidos</a>
-    <a href="{% url 'producto:inicio' %}" class="{% if ns == 'producto' %}activo{% endif %}">{% icono "caja" %} Mis productos</a>
-    <a href="{% url 'vendedor:solicitar_retiro' %}" class="{% if n == 'solicitar_retiro' %}activo{% endif %}">{% icono "billetera" %} Finanzas</a>
-    <p class="lateral-grupo">Cuenta</p>
-    <a href="{% url 'vendedor:editar_negocio' %}" class="{% if n == 'editar_negocio' %}activo{% endif %}">{% icono "ajustes" %} Mi negocio</a>
-    <a href="{% url 'notificacion:lista' %}" class="{% if ns == 'notificacion' %}activo{% endif %}">{% icono "campana" %} Notificaciones {% if notificaciones_sin_leer %}<span class="contador">{{ notificaciones_sin_leer }}</span>{% endif %}</a>
-    <a href="{% url 'inicio_principal' %}">{% icono "tienda" %} Ver la tienda</a>
+    <a href="{% url 'vendedor:inicio' %}" class="{% if ns == 'vendedor' and n == 'inicio' %}activo{% endif %}">Resumen</a>
+    <a href="{% url 'producto:inicio' %}" class="{% if ns == 'producto' %}activo{% endif %}">Mis productos</a>
+    <a href="{% url 'vendedor:pedidos' %}" class="{% if n == 'pedidos' or n == 'etiqueta' %}activo{% endif %}">Pedidos</a>
+    <a href="{% url 'vendedor:solicitar_retiro' %}" class="{% if n == 'solicitar_retiro' %}activo{% endif %}">Finanzas</a>
+    <a href="{% url 'vendedor:editar_negocio' %}" class="{% if n == 'editar_negocio' %}activo{% endif %}">Mi negocio</a>
 {% endwith %}
 {% endblock %}
-{% block acciones_barra %}<a class="btn btn-primario btn-sm" href="{% url 'producto:publicar' %}">{% icono "mas" "ico-sm" %} Agregar producto</a>{% endblock %}
+{% block acciones_barra %}<a class="btn btn-secundario btn-sm" href="{% url 'producto:publicar' %}">{% icono "mas" "ico-sm" %} Agregar producto</a>{% endblock %}

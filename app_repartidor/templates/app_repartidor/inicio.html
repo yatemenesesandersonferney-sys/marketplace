@@ -4,7 +4,7 @@
 {% block migas %}<strong>Entregas</strong>{% endblock %}
 {% block atributos_main %}{% if not envios and repartidor.disponible and repartidor.Veri %}data-recargar="15"{% endif %}{% endblock %}
 {% block panel %}
-<div class="app-cabecera">
+<div class="app-cabecera" style="margin-bottom:14px">
     <div><h1>Hola, {{ request.user.get_short_name }}</h1><p>{% if envios %}Tienes {{ envios|length }} entrega{{ envios|length|pluralize }} en curso.{% else %}Acepta una ruta para empezar.{% endif %}</p></div>
 </div>
 
@@ -12,19 +12,8 @@
     <div class="alerta alerta-aviso" style="margin-bottom:20px">{% icono "reloj" %}<div><strong>Documentos en revisión</strong>Podrás aceptar rutas cuando aprobemos tus documentos. Te avisaremos por correo.</div></div>
 {% endif %}
 
-<section class="tarjeta" style="margin-bottom:24px">
-    <form method="post" action="{% url 'repartidor:disponibilidad' %}" class="interruptor">
-        {% csrf_token %}
-        <input type="hidden" name="disponible" value="{% if repartidor.disponible %}no{% else %}si{% endif %}">
-        <div>
-            <h2 style="font-size:15px">{% if repartidor.disponible %}Estás disponible{% else %}No estás disponible{% endif %}</h2>
-            <p class="texto-sm texto-2">{% if repartidor.disponible %}Te mostraremos los pedidos listos para recoger y te notificaremos los nuevos.{% else %}Activa tu disponibilidad para recibir rutas.{% endif %}</p>
-        </div>
-        <button type="button" class="interruptor-control" role="switch" aria-checked="{% if repartidor.disponible %}true{% else %}false{% endif %}" aria-label="Disponible para recibir rutas" data-interruptor></button>
-    </form>
-</section>
 
-<div id="entrega" class="pila-lg">
+<div data-panel="entrega" class="pila-lg" {% if envios %}data-panel-inicial="entrega"{% endif %}>
     {% for envio in envios %}
         <section class="tarjeta">
             <div class="tarjeta-cabecera">
@@ -138,9 +127,13 @@
             </form>
         </dialog>
         {% endif %}
+    {% empty %}
+        <section class="tarjeta"><div class="vacio"><span class="vacio-icono">{% icono "bicicleta" %}</span><h3>No tienes una entrega en curso</h3><p>Acepta un pedido en «Pedidos disponibles» para empezar una ruta.</p></div></section>
     {% endfor %}
+</div>
 
-    <section class="tarjeta" id="disponibles">
+<div data-panel="disponibles" {% if not envios %}data-panel-inicial="disponibles"{% endif %}>
+    <section class="tarjeta">
         <div class="tarjeta-cabecera"><div><h2>Pedidos disponibles</h2><p>Pedidos listos para recoger en las tiendas.</p></div><span class="insignia ins-azul sin-punto">{{ disponibles|length }}</span></div>
         {% if disponibles %}
             <ul class="lista-filas">
@@ -158,12 +151,12 @@
                 {% endfor %}
             </ul>
         {% else %}
-            <div class="vacio"><span class="vacio-icono">{% icono "paquete" %}</span><h3>No hay pedidos disponibles</h3><p>{% if repartidor.disponible %}Esta página se actualiza sola cada 15 segundos.{% else %}Activa tu disponibilidad para ver nuevas rutas.{% endif %}</p></div>
+            <div class="vacio"><span class="vacio-icono">{% icono "bicicleta" %}</span><h3>No hay pedidos disponibles ahora</h3><p>{% if repartidor.disponible %}Esta página se actualiza sola cada 15 segundos.{% else %}Activa tu disponibilidad para ver nuevas rutas.{% endif %}</p></div>
         {% endif %}
     </section>
 </div>
 
-<div id="ganancias" style="margin-top:24px">
+<div data-panel="ganancias">
     <section class="metricas">
         <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "dinero" %} Hoy</span><p class="metrica-valor">{{ ganancias_hoy|cop }}</p></div>
         <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "grafico" %} Esta semana</span><p class="metrica-valor">{{ ganancias_semana|cop }}</p></div>
@@ -171,7 +164,7 @@
         <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "estrella" %} Calificación</span><p class="metrica-valor">{% if calificacion %}{{ calificacion|floatformat:1 }}{% else %}–{% endif %}</p><p class="metrica-nota">{% estrellas calificacion %}</p></div>
     </section>
 
-    <div class="rejilla-2" style="margin-top:24px">
+    <div class="rejilla-2" style="margin-top:16px">
         <section class="tarjeta">
             <div class="tarjeta-cabecera"><h2>Ganancias de los últimos 7 días</h2></div>
             <div class="tabla-contenedor">

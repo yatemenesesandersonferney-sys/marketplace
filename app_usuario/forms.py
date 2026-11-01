@@ -137,6 +137,22 @@ class RegistroForm(forms.Form):
             self.fields.pop(field_name)
         if "role" in self.fields:
             self.fields["role"].initial = self.selected_role
+        ejemplos = {
+            "nombre": "Nombre y apellido",
+            "nombre_negocio": "Nombre de tu tienda",
+            "nit_rut": "900123456-7",
+            "calle": "Calle 10",
+            "numero": "12-34",
+            "ciudad": "Popayán",
+            "telefono": "300 000 0000",
+            "correo": "tu@correo.com",
+            "contrasena": "Mínimo 8 caracteres",
+            "direccion": "Calle 5 # 10-20, barrio",
+            "placa": "ABC12D",
+        }
+        for nombre, ejemplo in ejemplos.items():
+            if nombre in self.fields:
+                self.fields[nombre].widget.attrs.setdefault("placeholder", ejemplo)
 
     def clean_telefono(self):
         return clean_colombian_phone(self.cleaned_data["telefono"])

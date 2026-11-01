@@ -206,6 +206,70 @@
         });
     });
 
+    // Mostrar u ocultar la contraseña.
+    document.querySelectorAll("[data-ver-clave]").forEach(function (boton) {
+        boton.addEventListener("click", function () {
+            var campo = boton.parentElement.querySelector("input");
+            var visible = campo.type === "text";
+            campo.type = visible ? "password" : "text";
+            boton.setAttribute("aria-label", visible ? "Mostrar contraseña" : "Ocultar contraseña");
+        });
+    });
+
+    // Cajas de carga: muestran el nombre del archivo elegido.
+    document.querySelectorAll(".subir-archivo input[type=file]").forEach(function (entrada) {
+        entrada.addEventListener("change", function () {
+            var caja = entrada.closest(".subir-archivo");
+            var texto = caja.querySelector("[data-nombre-archivo]");
+            if (entrada.files && entrada.files[0]) {
+                texto.textContent = entrada.files[0].name;
+                caja.classList.add("con-archivo");
+            } else {
+                texto.textContent = "Subir foto";
+                caja.classList.remove("con-archivo");
+            }
+        });
+    });
+
+    // Pestañas dentro de una misma página (panel del repartidor).
+    var pestanas = document.querySelectorAll("[data-pestana]");
+    if (pestanas.length) {
+        function mostrar(nombre) {
+            var existe = document.querySelector('[data-panel="' + nombre + '"]');
+            if (!existe) nombre = pestanas[0].getAttribute("data-pestana");
+            document.querySelectorAll("[data-panel]").forEach(function (panel) {
+                panel.hidden = panel.getAttribute("data-panel") !== nombre;
+            });
+            pestanas.forEach(function (p) { p.classList.toggle("activo", p.getAttribute("data-pestana") === nombre); });
+        }
+        pestanas.forEach(function (p) {
+            p.addEventListener("click", function (evento) {
+                evento.preventDefault();
+                history.replaceState(null, "", "#" + p.getAttribute("data-pestana"));
+                mostrar(p.getAttribute("data-pestana"));
+            });
+        });
+        var inicial = window.location.hash.replace("#", "") || (document.querySelector("[data-panel-inicial]") || pestanas[0]).getAttribute("data-panel-inicial") || pestanas[0].getAttribute("data-pestana");
+        mostrar(inicial);
+    }
+
+    // Favoritos sin recargar la página.
+    document.querySelectorAll("form[data-favorito]").forEach(function (formulario) {
+        formulario.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            var boton = formulario.querySelector("button");
+            fetch(formulario.action, {
+                method: "POST",
+                headers: { "Accept": "application/json", "X-CSRFToken": formulario.querySelector("[name=csrfmiddlewaretoken]").value },
+                body: new FormData(formulario)
+            }).then(function (r) { return r.json(); }).then(function (datos) {
+                boton.classList.toggle("activo", datos.favorito);
+                boton.setAttribute("aria-pressed", String(datos.favorito));
+                boton.disabled = false;
+            }).catch(function () { formulario.submit(); });
+        });
+    });
+
     // Recarga suave de paneles que muestran datos en vivo (p. ej. rutas disponibles).
     var recarga = document.querySelector("[data-recargar]");
     if (recarga) {
