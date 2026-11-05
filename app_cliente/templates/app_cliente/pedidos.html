@@ -34,7 +34,9 @@
                     {% endfor %}
                 </div>
                 <div class="grupo-botones">
-                    {% if pedido.Estado == "Entregado" and pedido.Id_pedido not in calificados %}
+                    {% if pedido.espera_confirmacion_cliente %}
+                        <form method="post" action="{% url 'cliente:confirmar_recibido' pedido.Id_pedido %}" class="en-linea">{% csrf_token %}<button class="btn btn-exito btn-sm" type="submit">{% icono "check" "ico-sm" %} Confirmar que lo recibí</button></form>
+                    {% elif pedido.Estado == "Entregado" and pedido.Id_pedido not in calificados %}
                         <a class="btn btn-secundario btn-sm" href="{% url 'calificacion:crear' pedido.Id_pedido %}">{% icono "estrella" "ico-sm" %} Calificar entrega</a>
                     {% endif %}
                     <a class="btn btn-primario btn-sm" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>

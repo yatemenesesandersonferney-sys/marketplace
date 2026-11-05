@@ -25,7 +25,7 @@ clases para que la documentación coincida con la aplicación.
 |---|---|---|
 | APP-001 · 3 Iniciar sesión | Ingresa correo y contraseña | Ingresa **correo o celular** y contraseña. |
 | APP-001 · 8 Ver detalles | Precio en verde, opiniones con estrellas | Muestra foto, precio en verde, existencias, tienda verificada, **resumen de calificaciones (promedio y barras por estrella)** y productos relacionados. |
-| APP-001 · 13/14 Calificar y opinar | Cualquier cliente puede opinar | **Solo puede calificar quien compró el producto.** Si ya opinó, puede editar su opinión. |
+| APP-001 · 13/14 Calificar y opinar | Cualquier cliente puede opinar | **Solo puede opinar quien compró el producto.** Las estrellas se dan una sola vez y no se cambian; los comentarios no tienen límite. |
 | APP-001 · 15 Finalizar compra | Efectivo, Tarjeta o Transferencia | Medios: **Efectivo, Tarjeta, Transferencia y Nequi**. Al confirmar se genera un **código de entrega de 6 dígitos** que el cliente da al repartidor. |
 | APP-001 · 16 Seguir pedido | Mapa en tiempo real o línea de tiempo | **Línea de tiempo verde**: Recibido → Confirmado → Listo para despacho → En camino → Entregado; muestra repartidor asignado, código de entrega y enlace a Google Maps. *(El mapa con GPS en vivo no está implementado.)* |
 | APP-002 · 2 Registrar vendedor | RUT/NIT, tienda, teléfono | Además del documento, se pide el **número de NIT/RUT**. Resultado: «Documentos recibidos. En 24 horas revisaremos tu cuenta». |
@@ -127,7 +127,9 @@ CREATE TABLE Reporte_Producto (
 | Producto | activo, categoria, mas_vendido, envio_gratis |
 | Pedido | Codigo_entrega, Foto_entrega, Motivo_novedad |
 | Envio | Estado_envio |
-| Tabla `app_calificacion_opinionproducto` | Id_opinion, Puntuacion, Comentario, Fecha, Id_prod_id → Producto, Id_clie_id → Cliente (opinión del cliente sobre un producto) |
+| Tabla `app_calificacion_opinionproducto` | Id_opinion, Comentario, Fecha, Id_prod_id → Producto, Id_clie_id → Cliente (comentarios del cliente, sin límite) |
+| Tabla `app_calificacion_puntuacionproducto` | Id_puntuacion, Puntuacion, Fecha, Id_prod_id → Producto, Id_clie_id → Cliente (estrellas: una por cliente y producto) |
+| Columna `Pedido.Fecha_confirmacion_cliente` | Momento en que el cliente confirma que recibió el pedido |
 | Tabla `app_vendedor_retirodinero` | id, vendedor_id → Vendedor, monto, fecha, estado |
 
 ### 2.4 Relaciones que hay que corregir en el diagrama actual
@@ -185,10 +187,16 @@ ReporteProducto
 
 OpinionProducto
   - Id_opinion: int
-  - Puntuacion: int (1..5)
   - Comentario: string
   - Fecha: Date
   Producto 1 ——— 0..* OpinionProducto ; Cliente 1 ——— 0..* OpinionProducto
+
+PuntuacionProducto
+  - Id_puntuacion: int
+  - Puntuacion: int (1..5)
+  - Fecha: Date
+  Producto 1 ——— 0..* PuntuacionProducto ; Cliente 1 ——— 0..* PuntuacionProducto
+  (un cliente puntúa cada producto una sola vez)
 
 RetiroDinero
   - id: int

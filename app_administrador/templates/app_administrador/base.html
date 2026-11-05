@@ -1,11 +1,12 @@
-{% extends "layouts/panel.html" %}
-{% load marketplace %}
+{% extends "app_usuario/base_panel.html" %}
+{% load static marketplace %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_administrador/css/administrador.css' %}">{% endblock %}
 {% block navegacion %}
 {% with n=request.resolver_match.url_name ns=request.resolver_match.namespace %}
     <a href="{% url 'administrador:inicio' %}" class="{% if ns == 'administrador' and n == 'inicio' %}activo{% endif %}">Dashboard</a>
     <a href="{% url 'administrador:verificaciones' %}" class="{% if n == 'verificaciones' %}activo{% endif %}">Solicitudes pendientes</a>
-    <a href="{% url 'administrador:moderacion' %}" class="{% if n == 'moderacion' %}activo{% endif %}">Publicaciones</a>
-    <a href="{% url 'administrador:disputas' %}" class="{% if n == 'disputas' %}activo{% endif %}">Disputas</a>
+    <a href="{% url 'administrador:moderacion' %}" class="{% if n == 'moderacion' %}activo{% endif %}">Publicaciones reportadas</a>
+    <a href="{% url 'administrador:disputas' %}" class="{% if n == 'disputas' %}activo{% endif %}">Disputas abiertas</a>
     <a href="{% url 'administrador:usuarios' %}" class="{% if n == 'usuarios' %}activo{% endif %}">Usuarios</a>
     <a href="{% url 'pedido:inicio' %}" class="{% if ns == 'pedido' or ns == 'detalle_pedido' %}activo{% endif %}">Pedidos</a>
     <a href="{% url 'envio:inicio' %}?estado=Sin_asignar" class="{% if ns == 'envio' %}activo{% endif %}">Pedidos sin asignar</a>

@@ -1,5 +1,6 @@
-{% extends "layouts/panel.html" %}
-{% load marketplace %}
+{% extends "app_usuario/base_panel.html" %}
+{% load static marketplace %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_vendedor/css/vendedor.css' %}">{% endblock %}
 {% block navegacion %}
 {% with n=request.resolver_match.url_name ns=request.resolver_match.namespace %}
     <a href="{% url 'vendedor:inicio' %}" class="{% if ns == 'vendedor' and n == 'inicio' %}activo{% endif %}">Resumen</a>

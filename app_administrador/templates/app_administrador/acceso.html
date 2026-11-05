@@ -1,4 +1,4 @@
-{% extends "layouts/auth.html" %}
+{% extends "app_usuario/base_auth.html" %}
 {% load marketplace %}
 {% block titulo %}Acceso de administración{% endblock %}
 {% block clase_tarjeta %}admin{% endblock %}
@@ -11,7 +11,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     <div class="campo campo-codigo">
         <label for="clave">Clave de administrador</label>
-        <input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+        <div class="control">{% icono "escudo" %}<input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="one-time-code" required autofocus></div>
         <span class="ayuda centro">Tienes 5 intentos por sesión.</span>
     </div>
     <button class="btn btn-primario btn-lg btn-bloque" type="submit">Continuar</button>

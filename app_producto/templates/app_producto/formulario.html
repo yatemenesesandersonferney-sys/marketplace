@@ -12,11 +12,11 @@
     <section class="tarjeta">
         <div class="tarjeta-cabecera"><h2>Información del producto</h2></div>
         <div class="tarjeta-cuerpo formulario-2col">
-            {% with field=form.Nom ancho=True %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.Prec %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.Stock %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.categoria ancho=True %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.Desc_text ancho=True %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.Nom ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Prec %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Stock %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.categoria ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Desc_text ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
         </div>
     </section>
     <aside class="pila-lg">
@@ -37,8 +37,8 @@
         <section class="tarjeta">
             <div class="tarjeta-cabecera"><h2>Destacados</h2></div>
             <div class="tarjeta-cuerpo pila">
-                {% with field=form.envio_gratis %}{% include "includes/campo.html" %}{% endwith %}
-                {% with field=form.mas_vendido %}{% include "includes/campo.html" %}{% endwith %}
+                {% with field=form.envio_gratis %}{% include "app_usuario/_campo.html" %}{% endwith %}
+                {% with field=form.mas_vendido %}{% include "app_usuario/_campo.html" %}{% endwith %}
             </div>
         </section>
         <div class="grupo-botones">

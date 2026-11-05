@@ -15,11 +15,28 @@
                 <button class="btn btn-peligro-suave" type="submit">{% icono "x" "ico-sm" %} Cancelar pedido</button>
             </form>
         {% endif %}
-        {% if pedido.Estado == "Entregado" and not calificado %}
+        {% if pedido.Estado == "Entregado" and not calificado and not pedido.espera_confirmacion_cliente %}
             <a class="btn btn-primario" href="{% url 'calificacion:crear' pedido.Id_pedido %}">{% icono "estrella" "ico-sm" %} Calificar entrega</a>
         {% endif %}
     </div>
 </div>
+
+{% if pedido.espera_confirmacion_cliente %}
+    <section class="tarjeta confirmar-recibido">
+        <div class="tarjeta-cuerpo fila-entre fila-envolver">
+            <div>
+                <h2>¿Ya recibiste tu pedido?</h2>
+                <p class="texto-2">{% if repartidor %}{{ repartidor.Id_repar.Nombre }} confirmó{% else %}Se confirmó{% endif %} la entrega el {{ pedido.envio.Fecha_entrega|date:"j \d\e F, H:i" }}. Cuéntanos si te llegó.</p>
+            </div>
+            <div class="grupo-botones">
+                <form method="post" action="{% url 'cliente:confirmar_recibido' pedido.Id_pedido %}" class="en-linea">{% csrf_token %}<button class="btn btn-exito" type="submit">{% icono "check" "ico-sm" %} Sí, lo recibí</button></form>
+                <button type="button" class="btn btn-peligro-suave" data-abrir="dialogo-reclamo">No lo recibí</button>
+            </div>
+        </div>
+    </section>
+{% elif pedido.Fecha_confirmacion_cliente %}
+    <div class="alerta alerta-exito" style="margin-bottom:20px">{% icono "check-circulo" %}<div><strong>Confirmaste que recibiste este pedido</strong>{{ pedido.Fecha_confirmacion_cliente|date:"j \d\e F \d\e Y, H:i" }}</div></div>
+{% endif %}
 
 {% if pedido.Estado == "Cancelado" %}
     <div class="alerta alerta-error" style="margin-bottom:20px">{% icono "alerta" %}<div><strong>Este pedido fue cancelado</strong>{{ pedido.Motivo_novedad|default:"El pedido no continuará su proceso." }} Si pagaste en línea, el pago queda anulado.</div></div>
@@ -122,7 +139,7 @@
             <button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button>
         </div>
         <div class="dialogo-cuerpo formulario">
-            {% for field in reclamo_form %}{% include "includes/campo.html" %}{% endfor %}
+            {% for field in reclamo_form %}{% include "app_usuario/_campo.html" %}{% endfor %}
         </div>
         <div class="dialogo-pie">
             <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>

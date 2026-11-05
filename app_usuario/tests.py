@@ -93,7 +93,7 @@ class RegistroYAccesoTests(TestCase):
                 "role": "repartidor",
                 "nombre": "Repartidor de prueba",
                 "telefono": "3110000000",
-                "correo": "driver@example.com",
+                "correo": "repartidor@example.com",
                 "contrasena": "ClaveMuyFuerte-2026!",
                 "documento_imagen": self.imagen("cedula.png"),
                 "tipo_vehiculo": "moto",
@@ -101,7 +101,7 @@ class RegistroYAccesoTests(TestCase):
         )
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, "La placa es obligatoria para este vehículo.")
-        self.assertFalse(Usuario.objects.filter(Correo="driver@example.com").exists())
+        self.assertFalse(Usuario.objects.filter(Correo="repartidor@example.com").exists())
 
         with TemporaryDirectory() as directorio:
             with override_settings(PRIVATE_MEDIA_ROOT=Path(directorio)):
@@ -111,7 +111,7 @@ class RegistroYAccesoTests(TestCase):
                         "role": "repartidor",
                         "nombre": "Repartidor de prueba",
                         "telefono": "3110000000",
-                        "correo": "driver@example.com",
+                        "correo": "repartidor@example.com",
                         "contrasena": "ClaveMuyFuerte-2026!",
                         "documento_imagen": self.imagen("cedula.png"),
                         "tipo_vehiculo": "moto",
@@ -121,7 +121,7 @@ class RegistroYAccesoTests(TestCase):
                     },
                 )
                 self.assertRedirects(respuesta, reverse("usuario:login"))
-                usuario = Usuario.objects.get(Correo="driver@example.com")
+                usuario = Usuario.objects.get(Correo="repartidor@example.com")
                 repartidor = Repartidor.objects.get(pk=usuario.pk)
                 self.assertEqual(usuario.TD, "Repartidor")
                 self.assertEqual(usuario.Estado, "Pendiente")

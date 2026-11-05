@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'marketexpress/css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'app_usuario/css/base.css' %}">
     {% block estilos %}{% endblock %}
 </head>
 <body class="{% block clase_body %}{% endblock %}">
@@ -27,7 +27,7 @@
             {% endfor %}
         </div>
     {% endif %}
-    <script src="{% static 'marketexpress/js/app.js' %}" defer></script>
+    <script src="{% static 'app_usuario/js/base.js' %}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

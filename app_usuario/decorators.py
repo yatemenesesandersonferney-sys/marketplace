@@ -42,7 +42,7 @@ def rol_requerido(rol):
             if respuesta is not None:
                 return respuesta
             if rol == "Administrador":
-                if not request.user.es_administrador:
+                if not request.user.puede_entrar_admin:
                     messages.error(request, "No tienes permiso para acceder a esta sección.")
                     return redirect(DESTINOS_POR_ROL.get(request.user.TD, "inicio_principal"))
                 # Segundo factor: la clave privada de administración.

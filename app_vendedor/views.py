@@ -15,7 +15,7 @@ from django.utils.safestring import mark_safe
 from django.utils.timezone import localdate
 from django.views.decorators.http import require_POST
 
-from app_calificacion.models import OpinionProducto
+from app_calificacion.models import PuntuacionProducto
 from app_detalle_pedido.models import DetallePedido
 from app_envio.models import Envio
 from app_notificacion.servicios import notificar, notificar_administradores
@@ -115,7 +115,7 @@ def inicio_vendedor(request):
             "ventas_7_dias": ventas_7_dias,
             "productos_activos": vendedor.productos.filter(activo=True, moderado=False).count(),
             "productos_sin_stock": vendedor.productos.filter(activo=True, Stock=0).count(),
-            "calificacion_promedio": OpinionProducto.objects.filter(
+            "calificacion_promedio": PuntuacionProducto.objects.filter(
                 Id_prod__Id_ven=vendedor
             ).aggregate(promedio=Avg("Puntuacion"))["promedio"],
             "pedidos_pendientes": pedidos.filter(Estado="Pendiente").count(),

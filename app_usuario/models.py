@@ -114,6 +114,11 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     def es_administrador(self):
         return self.is_superuser or self.TD == TipoUsuario.ADMINISTRADOR
 
+    @property
+    def puede_entrar_admin(self):
+        # El administrador entra como cliente y el escudo rojo le pide la clave privada.
+        return self.es_administrador or self.TD == TipoUsuario.CLIENTE
+
     def get_full_name(self):
         return self.Nombre
 

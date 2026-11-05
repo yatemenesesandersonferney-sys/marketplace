@@ -1,4 +1,4 @@
-{% extends "layouts/auth.html" %}
+{% extends "app_usuario/base_auth.html" %}
 {% load marketplace %}
 {% block titulo %}Recuperar contraseña{% endblock %}
 {% block icono_auth %}{% icono "candado" %}{% endblock %}
@@ -7,7 +7,7 @@
 <p class="subtitulo">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una nueva contraseña.</p>
 <form method="post" class="formulario" novalidate>
     {% csrf_token %}
-    {% for field in form %}{% include "includes/campo.html" %}{% endfor %}
+    {% for field in form %}{% include "app_usuario/_campo.html" %}{% endfor %}
     <button class="btn btn-primario btn-lg btn-bloque" type="submit">Enviar enlace</button>
 </form>
 <div class="auth-enlaces"><a href="{% url 'usuario:login' %}">Volver a iniciar sesión</a></div>

@@ -1,6 +1,5 @@
 from django import forms
 
-from app_calificacion.models import OpinionProducto
 from app_cliente.models import Cliente
 from app_pedido.models import Reclamo
 from app_producto.models import ReporteProducto
@@ -50,19 +49,36 @@ class PerfilClienteForm(forms.ModelForm):
         return cliente
 
 
-class OpinionProductoForm(forms.ModelForm):
+class OpinionProductoForm(forms.Form):
     PUNTUACIONES = ((1, "1"), (2, "2"), (3, "3"), (4, "4"), (5, "5"))
-    Puntuacion = forms.ChoiceField(
+    Puntuacion = forms.TypedChoiceField(
         choices=PUNTUACIONES,
+        coerce=int,
+        empty_value=None,
+        required=False,
         widget=forms.RadioSelect,
         label="Calificación",
     )
+    Comentario = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 4}),
+        label="Tu comentario",
+    )
 
-    class Meta:
-        model = OpinionProducto
-        fields = ("Puntuacion", "Comentario")
-        labels = {"Comentario": "¿Qué te pareció el producto?"}
-        widgets = {"Comentario": forms.Textarea(attrs={"rows": 4})}
+    def __init__(self, *args, ya_puntuo=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Quien ya dio sus estrellas solo puede agregar comentarios.
+        if ya_puntuo:
+            del self.fields["Puntuacion"]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get("Puntuacion") and not cleaned_data.get("Comentario"):
+            raise forms.ValidationError(
+                "Escribe un comentario." if "Puntuacion" not in self.fields
+                else "Elige tus estrellas o escribe un comentario."
+            )
+        return cleaned_data
 
 
 class ReporteProductoForm(forms.ModelForm):

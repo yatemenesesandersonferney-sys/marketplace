@@ -57,7 +57,7 @@ def _volver(request, por_defecto):
 def acceso_administrador(request):
     if not request.user.is_authenticated:
         return redirect_to_login(request.get_full_path())
-    if not request.user.es_administrador or request.user.Estado != "Activo":
+    if not request.user.puede_entrar_admin or request.user.Estado != "Activo":
         messages.error(request, "Esta sección es exclusiva para administradores.")
         return redirect("inicio_principal")
     if request.session.get("admin_access_granted"):

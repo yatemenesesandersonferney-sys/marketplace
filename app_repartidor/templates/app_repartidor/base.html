@@ -1,5 +1,7 @@
-{% extends "layouts/panel.html" %}
-{% load marketplace %}
+{% extends "app_usuario/base_panel.html" %}
+{% load static marketplace %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_repartidor/css/repartidor.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'app_repartidor/js/repartidor.js' %}" defer></script>{% endblock %}
 {% block franja %}
     {% with repartidor=request.user.repartidor %}
     <form method="post" action="{% url 'repartidor:disponibilidad' %}" class="franja-disponible {% if not repartidor.disponible %}apagada{% endif %}">

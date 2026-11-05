@@ -1,4 +1,4 @@
-{% extends "layouts/auth.html" %}
+{% extends "app_usuario/base_auth.html" %}
 {% load marketplace %}
 {% block titulo %}Crear cuenta{% endblock %}
 {% block clase_tarjeta %}ancha{% endblock %}
@@ -8,14 +8,14 @@
 <nav class="auth-roles" aria-label="Tipo de cuenta">
     <a class="{% if selected_role == 'cliente' %}activo{% endif %}" href="{% url 'register' %}?role=cliente">Cliente</a>
     <a class="{% if selected_role == 'vendedor' %}activo{% endif %}" href="{% url 'register' %}?role=vendedor">Vendedor</a>
-    <a class="{% if selected_role == 'repartidor' %}activo{% endif %}" href="{% url 'register' %}?role=repartidor">Driver</a>
+    <a class="{% if selected_role == 'repartidor' %}activo{% endif %}" href="{% url 'register' %}?role=repartidor">Repartidor</a>
 </nav>
 <form method="post" class="formulario" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {{ form.role }}
     {% if form.non_field_errors %}<div class="errores-formulario">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>{% endif %}
     {% for field in form %}
-        {% if field.name != "role" %}{% include "includes/campo.html" %}{% endif %}
+        {% if field.name != "role" %}{% include "app_usuario/_campo.html" %}{% endif %}
     {% endfor %}
     {% if selected_role != "cliente" %}
         <div class="alerta alerta-info">{% icono "info" %}<div>Revisaremos tus documentos en menos de 24 horas. Formatos: JPG, PNG o WEBP de hasta 5 MB.</div></div>

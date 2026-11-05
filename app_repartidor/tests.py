@@ -183,3 +183,14 @@ class RepartidorViewsTests(TestCase):
         self.assertEqual(self.envio.Id_Pedido.Estado, "Entregado")
         self.assertEqual(self.repartidor.Gana_Totales, 6000)
         self.assertEqual(Vendedor.objects.get().saldo, 15000)
+
+    def test_panel_muestra_confirmar_entrega_cuando_va_en_camino(self):
+        self.client.post(reverse("repartidor:aceptar_envio", args=(self.envio.pk,)))
+        url = reverse("repartidor:actualizar_estado", args=(self.envio.pk,))
+        self.assertNotContains(self.client.get(reverse("repartidor:inicio")), "¿Ya entregaste el pedido?")
+        self.client.post(url, {"accion": "recogido", "codigo_paquete": "PAQ123"})
+        self.assertContains(self.client.get(reverse("repartidor:inicio")), "¿Ya entregaste el pedido?")
+        self.client.post(url, {"accion": "entregado", "codigo_entrega": "123456"})
+        pagina = self.client.get(reverse("repartidor:inicio"))
+        self.assertContains(pagina, "Entregas que confirmaste")
+        self.assertContains(pagina, "Falta confirmación del cliente")

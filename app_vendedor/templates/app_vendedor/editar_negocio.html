@@ -9,18 +9,18 @@
     <section class="tarjeta">
         <div class="tarjeta-cabecera"><h2>Datos de la tienda</h2>{% if vendedor.verificado %}<span class="insignia ins-verde">Verificada</span>{% endif %}</div>
         <div class="tarjeta-cuerpo formulario-2col">
-            {% with field=form.nombre_negocio %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.telefono %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.direccion ancho=True %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.foto_perfil ancho=True %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.nombre_negocio %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.telefono %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.direccion ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.foto_perfil ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
             <div class="campo campo-ancho"><span class="etiqueta-campo">NIT / RUT</span><span class="texto-2">{{ vendedor.nit_rut|default:"No registrado" }}</span></div>
         </div>
     </section>
     <section class="tarjeta">
         <div class="tarjeta-cabecera"><div><h2>Cuenta bancaria</h2><p>A esta cuenta transferimos tus retiros.</p></div></div>
         <div class="tarjeta-cuerpo formulario-2col">
-            {% with field=form.banco %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.cuenta_bancaria %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.banco %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.cuenta_bancaria %}{% include "app_usuario/_campo.html" %}{% endwith %}
         </div>
     </section>
     <div class="grupo-botones" style="justify-content:flex-end">

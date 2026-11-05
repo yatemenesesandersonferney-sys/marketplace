@@ -36,9 +36,8 @@ class Calificacion(models.Model):
 
 
 class OpinionProducto(models.Model):
-    # EXTRA: opinión de cliente asociada al producto del catálogo.
+    # EXTRA: comentario de un cliente sobre un producto; puede dejar los que quiera.
     Id_opinion = models.AutoField(primary_key=True)
-    Puntuacion = models.IntegerField()
     Comentario = models.TextField()
     Fecha = models.DateField(auto_now_add=True)
     Id_prod = models.ForeignKey(
@@ -53,17 +52,39 @@ class OpinionProducto(models.Model):
     )
 
     class Meta:
+        ordering = ("-Fecha", "-Id_opinion")
+
+    def __str__(self):
+        return f"Opinión {self.Id_opinion}"
+
+
+class PuntuacionProducto(models.Model):
+    # EXTRA: estrellas de un cliente a un producto; solo una vez por producto.
+    Id_puntuacion = models.AutoField(primary_key=True)
+    Puntuacion = models.IntegerField()
+    Fecha = models.DateField(auto_now_add=True)
+    Id_prod = models.ForeignKey(
+        "app_producto.Producto",
+        on_delete=models.CASCADE,
+        related_name="puntuaciones",
+    )
+    Id_clie = models.ForeignKey(
+        "app_cliente.Cliente",
+        on_delete=models.CASCADE,
+        related_name="puntuaciones",
+    )
+
+    class Meta:
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(Puntuacion__gte=1, Puntuacion__lte=5),
-                name="ck_opinion_producto_puntuacion",
+                name="ck_puntuacion_producto_rango",
             ),
             models.UniqueConstraint(
                 fields=("Id_prod", "Id_clie"),
-                name="uq_opinion_producto_cliente",
+                name="uq_puntuacion_producto_cliente",
             ),
         ]
-        ordering = ("-Fecha",)
 
     def __str__(self):
-        return f"Opinión {self.Puntuacion}/5"
+        return f"Puntuación {self.Puntuacion}/5"

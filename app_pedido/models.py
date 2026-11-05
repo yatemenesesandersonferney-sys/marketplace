@@ -44,6 +44,12 @@ class Pedido(models.Model):
         db_column="Foto_entrega",
     )
     Motivo_novedad = models.TextField(blank=True, db_column="Motivo_novedad")
+    # EXTRA: momento en que el cliente confirma que recibió el pedido.
+    Fecha_confirmacion_cliente = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_column="Fecha_confirmacion_cliente",
+    )
 
     class Meta:
         db_table = "Pedido"
@@ -70,6 +76,14 @@ class Pedido(models.Model):
     @property
     def cancelable(self):
         return self.Estado in (EstadoPedido.PENDIENTE, EstadoPedido.CONFIRMADO)
+
+    @property
+    def espera_confirmacion_cliente(self):
+        return (
+            self.Estado == EstadoPedido.ENTREGADO
+            and self.Fecha_confirmacion_cliente is None
+            and not hasattr(self, "reclamo")
+        )
 
 
 class Reclamo(models.Model):

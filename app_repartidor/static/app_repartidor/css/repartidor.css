@@ -1,0 +1,25 @@
+/* MarketExpress · Panel de entregas. */
+
+.franja-disponible { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; padding: 10px 24px; background: var(--verde-50); border-bottom: 1px solid #dcfce7; color: var(--verde-700); font-size: 14px; font-weight: 600; }
+.franja-disponible.apagada { background: #f8fafc; border-color: var(--borde); color: var(--texto-2); }
+.interruptor-control { position: relative; width: 44px; height: 24px; flex: none; border: 0; border-radius: 999px; background: var(--borde-fuerte); cursor: pointer; transition: background .2s; }
+.interruptor-control::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: var(--sombra-1); transition: transform .2s; }
+.interruptor-control[aria-checked="true"] { background: var(--texto); }
+.interruptor-control[aria-checked="true"]::after { transform: translateX(20px); }
+.ruta-pasos { display: grid; list-style: none; margin: 0; padding: 0; }
+.ruta-pasos li { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding-bottom: 16px; }
+.ruta-pasos li:last-child { padding-bottom: 0; }
+.ruta-pasos li::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--borde); }
+.ruta-pasos li:last-child::before { display: none; }
+.ruta-pasos .marcador { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie-2); color: var(--texto-2); }
+.ruta-pasos li.hecho .marcador { background: var(--verde); color: #fff; }
+.ruta-pasos strong { display: block; font-size: 13.5px; }
+.ruta-pasos span { font-size: 13px; color: var(--texto-2); }
+.confirmar-entrega { padding: 16px; border: 1px solid var(--verde); border-radius: var(--radio-lg); background: var(--verde-50); }
+.escaner { position: relative; overflow: hidden; border-radius: 12px; background: #000; aspect-ratio: 4 / 3; }
+.escaner video { width: 100%; height: 100%; object-fit: cover; }
+.escaner::after { content: ""; position: absolute; inset: 18%; border: 2px solid rgba(255, 255, 255, .85); border-radius: 12px; }
+
+@media (max-width: 640px) {
+    .franja-disponible { font-size: 13px; padding: 10px 12px; }
+}

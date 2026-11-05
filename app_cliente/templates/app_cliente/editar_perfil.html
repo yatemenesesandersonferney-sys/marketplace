@@ -18,8 +18,8 @@
                     {% for error in form.Foto_perfil.errors %}<span class="error">{{ error }}</span>{% endfor %}
                 </div>
             </div>
-            {% with field=form.telefono %}{% include "includes/campo.html" %}{% endwith %}
-            {% with field=form.Dire %}{% include "includes/campo.html" %}{% endwith %}
+            {% with field=form.telefono %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Dire %}{% include "app_usuario/_campo.html" %}{% endwith %}
         </div>
         <div class="tarjeta-pie grupo-botones" style="justify-content:flex-end">
             <a class="btn btn-secundario" href="{% url 'cliente:perfil' %}">Cancelar</a>

@@ -7,7 +7,7 @@
         </a>
         {% if request.user.is_authenticated %}
             <span class="rol-insignia">
-                {% if request.user.es_administrador and request.session.admin_access_granted and request.resolver_match.namespace in "administrador pedido envio pago calificacion detalle_pedido notificacion" %}<strong>Administrador</strong> · Gestionar
+                {% if request.session.admin_access_granted and request.resolver_match.namespace in "administrador pedido envio pago calificacion detalle_pedido notificacion" %}<strong>Administrador</strong> · Gestionar
                 {% elif request.user.TD == "Vendedor" %}<strong>Vendedor</strong> · Vender
                 {% elif request.user.TD == "Repartidor" %}<strong>Repartidor</strong> · Repartir
                 {% elif request.user.TD == "Administrador" %}<strong>Administrador</strong> · Comprar
@@ -15,7 +15,7 @@
             </span>
 
             <nav class="cabecera-acciones" aria-label="Tu cuenta">
-                {% include "includes/campana.html" %}
+                {% include "app_notificacion/_campana.html" %}
                 <a class="icono-accion" href="{% if request.user.TD == 'Cliente' %}{% url 'cliente:perfil' %}{% elif request.user.TD == 'Vendedor' %}{% url 'vendedor:editar_negocio' %}{% elif request.user.TD == 'Repartidor' %}{% url 'repartidor:editar_perfil' %}{% else %}{% url 'notificacion:lista' %}{% endif %}" aria-label="Mi perfil" title="Mi perfil">{% icono "usuario" %}</a>
                 {% if request.user.TD == "Cliente" %}
                     <a class="icono-accion" href="{% url 'cliente:carrito' %}" aria-label="Carrito ({{ carrito_cantidad }} productos)" title="Carrito">
@@ -23,8 +23,8 @@
                         {% if carrito_cantidad %}<span class="contador-badge">{{ carrito_cantidad }}</span>{% endif %}
                     </a>
                 {% endif %}
-                {% if request.user.es_administrador %}
-                    <a class="icono-accion admin" href="{% url 'administrador:inicio' %}" aria-label="Panel de administración" title="Panel de administración">{% icono "escudo" %}</a>
+                {% if request.user.puede_entrar_admin %}
+                    <a class="icono-accion admin" href="{% url 'administrador:acceso' %}" aria-label="Administración" title="Administración">{% icono "escudo" %}</a>
                 {% endif %}
                 <a class="icono-accion ocultar-movil" href="{% url 'inicio_principal' %}" aria-label="Ir a la tienda" title="Ir a la tienda">{% icono "inicio" %}</a>
                 <form method="post" action="{% url 'usuario:logout' %}" class="en-linea">
@@ -38,6 +38,7 @@
                 <a class="enlace-cabecera ocultar-movil" href="{% url 'register' %}?role=repartidor">Reparte con nosotros</a>
                 <a class="enlace-cabecera" href="{% url 'usuario:login' %}">Ingresar</a>
                 <a class="btn btn-primario btn-sm" href="{% url 'register' %}">Crear cuenta</a>
+                <a class="icono-accion admin" href="{% url 'administrador:acceso' %}" aria-label="Administración" title="Administración">{% icono "escudo" %}</a>
             </nav>
         {% endif %}
     </div>

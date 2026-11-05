@@ -92,8 +92,9 @@ y las variables `DJANGO_EMAIL_*`.
 
 - **Cliente:** catálogo con filtros y autocompletado, detalle con calificaciones,
   carrito, pago (efectivo, tarjeta, transferencia, Nequi), seguimiento con línea de
-  tiempo, cancelación de pedidos, reclamos, reportes de publicaciones y calificación
-  del repartidor.
+  tiempo, confirmación de que recibió el pedido, cancelación de pedidos, reclamos,
+  reportes de publicaciones y calificación del repartidor. Por producto da sus
+  estrellas una sola vez y puede dejar los comentarios que quiera.
 - **Vendedor:** panel con métricas, confirmación y preparación de pedidos, etiqueta
   de envío con código QR, catálogo, finanzas con cuenta bancaria y retiros.
 - **Repartidor:** disponibilidad, aceptación de rutas, verificación del paquete por
@@ -108,7 +109,7 @@ Los cambios frente a las historias de usuario y los diagramas están en
 ## Registro e inicio de sesión
 
 - Registro: `http://127.0.0.1:8000/register/` (pestañas Cliente, Vendedor y
-  Driver).
+  Repartidor).
 - Inicio de sesión: `http://127.0.0.1:8000/login/`.
 - Salir: botón de cierre de sesión; el endpoint acepta solo `POST`.
 - Clientes quedan activos y entran al inicio (`/`).
@@ -131,8 +132,8 @@ Los cambios frente a las historias de usuario y los diagramas están en
    activa todavía.
 3. Abre `/register/?role=repartidor`. Registra nombre, celular, correo,
    contraseña, documento, vehículo y placa cuando aplique.
-4. Inicia sesión con una cuenta de administrador (el escudo rojo solo aparece
-   para ellas). Al abrir `/administrador/`, ingresa el `ADMIN_ACCESS_CODE`; en “Verificaciones pendientes”, aprueba cada cuenta.
+4. Inicia sesión con una cuenta de cliente o de administrador y toca el escudo
+   rojo de la cabecera. Ingresa el `ADMIN_ACCESS_CODE`; en “Solicitudes pendientes”, aprueba cada cuenta.
    La acción actualiza el perfil y el estado de usuario a `Activo`.
 5. Inicia sesión con el vendedor: debe entrar a `/vendedor/`. Comprueba resumen,
    catálogo, pedidos y edición de negocio. Cada consulta y cambio de producto o

@@ -24,7 +24,7 @@
         <div class="fila texto-sm texto-2">
             {% estrellas promedio %}
             {% if promedio %}<strong class="negrita" style="color:var(--texto)">{{ promedio|floatformat:1 }}</strong>{% endif %}
-            <a class="enlace" href="#opiniones">{{ opiniones|length }} opinión{{ opiniones|length|pluralize:"es" }}</a>
+            <a class="enlace" href="#opiniones">{{ total_puntuaciones }} calificaci{{ total_puntuaciones|pluralize:"ón,ones" }} · {{ opiniones|length }} comentario{{ opiniones|length|pluralize }}</a>
         </div>
 
         <p class="detalle-precio" style="margin-top:16px">{{ producto.Prec|cop }}<small>Precio sin IVA. El impuesto se suma al pagar.</small></p>
@@ -63,7 +63,7 @@
             <div>
                 <p class="promedio">{% if promedio %}{{ promedio|floatformat:1 }}{% else %}–{% endif %}</p>
                 <div style="margin:8px 0 4px">{% estrellas promedio "estrellas-lg" %}</div>
-                <p class="texto-sm texto-2">{{ opiniones|length }} opinión{{ opiniones|length|pluralize:"es" }}</p>
+                <p class="texto-sm texto-2">{{ total_puntuaciones }} calificaci{{ total_puntuaciones|pluralize:"ón,ones" }}</p>
             </div>
             <div class="barras-opinion">
                 {% for barra in barras %}
@@ -76,19 +76,26 @@
             <form method="post" action="{% url 'cliente:opinar_producto' producto.Id_prod %}" class="formulario" style="padding:20px;border:1px solid var(--borde);border-radius:var(--radio-lg);background:var(--superficie-2)">
                 {% csrf_token %}
                 <div>
-                    <h3>{% if mi_opinion %}Actualiza tu opinión{% else %}¿Qué te pareció el producto?{% endif %}</h3>
-                    <p class="texto-sm texto-2">Toca las estrellas para calificar.</p>
+                    <h3>{% if mi_puntuacion %}Agrega otro comentario{% else %}¿Qué te pareció el producto?{% endif %}</h3>
+                    {% if mi_puntuacion %}
+                        <p class="texto-sm texto-2 fila">Tu calificación: {% estrellas mi_puntuacion %}</p>
+                        <p class="texto-xs texto-2">Las estrellas se dan una sola vez. Puedes comentar las veces que quieras.</p>
+                    {% else %}
+                        <p class="texto-sm texto-2">Toca las estrellas para calificar. Solo podrás hacerlo una vez; comentar, las veces que quieras.</p>
+                    {% endif %}
                 </div>
+                {% if not mi_puntuacion %}
                 <fieldset style="border:0;padding:0;margin:0">
                     <legend class="sr-only">Tu calificación</legend>
                     <div class="selector-estrellas">
                         {% for radio in form.Puntuacion reversed %}
-                            <input type="radio" name="{{ radio.data.name }}" id="{{ radio.id_for_label }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %} required>
+                            <input type="radio" name="{{ radio.data.name }}" id="{{ radio.id_for_label }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %}>
                             <label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }} de 5">{% icono "estrella" %}<span class="sr-only">{{ radio.choice_label }} estrellas</span></label>
                         {% endfor %}
                     </div>
                     {% for error in form.Puntuacion.errors %}<span class="error">{{ error }}</span>{% endfor %}
                 </fieldset>
+                {% endif %}
                 <div class="campo">
                     <label for="{{ form.Comentario.id_for_label }}">Tu comentario</label>
                     {{ form.Comentario }}
@@ -107,7 +114,7 @@
                             <span class="avatar" style="width:32px;height:32px;font-size:12px">{{ opinion.Id_clie.Id_clie.Nombre|iniciales }}</span>
                             <div>
                                 <strong class="texto-sm">{{ opinion.Id_clie.Id_clie.Nombre }}</strong>
-                                <div>{% estrellas opinion.Puntuacion %}</div>
+                                {% if opinion.estrellas %}<div>{% estrellas opinion.estrellas %}</div>{% endif %}
                             </div>
                         </div>
                         <time class="texto-xs texto-3" datetime="{{ opinion.Fecha|date:'Y-m-d' }}">{{ opinion.Fecha|date:"j M Y" }}</time>
@@ -115,7 +122,7 @@
                     <p>{{ opinion.Comentario }}</p>
                 </article>
             {% empty %}
-                <p class="texto-2">Aún no hay opiniones. {% if puede_opinar %}Sé el primero en contar tu experiencia.{% endif %}</p>
+                <p class="texto-2">Aún no hay comentarios. {% if puede_opinar %}Sé el primero en contar tu experiencia.{% endif %}</p>
             {% endfor %}
         </div>
     </div>
@@ -149,7 +156,7 @@
             <button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button>
         </div>
         <div class="dialogo-cuerpo formulario">
-            {% for field in reporte_form %}{% include "includes/campo.html" %}{% endfor %}
+            {% for field in reporte_form %}{% include "app_usuario/_campo.html" %}{% endfor %}
         </div>
         <div class="dialogo-pie">
             <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>

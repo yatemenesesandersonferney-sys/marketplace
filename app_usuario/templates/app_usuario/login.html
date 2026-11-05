@@ -1,4 +1,4 @@
-{% extends "layouts/auth.html" %}
+{% extends "app_usuario/base_auth.html" %}
 {% load marketplace %}
 {% block titulo %}Ingresar{% endblock %}
 {% block auth %}
@@ -24,7 +24,7 @@
     <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crear una cuenta nueva</a>
 </div>
 <div class="auth-separador grupo-botones">
-    <a class="btn btn-primario btn-bloque" href="{% url 'register' %}?role=repartidor">{% icono "bicicleta" %} Registrarme como Driver</a>
+    <a class="btn btn-primario btn-bloque" href="{% url 'register' %}?role=repartidor">{% icono "bicicleta" %} Registrarme como repartidor</a>
     <a class="btn btn-secundario btn-bloque" href="{% url 'register' %}?role=vendedor">{% icono "tienda" %} Registrar mi tienda</a>
 </div>
 {% endblock %}

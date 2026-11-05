@@ -40,7 +40,7 @@
                     <div class="alerta alerta-aviso">{% icono "alerta" %}<div>Antes de retirar, <a class="enlace" href="{% url 'vendedor:editar_negocio' %}">vincula una cuenta bancaria</a>.</div></div>
                 {% endif %}
                 {% if form.non_field_errors %}<div class="errores-formulario">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
-                {% for field in form %}{% include "includes/campo.html" %}{% endfor %}
+                {% for field in form %}{% include "app_usuario/_campo.html" %}{% endfor %}
             </div>
             <div class="tarjeta-pie"><button type="submit" class="btn btn-exito btn-bloque" {% if not vendedor.saldo %}disabled{% endif %}>Confirmar transferencia</button></div>
         </form>

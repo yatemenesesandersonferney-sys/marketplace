@@ -10,11 +10,12 @@ from django.db.models import Avg, Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.timezone import localdate
 from django.views.decorators.http import require_POST
 
-from app_calificacion.models import OpinionProducto
+from app_calificacion.models import OpinionProducto, PuntuacionProducto
 from app_cliente.forms import (
     OpinionProductoForm,
     PerfilClienteForm,
@@ -186,7 +187,7 @@ def catalogo_publico(request):
     elif filtro == "envio_gratis":
         productos = productos.filter(envio_gratis=True)
     productos = productos.annotate(
-        promedio=Avg("opiniones__Puntuacion"),
+        promedio=Avg("puntuaciones__Puntuacion"),
         total_opiniones=Count("opiniones", distinct=True),
     )
     if filtro != "recomendado":
@@ -273,12 +274,16 @@ def detalle_producto(request, id):
     producto = get_object_or_404(
         productos_visibles().select_related("Id_ven"), Id_prod=id
     )
-    opiniones = producto.opiniones.select_related("Id_clie__Id_clie").all()
-    resumen = opiniones.aggregate(promedio=Avg("Puntuacion"), total=Count("Id_opinion"))
+    opiniones = list(producto.opiniones.select_related("Id_clie__Id_clie"))
+    puntuaciones = producto.puntuaciones.all()
+    resumen = puntuaciones.aggregate(promedio=Avg("Puntuacion"), total=Count("Id_puntuacion"))
     distribucion = {
         fila["Puntuacion"]: fila["total"]
-        for fila in opiniones.values("Puntuacion").annotate(total=Count("Id_opinion"))
+        for fila in puntuaciones.values("Puntuacion").annotate(total=Count("Id_puntuacion"))
     }
+    estrellas_por_cliente = dict(puntuaciones.values_list("Id_clie_id", "Puntuacion"))
+    for opinion in opiniones:
+        opinion.estrellas = estrellas_por_cliente.get(opinion.Id_clie_id)
     barras = [
         {
             "estrellas": estrellas,
@@ -289,9 +294,9 @@ def detalle_producto(request, id):
         }
         for estrellas in (5, 4, 3, 2, 1)
     ]
-    mi_opinion = None
-    if request.user.is_authenticated:
-        mi_opinion = opiniones.filter(Id_clie_id=request.user.pk).first()
+    mi_puntuacion = (
+        estrellas_por_cliente.get(request.user.pk) if request.user.is_authenticated else None
+    )
     relacionados = (
         productos_visibles()
         .filter(categoria=producto.categoria, Stock__gt=0)
@@ -304,11 +309,12 @@ def detalle_producto(request, id):
             "producto": producto,
             "opiniones": opiniones,
             "promedio": resumen["promedio"],
+            "total_puntuaciones": resumen["total"],
             "barras": barras,
-            "form": OpinionProductoForm(instance=mi_opinion),
+            "form": OpinionProductoForm(ya_puntuo=mi_puntuacion is not None),
             "reporte_form": ReporteProductoForm(),
             "puede_opinar": _cliente_compro(request.user, producto),
-            "mi_opinion": mi_opinion,
+            "mi_puntuacion": mi_puntuacion,
             "relacionados": relacionados,
             "en_carrito": int(
                 request.session.get("carrito", {}).get(str(producto.Id_prod), 0)
@@ -321,7 +327,7 @@ def detalle_producto(request, id):
 def mis_pedidos(request):
     pedidos = (
         Pedido.objects.filter(Id_clie_id=request.user.pk)
-        .select_related("Id_pago")
+        .select_related("Id_pago", "reclamo")
         .prefetch_related("detalles__Id_producto")
         .order_by("-Fecha", "-Id_pedido")
     )
@@ -593,6 +599,12 @@ def seguimiento_pedido(request, id):
         }
         for indice, estado in enumerate(pasos)
     ]
+    recibido = pedido.Fecha_confirmacion_cliente is not None
+    if recibido:
+        linea_tiempo[-1]["actual"] = False
+    linea_tiempo.append(
+        {"estado": "Recibido", "etiqueta": "Recibido por ti", "completado": recibido, "actual": recibido}
+    )
     reclamo = Reclamo.objects.filter(Id_pedido=pedido).first()
     return render(
         request,
@@ -604,7 +616,12 @@ def seguimiento_pedido(request, id):
             "etiqueta_estado": ETIQUETAS_ESTADO.get(pedido.Estado, pedido.Estado),
             "repartidor": pedido.envio.Id_Repartidor,
             "reclamo": reclamo,
-            "reclamo_form": ReclamoForm(),
+            # Quien dice no haber recibido el pedido llega al reclamo con ese motivo.
+            "reclamo_form": ReclamoForm(
+                initial={"Motivo": Reclamo.MotivoReclamo.NO_ENTREGADO}
+                if pedido.espera_confirmacion_cliente
+                else None
+            ),
             "puede_reclamar": reclamo is None
             and pedido.Estado in ("Entregado", "En_camino"),
             "calificado": pedido.calificaciones.exists(),
@@ -621,6 +638,42 @@ def cancelar_pedido_cliente(request, id):
     else:
         cancelar_pedido(pedido, "Cancelado por el cliente.")
         messages.success(request, f"Cancelaste el pedido #{pedido.Id_pedido}.")
+    return redirect("cliente:seguimiento_pedido", id=id)
+
+
+@rol_requerido("Cliente")
+@require_POST
+def confirmar_recibido(request, id):
+    pedido = get_object_or_404(
+        Pedido.objects.select_related("envio__Id_Repartidor__Id_repar"),
+        Id_pedido=id,
+        Id_clie_id=request.user.pk,
+    )
+    confirmado = (
+        Pedido.objects.filter(
+            pk=pedido.pk,
+            Estado="Entregado",
+            Fecha_confirmacion_cliente__isnull=True,
+            reclamo__isnull=True,
+        ).update(Fecha_confirmacion_cliente=timezone.now())
+        if pedido.espera_confirmacion_cliente
+        else 0
+    )
+    if not confirmado:
+        messages.error(request, "Este pedido no está esperando tu confirmación.")
+        return redirect("cliente:seguimiento_pedido", id=id)
+
+    repartidor = pedido.envio.Id_Repartidor
+    if repartidor is not None:
+        notificar(
+            repartidor.Id_repar,
+            f"Pedido #{pedido.pk} recibido",
+            f"{request.user.Nombre} confirmó que recibió el pedido #{pedido.pk}.",
+            reverse("repartidor:inicio"),
+        )
+    messages.success(request, "Gracias por confirmar que recibiste tu pedido.")
+    if repartidor is not None and not pedido.calificaciones.exists():
+        return redirect("calificacion:crear", id=id)
     return redirect("cliente:seguimiento_pedido", id=id)
 
 
@@ -686,19 +739,26 @@ def opinar_producto(request, id):
         messages.error(request, "Puedes opinar sobre productos de tus pedidos.")
         return redirect("cliente:detalle_producto", id=id)
 
-    form = OpinionProductoForm(request.POST)
+    # Las estrellas se dan una sola vez; los comentarios no tienen límite.
+    ya_puntuo = PuntuacionProducto.objects.filter(Id_prod=producto, Id_clie=cliente).exists()
+    form = OpinionProductoForm(request.POST, ya_puntuo=ya_puntuo)
     if form.is_valid():
-        OpinionProducto.objects.update_or_create(
-            Id_prod=producto,
-            Id_clie=cliente,
-            defaults={
-                "Puntuacion": form.cleaned_data["Puntuacion"],
-                "Comentario": form.cleaned_data["Comentario"],
-            },
-        )
+        with transaction.atomic():
+            if form.cleaned_data.get("Puntuacion"):
+                PuntuacionProducto.objects.get_or_create(
+                    Id_prod=producto,
+                    Id_clie=cliente,
+                    defaults={"Puntuacion": form.cleaned_data["Puntuacion"]},
+                )
+            if form.cleaned_data["Comentario"]:
+                OpinionProducto.objects.create(
+                    Id_prod=producto,
+                    Id_clie=cliente,
+                    Comentario=form.cleaned_data["Comentario"],
+                )
         messages.success(request, "Gracias por tu opinión.")
     else:
-        messages.error(request, "Revisa la calificación y el comentario.")
+        messages.error(request, form.errors.get("__all__", ["Revisa tu opinión."])[0])
     return redirect("cliente:detalle_producto", id=id)
 
 

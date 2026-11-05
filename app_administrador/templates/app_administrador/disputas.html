@@ -28,7 +28,8 @@
                 <dl class="lista-datos texto-sm">
                     <div><dt>Estado del pedido</dt><dd>{{ pedido.Estado|etiqueta_estado }}</dd></div>
                     <div><dt>Repartidor</dt><dd>{{ pedido.envio.Id_Repartidor.Id_repar.Nombre|default:"Sin asignar" }}</dd></div>
-                    <div><dt>Entregado</dt><dd>{{ pedido.envio.Fecha_entrega|date:"j M Y, H:i"|default:"—" }}</dd></div>
+                    <div><dt>Entregado (repartidor)</dt><dd>{{ pedido.envio.Fecha_entrega|date:"j M Y, H:i"|default:"—" }}</dd></div>
+                    <div><dt>Recibido (cliente)</dt><dd>{{ pedido.Fecha_confirmacion_cliente|date:"j M Y, H:i"|default:"Sin confirmar" }}</dd></div>
                     <div><dt>Pago</dt><dd>{{ pedido.Id_pago.Met }} · {{ pedido.Total|cop }} · {{ pedido.Id_pago.get_Estado_display }}</dd></div>
                     {% if pedido.Motivo_novedad %}<div><dt>Novedad</dt><dd>{{ pedido.Motivo_novedad }}</dd></div>{% endif %}
                 </dl>

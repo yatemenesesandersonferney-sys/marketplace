@@ -30,6 +30,16 @@
     <section class="tarjeta">
         <div class="tarjeta-cabecera"><div><h2>Ventas últimos 7 días</h2><p>Pagos aprobados</p></div></div>
         <div class="tarjeta-cuerpo">{% grafico_lineas ventas_7_dias %}</div>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Día</th><th class="num">Ventas</th></tr></thead>
+                <tbody>
+                    {% for dia in ventas_7_dias reversed %}
+                        <tr><td>{{ dia.fecha|date:"l j" }}{% if forloop.first %} <span class="insignia ins-amarillo sin-punto">Hoy</span>{% endif %}</td><td class="num negrita">{{ dia.total|cop }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
     <div class="pila-lg">
         <section class="tarjeta">

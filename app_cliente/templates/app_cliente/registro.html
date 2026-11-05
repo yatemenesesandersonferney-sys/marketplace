@@ -1,4 +1,4 @@
-{% extends "layouts/auth.html" %}
+{% extends "app_usuario/base_auth.html" %}
 {% block titulo %}Crear cuenta{% endblock %}
 {% block auth %}
 <h1>Crear cuenta</h1>
@@ -6,7 +6,7 @@
 <form method="post" class="formulario" novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
-    {% for field in form %}{% include "includes/campo.html" %}{% endfor %}
+    {% for field in form %}{% include "app_usuario/_campo.html" %}{% endfor %}
     <button class="btn btn-primario btn-lg btn-bloque" type="submit">Registrarse</button>
 </form>
 <div class="auth-enlaces"><span class="texto-2">¿Ya tienes cuenta? <a href="{% url 'usuario:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Inicia sesión</a></span></div>

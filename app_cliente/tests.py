@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from app_cliente.models import Cliente
 from app_cliente.views import calcular_totales
-from app_calificacion.models import OpinionProducto
+from app_calificacion.models import OpinionProducto, PuntuacionProducto
 from app_envio.models import Envio
 from app_pago.models import Pago
 from app_pedido.models import Pedido
@@ -152,7 +152,82 @@ class ClienteFlowTests(TestCase):
             respuesta,
             reverse("cliente:detalle_producto", args=(self.producto.Id_prod,)),
         )
-        self.assertEqual(OpinionProducto.objects.get().Puntuacion, 5)
+        self.assertEqual(PuntuacionProducto.objects.get().Puntuacion, 5)
+        self.assertEqual(OpinionProducto.objects.get().Comentario, "Excelente producto")
+
+    def test_estrellas_una_vez_y_comentarios_sin_limite(self):
+        self._comprar()
+        url = reverse("cliente:opinar_producto", args=(self.producto.Id_prod,))
+        self.client.post(url, {"Puntuacion": "5", "Comentario": "Muy bueno"})
+        # Un segundo intento de cambiar las estrellas se ignora, pero el comentario queda.
+        self.client.post(url, {"Puntuacion": "1", "Comentario": "Sigue funcionando"})
+        self.client.post(url, {"Comentario": "Lo volvería a comprar"})
+        self.assertEqual(PuntuacionProducto.objects.get().Puntuacion, 5)
+        self.assertEqual(OpinionProducto.objects.count(), 3)
+
+        respuesta = self.client.get(
+            reverse("cliente:detalle_producto", args=(self.producto.Id_prod,))
+        )
+        self.assertContains(respuesta, "Agrega otro comentario")
+        self.assertNotContains(respuesta, 'name="Puntuacion"')
+        self.assertEqual(respuesta.context["total_puntuaciones"], 1)
+
+    def test_opinion_vacia_no_se_guarda(self):
+        self._comprar()
+        url = reverse("cliente:opinar_producto", args=(self.producto.Id_prod,))
+        self.client.post(url, {"Comentario": "   "})
+        self.assertFalse(OpinionProducto.objects.exists())
+        self.assertFalse(PuntuacionProducto.objects.exists())
+
+    def test_cliente_confirma_que_recibio_el_pedido(self):
+        self._comprar()
+        pedido = Pedido.objects.get()
+        url = reverse("cliente:confirmar_recibido", args=(pedido.pk,))
+        # Antes de que el repartidor entregue no hay nada que confirmar.
+        self.client.post(url)
+        pedido.refresh_from_db()
+        self.assertIsNone(pedido.Fecha_confirmacion_cliente)
+
+        Pedido.objects.filter(pk=pedido.pk).update(Estado="Entregado")
+        seguimiento = reverse("cliente:seguimiento_pedido", args=(pedido.pk,))
+        self.assertContains(self.client.get(seguimiento), "¿Ya recibiste tu pedido?")
+        self.client.post(url)
+        pedido.refresh_from_db()
+        self.assertIsNotNone(pedido.Fecha_confirmacion_cliente)
+        pagina = self.client.get(seguimiento)
+        self.assertNotContains(pagina, "¿Ya recibiste tu pedido?")
+        self.assertContains(pagina, "Recibido por ti")
+
+    def test_otro_cliente_no_confirma_pedidos_ajenos(self):
+        self._comprar()
+        pedido = Pedido.objects.get()
+        Pedido.objects.filter(pk=pedido.pk).update(Estado="Entregado")
+        otro = Usuario.objects.create_user(
+            Correo="otro@example.com", password="prueba-segura-123", Nombre="Otro",
+            Telefono="3110000000", TD="Cliente", Estado="Activo", Genero="",
+        )
+        Cliente.objects.create(Id_clie=otro, Dire="Calle 9")
+        self.client.force_login(otro)
+        respuesta = self.client.post(reverse("cliente:confirmar_recibido", args=(pedido.pk,)))
+        self.assertEqual(respuesta.status_code, 404)
+
+    def test_con_reclamo_abierto_no_se_confirma_el_recibido(self):
+        self._comprar()
+        pedido = Pedido.objects.get()
+        Pedido.objects.filter(pk=pedido.pk).update(Estado="Entregado")
+        self.client.post(
+            reverse("cliente:abrir_reclamo", args=(pedido.pk,)),
+            {"Motivo": "No_entregado", "Descripcion": "No llegó"},
+        )
+        self.client.post(reverse("cliente:confirmar_recibido", args=(pedido.pk,)))
+        pedido.refresh_from_db()
+        self.assertIsNone(pedido.Fecha_confirmacion_cliente)
+
+    def test_escudo_de_administracion_en_la_cabecera(self):
+        acceso = reverse("administrador:acceso")
+        self.assertContains(self.client.get(reverse("inicio_principal")), f'href="{acceso}"')
+        self.client.force_login(self.usuario)
+        self.assertContains(self.client.get(reverse("inicio_principal")), f'href="{acceso}"')
 
     def _comprar(self):
         self.client.force_login(self.usuario)

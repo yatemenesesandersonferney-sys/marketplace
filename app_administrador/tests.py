@@ -63,23 +63,58 @@ class AdministradorViewsTests(TestCase):
         respuesta = cliente.get(reverse("administrador:inicio"))
         self.assertTrue(respuesta["Location"].startswith(reverse("login")))
 
-    def test_usuario_que_no_es_admin_no_entra_aunque_conozca_la_clave(self):
-        cliente_usuario = Usuario.objects.create_user(
-            Correo="curioso@example.com",
+    def _sesion(self, correo, tipo, telefono):
+        usuario = Usuario.objects.create_user(
+            Correo=correo,
             password="clave-segura-123",
-            Nombre="Cliente Curioso",
-            Telefono="3009999999",
-            TD="Cliente",
+            Nombre="Persona Prueba",
+            Telefono=telefono,
+            TD=tipo,
             Estado="Activo",
         )
         cliente = self.client_class()
-        cliente.force_login(cliente_usuario)
-        respuesta = cliente.post(reverse("administrador:acceso"), {"clave": "56071"})
-        self.assertRedirects(respuesta, reverse("inicio_principal"), fetch_redirect_response=False)
-        self.assertNotIn("admin_access_granted", cliente.session)
+        cliente.force_login(usuario)
+        return cliente
+
+    def test_cliente_entra_al_panel_con_el_escudo_y_la_clave(self):
+        cliente = self._sesion("cliente@example.com", "Cliente", "3009999999")
+        url_acceso = reverse("administrador:acceso")
+        self.assertContains(cliente.get(reverse("inicio_principal")), f'href="{url_acceso}"')
+        self.assertEqual(cliente.get(url_acceso).status_code, 200)
+
+        # Sin la clave correcta no pasa de la pantalla de acceso.
         respuesta = cliente.get(reverse("administrador:usuarios"))
-        self.assertEqual(respuesta.status_code, 302)
-        self.assertNotIn(reverse("administrador:usuarios"), respuesta["Location"])
+        self.assertTrue(respuesta["Location"].startswith(url_acceso))
+        cliente.post(url_acceso, {"clave": "00000"})
+        self.assertNotIn("admin_access_granted", cliente.session)
+
+        respuesta = cliente.post(url_acceso, {"clave": "56071"})
+        self.assertRedirects(respuesta, reverse("administrador:inicio"))
+        for nombre in ("usuarios", "verificaciones", "moderacion", "disputas", "reportes"):
+            self.assertEqual(cliente.get(reverse(f"administrador:{nombre}")).status_code, 200)
+        self.assertContains(
+            cliente.get(reverse("administrador:inicio")), "Ventas últimos 7 días"
+        )
+
+    def test_salir_del_modo_administrador_vuelve_a_pedir_la_clave(self):
+        cliente = self._sesion("cliente@example.com", "Cliente", "3009999999")
+        cliente.post(reverse("administrador:acceso"), {"clave": "56071"})
+        cliente.post(reverse("administrador:salir"))
+        respuesta = cliente.get(reverse("administrador:inicio"))
+        self.assertTrue(respuesta["Location"].startswith(reverse("administrador:acceso")))
+
+    def test_vendedor_y_repartidor_no_entran_aunque_conozcan_la_clave(self):
+        for correo, tipo, telefono in (
+            ("tienda@example.com", "Vendedor", "3009999998"),
+            ("reparto@example.com", "Repartidor", "3009999997"),
+        ):
+            cliente = self._sesion(correo, tipo, telefono)
+            respuesta = cliente.post(reverse("administrador:acceso"), {"clave": "56071"})
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertNotIn("admin_access_granted", cliente.session)
+            respuesta = cliente.get(reverse("administrador:usuarios"))
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertNotIn(reverse("administrador:usuarios"), respuesta["Location"])
 
     def test_acceso_admin_bloquea_despues_de_cinco_intentos(self):
         cliente = self.admin_sin_clave()
@@ -202,9 +237,9 @@ class AdministradorViewsTests(TestCase):
             Foto_Perf="",
         )
         repartidor_usuario = Usuario.objects.create_user(
-            Correo="pendiente-driver@example.com",
+            Correo="pendiente-repartidor@example.com",
             password="ClaveMuyFuerte-2026!",
-            Nombre="Driver pendiente",
+            Nombre="Repartidor pendiente",
             Telefono="3110000000",
             TD="Repartidor",
             Estado="Pendiente",
