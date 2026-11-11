@@ -15,7 +15,6 @@ clases para que la documentación coincida con la aplicación.
 | APP-001 | Hay dos escenarios con el número **3.0** (Iniciar sesión y Recuperar contraseña) y faltan el 6.0 y el 9.0 | Renumerar de forma consecutiva: 1, 2, 3, 4, 5… |
 | APP-004 | No existe el escenario **2.0** ni el **9.0** | Renumerar o completar |
 | APP-004 · 10.0 | «Ver historial de ganancias» es del **Repartidor**, no del Administrador | Moverlo a APP-003 como escenario 10 |
-| APP-004 · 1.0 | Dice que el administrador entra «como cliente» | Ver la nueva redacción en 1.2 |
 | APP-003 · 6.0 | El evento dice `Clic en ""` (texto vacío) | `Clic en "Escanear QR" o escribir el código impreso en la etiqueta` |
 | Varias | Errores de ortografía: «mostar», «secciòn», «ah registrarte», «preciona», «amarrillas», «tabala», «moemto», «opiniendo» | Corregir |
 
@@ -41,7 +40,7 @@ clases para que la documentación coincida con la aplicación.
 | APP-003 · 6 Código del paquete | Escanear QR | «Escanear QR» con la cámara (navegadores compatibles) o escribir el código. Si coincide, el pedido pasa a **En camino**. |
 | APP-003 · 8 Confirmar entrega | Código + foto | Pide el **código de entrega de 6 dígitos** (obligatorio) y una **foto de prueba** (opcional). Suma la ganancia al repartidor y la venta al saldo del vendedor. |
 | APP-003 · 9 Reportar novedad | Motivo y reintento | Motivos: cliente ausente, dirección no encontrada, cliente rechazó, paquete dañado, otro. Notifica al cliente y a soporte; botón **«Reintentar entrega»**. |
-| APP-004 · 1 Iniciar sesión admin | Entra como cliente + escudo rojo + contraseña | El administrador inicia sesión **con su cuenta de administrador**; el escudo rojo solo lo ven los administradores. Luego ingresa la **clave privada** (segundo factor, 5 intentos). |
+| APP-004 · 1 Iniciar sesión admin | Entra como cliente + escudo rojo + contraseña | Se mantiene: inicia sesión con **cuenta de cliente o de administrador**, da clic en el **escudo rojo** de la cabecera e ingresa la **clave privada** (5 intentos por sesión). Vendedores y repartidores no pueden entrar. |
 | APP-004 · 3 Bloquear usuario | Motivo obligatorio | Buscar por nombre, correo o celular → «Bloquear cuenta» → **motivo obligatorio**. Cierra sus sesiones, oculta la tienda si es vendedor y envía correo con el motivo. |
 | APP-004 · 4/5 Aprobar tienda / repartidor | Aprobar | Además de **Aprobar**, existe **Rechazar con motivo** (se notifica por correo). |
 | APP-004 · 6 Moderación | Pausar publicación | Los clientes **reportan** publicaciones; el administrador ve «Publicaciones reportadas», puede **Pausar** (con causa) o **Descartar**. El vendedor no puede reactivar una publicación pausada por moderación. |

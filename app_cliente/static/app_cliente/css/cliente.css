@@ -100,3 +100,8 @@
     .linea-tiempo li { grid-template-columns: 32px 1fr; justify-items: start; align-items: center; padding-bottom: 18px; text-align: left; }
     .linea-tiempo li::before { left: 15px; top: -18px; width: 3px; height: 18px; }
 }
+
+/* Con muchas categorías, en pantallas grandes los filtros bajan de línea en vez de quedar ocultos. */
+@media (min-width: 641px) {
+    .filtros { flex-wrap: wrap; row-gap: 6px; overflow: visible; }
+}

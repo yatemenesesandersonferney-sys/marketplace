@@ -6,7 +6,6 @@ class Vendedor(models.Model):
     Nom_Nego = models.CharField(max_length=100, db_column="Nom_Nego")
     Dire_Nego = models.CharField(max_length=200, db_column="Dire_Nego")
     Foto_Perf = models.CharField(max_length=255, db_column="Foto_Perf")
-    # EXTRA: datos requeridos por el panel de vendedor.
     verificado = models.BooleanField(default=False)
     nit_rut = models.CharField(max_length=30, blank=True)
     rut_foto_url = models.CharField(max_length=255, blank=True)

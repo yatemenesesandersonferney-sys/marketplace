@@ -5,10 +5,22 @@ from pr_marketplace.model_fields import MySQLFloatField
 
 class Producto(models.Model):
     class Categoria(models.TextChoices):
+        COMPUTADORES = "Computadores", "Computadores y portátiles"
+        CELULARES = "Celulares", "Celulares y tablets"
+        AUDIO = "Audio", "Audio y video"
+        VIDEOJUEGOS = "Videojuegos", "Videojuegos"
+        ELECTRODOMESTICOS = "Electrodomesticos", "Electrodomésticos"
+        HOGAR = "Hogar", "Hogar y muebles"
+        ROPA = "Ropa", "Ropa y calzado"
+        ACCESORIOS = "Accesorios", "Accesorios"
         DEPORTES = "Deportes", "Deportes"
         SUPLEMENTOS = "Suplementos", "Suplementos"
-        ACCESORIOS = "Accesorios", "Accesorios"
-        ROPA = "Ropa", "Ropa"
+        BELLEZA = "Belleza", "Belleza y cuidado personal"
+        JUGUETES = "Juguetes", "Juguetes y bebés"
+        LIBROS = "Libros", "Libros y papelería"
+        MASCOTAS = "Mascotas", "Mascotas"
+        HERRAMIENTAS = "Herramientas", "Herramientas y ferretería"
+        MERCADO = "Mercado", "Mercado y bebidas"
 
     Id_prod = models.AutoField(primary_key=True, db_column="Id_prod")
     Nom = models.CharField(max_length=100, db_column="Nom")
