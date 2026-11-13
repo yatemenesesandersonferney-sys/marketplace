@@ -1,0 +1,28 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Pagos{% endblock %}
+{% block migas %}<strong>Administración</strong> · Pagos{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Pagos</h1><p>Registro de transacciones, anulaciones y reembolsos.</p></div></div>
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Pago</th><th>Pedido</th><th>Método</th><th>Fecha</th><th class="num">Valor</th><th>Estado</th></tr></thead>
+            <tbody>
+            {% for pago in pagos %}
+                <tr>
+                    <td class="celda-principal">#{{ pago.pk }}</td>
+                    <td>{% if pago.pedido %}<a class="enlace" href="{% url 'detalle_pedido:inicio' pago.pedido.pk %}">#{{ pago.pedido.pk }}</a>{% else %}<span class="texto-3">Sin pedido</span>{% endif %}</td>
+                    <td>{{ pago.Met }}</td>
+                    <td class="texto-2">{{ pago.Fec|date:"j M Y" }}</td>
+                    <td class="num">{{ pago.Val|cop }}</td>
+                    <td><span class="insignia ins-{{ pago.Estado|tono }}">{{ pago.get_Estado_display }}</span></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="vacio"><span class="vacio-icono">{% icono "tarjeta" %}</span><p>No hay pagos registrados.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

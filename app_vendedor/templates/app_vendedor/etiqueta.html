@@ -1,0 +1,42 @@
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Etiqueta pedido #{{ pedido.pk }}{% endblock %}
+{% block migas %}<a href="{% url 'vendedor:pedidos' %}">Pedidos</a> · Etiqueta #{{ pedido.pk }}{% endblock %}
+{% block panel %}
+<div class="app-cabecera no-imprimir">
+    <div><h1>Etiqueta de envío</h1><p>Imprímela (o guárdala como PDF) y pégala en el paquete. El repartidor escaneará el código QR al recogerlo.</p></div>
+    <div class="grupo-botones">
+        <a class="btn btn-secundario" href="{% url 'vendedor:pedidos' %}">{% icono "flecha-izq" "ico-sm" %} Volver</a>
+        <button class="btn btn-primario" type="button" onclick="window.print()">{% icono "imprimir" "ico-sm" %} Imprimir etiqueta</button>
+    </div>
+</div>
+
+<div class="etiqueta-envio">
+    <div class="et-cabecera"><span>MarketExpress</span><span>#{{ pedido.pk }}</span></div>
+    <div>
+        <p class="et-titulo">Remitente</p>
+        <p class="et-grande">{{ vendedor.Nom_Nego }}</p>
+        <p>{{ vendedor.Dire_Nego }}</p>
+        <p>Tel. {{ vendedor.Id_ven.Telefono }}</p>
+    </div>
+    <div>
+        <p class="et-titulo">Destinatario</p>
+        <p class="et-grande">{{ pedido.Id_clie.Id_clie.Nombre }}</p>
+        <p>{{ pedido.envio.Direccion_Entrega }}</p>
+        <p>Tel. {{ pedido.Id_clie.Id_clie.Telefono }}</p>
+    </div>
+    <div class="et-qr">
+        {{ qr_svg }}
+        <div>
+            <p class="et-titulo">Código del paquete</p>
+            <p class="et-codigo">{{ codigo }}</p>
+            <p>{{ unidades }} unidad{{ unidades|pluralize:"es" }} · {{ pedido.Fecha|date:"d/m/Y" }}</p>
+            <p>Pago: {{ pedido.Id_pago.Met }}{% if pedido.Id_pago.Met == "Efectivo" %} (cobrar {{ pedido.Total|cop }}){% endif %}</p>
+        </div>
+    </div>
+    <div>
+        <p class="et-titulo">Contenido</p>
+        {% for detalle in pedido.mis_detalles %}<p>{{ detalle.Cantidad }} × {{ detalle.Id_producto.Nom }}</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

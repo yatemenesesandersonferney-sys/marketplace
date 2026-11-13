@@ -1,0 +1,49 @@
+{% extends "base_general.html" %}
+{% load static marketplace %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_cliente/css/cliente.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'app_cliente/js/cliente.js' %}" defer></script>{% endblock %}
+{% block cuerpo %}
+{% with nombre_url=request.resolver_match.url_name %}
+{% include "app_usuario/_cabecera.html" %}
+
+<div class="franja-promo">
+    <div>{% icono "etiqueta" %}<span>{{ banner_texto }}</span></div>
+</div>
+
+<main class="contenedor">
+    {% if request.user.is_authenticated and request.user.TD == "Cliente" %}
+        <nav class="pestanas" aria-label="Secciones">
+            <a href="{% url 'cliente:inicio' %}" class="{% if nombre_url == 'inicio' or nombre_url == 'inicio_principal' or nombre_url == 'catalogo' or nombre_url == 'detalle_producto' %}activo{% endif %}">Explorar</a>
+            <a href="{% url 'cliente:pedidos' %}" class="{% if nombre_url == 'pedidos' or nombre_url == 'seguimiento_pedido' or nombre_url == 'pedido_confirmado' or nombre_url == 'crear' %}activo{% endif %}">Mis pedidos</a>
+        </nav>
+    {% endif %}
+    {% block cliente_contenido %}{% endblock %}
+</main>
+
+<footer class="pie">
+    <div class="pie-interior">
+        <div class="pie-marca">
+            <a class="marca marca-sm" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>Market<b>Express</b></span></a>
+            <p>Productos de tiendas locales verificadas, con entrega a domicilio y seguimiento de cada pedido.</p>
+        </div>
+        <nav class="pie-columna" aria-label="Comprar">
+            <h4>Comprar</h4>
+            <a href="{% url 'inicio_principal' %}">Catálogo</a>
+            <a href="{% url 'inicio_principal' %}?filtro=mas_vendido">Más vendidos</a>
+            <a href="{% url 'inicio_principal' %}?filtro=envio_gratis">Envío gratis</a>
+        </nav>
+        <nav class="pie-columna" aria-label="Trabaja con nosotros">
+            <h4>Trabaja con nosotros</h4>
+            <a href="{% url 'register' %}?role=vendedor">Registra tu tienda</a>
+            <a href="{% url 'register' %}?role=repartidor">Sé repartidor</a>
+        </nav>
+        <nav class="pie-columna" aria-label="Ayuda">
+            <h4>Ayuda</h4>
+            <a href="{% url 'usuario:recuperar' %}">Recuperar contraseña</a>
+            {% if request.user.is_authenticated and request.user.TD == "Cliente" %}<a href="{% url 'cliente:pedidos' %}">Seguir un pedido</a>{% endif %}
+        </nav>
+    </div>
+    <div class="pie-legal">© {% now "Y" %} MarketExpress · Precios en pesos colombianos (COP); el IVA se suma al pagar.</div>
+</footer>
+{% endwith %}
+{% endblock %}

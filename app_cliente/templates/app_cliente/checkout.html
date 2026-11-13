@@ -1,0 +1,70 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Finalizar compra{% endblock %}
+{% block cliente_contenido %}
+<nav class="migas"><a href="{% url 'cliente:carrito' %}">Carrito</a>{% icono "chevron-der" %}<span>Finalizar compra</span></nav>
+<div class="cabecera-pagina"><div><h1>Finalizar compra</h1><p>Confirma la dirección de entrega y el medio de pago.</p></div></div>
+
+<form method="post" action="{% url 'cliente:confirmar_pago' %}" class="dos-columnas">
+    {% csrf_token %}
+    <div class="pila-lg">
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera">
+                <h2>1. Dirección de entrega</h2>
+                <a class="enlace texto-sm" href="{% url 'cliente:editar_perfil' %}">Cambiar</a>
+            </div>
+            <div class="tarjeta-cuerpo fila" style="align-items:flex-start">
+                {% icono "ubicacion" %}
+                <div>
+                    <strong>{{ request.user.Nombre }}</strong>
+                    <p class="texto-2">{{ direccion }}</p>
+                    <p class="texto-2 texto-sm">{{ request.user.Telefono }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>2. Medio de pago</h2></div>
+            <div class="tarjeta-cuerpo">
+                <fieldset class="opciones-pago" style="border:0;padding:0;margin:0">
+                    <legend class="sr-only">Selecciona un medio de pago</legend>
+                    {% for metodo in metodos_pago %}
+                        <label class="opcion-pago">
+                            <input type="radio" name="metodo_pago" value="{{ metodo }}" {% if forloop.first %}checked{% endif %}>
+                            {% if metodo == "Efectivo" %}{% icono "billetera" %}{% elif metodo == "Tarjeta" %}{% icono "tarjeta" %}{% elif metodo == "Transferencia" %}{% icono "devolver" %}{% else %}{% icono "telefono" %}{% endif %}
+                            <span><strong>{{ metodo }}</strong>
+                                <small>{% if metodo == "Efectivo" %}Pagas al recibir{% elif metodo == "Tarjeta" %}Crédito o débito{% elif metodo == "Transferencia" %}PSE o transferencia bancaria{% else %}Desde tu celular{% endif %}</small>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </fieldset>
+            </div>
+        </section>
+
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>3. Revisa tus productos</h2><span class="texto-sm texto-2">{{ items|length }} producto{{ items|length|pluralize }}</span></div>
+            <div class="tarjeta-cuerpo pedido-productos">
+                {% for item in items %}
+                    <div class="pedido-producto">
+                        <span class="miniatura">{% if item.producto.Foto_url %}<img src="{{ item.producto.Foto_url.url }}" alt="">{% endif %}</span>
+                        <div style="flex:1"><strong class="texto-sm">{{ item.producto.Nom }}</strong><p class="texto-xs texto-2">{{ item.cantidad }} × {{ item.producto.Prec|cop }}</p></div>
+                        <strong>{{ item.subtotal|cop }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <aside class="tarjeta columna-fija">
+        <div class="tarjeta-cabecera"><h2>Total a pagar</h2></div>
+        <div class="tarjeta-cuerpo">
+            <div class="resumen-fila"><span>Subtotal</span><strong>{{ subtotal|cop }}</strong></div>
+            <div class="resumen-fila"><span>IVA (19%)</span><strong>{{ impuestos|cop }}</strong></div>
+            <div class="resumen-fila"><span>Envío</span><strong>{% if costo_envio %}{{ costo_envio|cop }}{% else %}<span class="texto-verde">Gratis</span>{% endif %}</strong></div>
+            <div class="resumen-fila resumen-total"><span>Total</span><strong>{{ total|cop }}</strong></div>
+            <button class="btn btn-exito btn-lg btn-bloque" style="margin-top:16px" type="submit">{% icono "candado" %} Confirmar pago</button>
+            <p class="texto-xs texto-2 centro" style="margin-top:10px">Al confirmar recibirás un código de entrega. Entrégalo solo al repartidor cuando recibas tu pedido.</p>
+        </div>
+    </aside>
+</form>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}{{ producto.Nom }}{% endblock %}
+{% block cliente_contenido %}
+<nav class="migas" aria-label="Ruta">
+    <a href="{% url 'inicio_principal' %}">Catálogo</a>{% icono "chevron-der" %}
+    <a href="{% url 'inicio_principal' %}?categoria={{ producto.categoria|urlencode }}">{{ producto.get_categoria_display }}</a>{% icono "chevron-der" %}
+    <span>{{ producto.Nom }}</span>
+</nav>
+
+<section class="detalle">
+    <div class="detalle-galeria">
+        {% if producto.Foto_url %}<img src="{{ producto.Foto_url.url }}" alt="{{ producto.Nom }}">
+        {% else %}<span class="sin-imagen">{% icono "caja" %}</span>{% endif %}
+    </div>
+
+    <div class="detalle-info">
+        <div class="fila fila-envolver">
+            <span class="insignia ins-gris sin-punto">{{ producto.get_categoria_display }}</span>
+            {% if producto.mas_vendido %}<span class="insignia ins-amarillo sin-punto">Más vendido</span>{% endif %}
+            {% if producto.envio_gratis %}<span class="insignia ins-verde sin-punto">Envío gratis</span>{% endif %}
+        </div>
+        <h1>{{ producto.Nom }}</h1>
+        <div class="fila texto-sm texto-2">
+            {% estrellas promedio %}
+            {% if promedio %}<strong class="negrita" style="color:var(--texto)">{{ promedio|floatformat:1 }}</strong>{% endif %}
+            <a class="enlace" href="#opiniones">{{ total_puntuaciones }} calificaci{{ total_puntuaciones|pluralize:"ón,ones" }} · {{ opiniones|length }} comentario{{ opiniones|length|pluralize }}</a>
+        </div>
+
+        <p class="detalle-precio" style="margin-top:16px">{{ producto.Prec|cop }}<small>Precio sin IVA. El impuesto se suma al pagar.</small></p>
+
+        <div class="detalle-datos">
+            <div>{% icono "caja" %}{% if producto.Stock %}<span><strong style="color:var(--texto)">{{ producto.Stock }}</strong> unidad{{ producto.Stock|pluralize:"es" }} disponible{{ producto.Stock|pluralize }}</span>{% else %}<span class="texto-rojo negrita">Agotado</span>{% endif %}</div>
+            <div>{% icono "camion" %}<span>{% if producto.envio_gratis %}Envío gratis a tu dirección{% else %}Envío de $6.000, gratis en compras desde $100.000{% endif %}</span></div>
+            <div>{% icono "escudo" %}<span>Vendido por <strong style="color:var(--texto)">{{ producto.Id_ven.Nom_Nego }}</strong>, tienda verificada</span></div>
+        </div>
+
+        {% if request.user.is_authenticated %}
+            {% if request.user.TD == "Cliente" %}
+                <form method="post" action="{% url 'cliente:agregar_carrito' producto.Id_prod %}" class="pila">
+                    {% csrf_token %}
+                    <button class="btn btn-primario btn-lg btn-bloque" type="submit" {% if not producto.Stock %}disabled{% endif %}>{% icono "carrito" %} Agregar al carrito</button>
+                    {% if en_carrito %}<p class="texto-sm texto-2 centro">Tienes {{ en_carrito }} en tu <a class="enlace" href="{% url 'cliente:carrito' %}">carrito</a>.</p>{% endif %}
+                </form>
+            {% endif %}
+        {% else %}
+            <a class="btn btn-primario btn-lg btn-bloque" href="{% url 'usuario:login' %}?next={% url 'cliente:detalle_producto' producto.Id_prod %}">Inicia sesión para comprar</a>
+        {% endif %}
+
+        <h2 style="margin-top:28px;font-size:15px">Descripción</h2>
+        <p class="detalle-descripcion" style="margin-top:8px">{{ producto.Desc_text }}</p>
+
+        {% if request.user.is_authenticated and request.user.TD == "Cliente" %}
+            <button type="button" class="btn btn-fantasma btn-sm" style="margin-top:16px;padding-left:0" data-abrir="dialogo-reporte">{% icono "bandera" "ico-sm" %} Reportar esta publicación</button>
+        {% endif %}
+    </div>
+</section>
+
+<section class="tarjeta" id="opiniones" style="margin-top:32px">
+    <div class="tarjeta-cabecera"><h2>Opiniones de clientes</h2></div>
+    <div class="tarjeta-cuerpo pila-lg">
+        <div class="resumen-opiniones">
+            <div>
+                <p class="promedio">{% if promedio %}{{ promedio|floatformat:1 }}{% else %}–{% endif %}</p>
+                <div style="margin:8px 0 4px">{% estrellas promedio "estrellas-lg" %}</div>
+                <p class="texto-sm texto-2">{{ total_puntuaciones }} calificaci{{ total_puntuaciones|pluralize:"ón,ones" }}</p>
+            </div>
+            <div class="barras-opinion">
+                {% for barra in barras %}
+                    <div class="barra-opinion"><span>{{ barra.estrellas }} {% icono "estrella" %}</span><span class="barra-pista"><i style="width:{{ barra.porcentaje }}%"></i></span><span>{{ barra.total }}</span></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if puede_opinar %}
+            <form method="post" action="{% url 'cliente:opinar_producto' producto.Id_prod %}" class="formulario" style="padding:20px;border:1px solid var(--borde);border-radius:var(--radio-lg);background:var(--superficie-2)">
+                {% csrf_token %}
+                <div>
+                    <h3>{% if mi_puntuacion %}Agrega otro comentario{% else %}¿Qué te pareció el producto?{% endif %}</h3>
+                    {% if mi_puntuacion %}
+                        <p class="texto-sm texto-2 fila">Tu calificación: {% estrellas mi_puntuacion %}</p>
+                        <p class="texto-xs texto-2">Las estrellas se dan una sola vez. Puedes comentar las veces que quieras.</p>
+                    {% else %}
+                        <p class="texto-sm texto-2">Toca las estrellas para calificar. Solo podrás hacerlo una vez; comentar, las veces que quieras.</p>
+                    {% endif %}
+                </div>
+                {% if not mi_puntuacion %}
+                <fieldset style="border:0;padding:0;margin:0">
+                    <legend class="sr-only">Tu calificación</legend>
+                    <div class="selector-estrellas">
+                        {% for radio in form.Puntuacion reversed %}
+                            <input type="radio" name="{{ radio.data.name }}" id="{{ radio.id_for_label }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %}>
+                            <label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }} de 5">{% icono "estrella" %}<span class="sr-only">{{ radio.choice_label }} estrellas</span></label>
+                        {% endfor %}
+                    </div>
+                    {% for error in form.Puntuacion.errors %}<span class="error">{{ error }}</span>{% endfor %}
+                </fieldset>
+                {% endif %}
+                <div class="campo">
+                    <label for="{{ form.Comentario.id_for_label }}">Tu comentario</label>
+                    {{ form.Comentario }}
+                </div>
+                <div><button class="btn btn-primario" type="submit">Enviar opinión</button></div>
+            </form>
+        {% elif request.user.is_authenticated and request.user.TD == "Cliente" %}
+            <div class="alerta alerta-info">{% icono "info" %}<div>Podrás calificar este producto después de comprarlo.</div></div>
+        {% endif %}
+
+        <div>
+            {% for opinion in opiniones %}
+                <article class="opinion">
+                    <div class="fila-entre">
+                        <div class="fila">
+                            <span class="avatar" style="width:32px;height:32px;font-size:12px">{{ opinion.Id_clie.Id_clie.Nombre|iniciales }}</span>
+                            <div>
+                                <strong class="texto-sm">{{ opinion.Id_clie.Id_clie.Nombre }}</strong>
+                                {% if opinion.estrellas %}<div>{% estrellas opinion.estrellas %}</div>{% endif %}
+                            </div>
+                        </div>
+                        <time class="texto-xs texto-3" datetime="{{ opinion.Fecha|date:'Y-m-d' }}">{{ opinion.Fecha|date:"j M Y" }}</time>
+                    </div>
+                    <p>{{ opinion.Comentario }}</p>
+                </article>
+            {% empty %}
+                <p class="texto-2">Aún no hay comentarios. {% if puede_opinar %}Sé el primero en contar tu experiencia.{% endif %}</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if relacionados %}
+    <section style="margin-top:32px">
+        <h2 style="margin-bottom:14px">También te puede interesar</h2>
+        <div class="grilla-productos">
+            {% for item in relacionados %}
+                <article class="producto">
+                    <a class="producto-imagen" href="{% url 'cliente:detalle_producto' item.Id_prod %}">
+                        {% if item.Foto_url %}<img src="{{ item.Foto_url.url }}" alt="{{ item.Nom }}" loading="lazy">{% else %}<span class="sin-imagen">{% icono "caja" %}</span>{% endif %}
+                    </a>
+                    <div class="producto-info" style="padding-bottom:16px">
+                        <a class="producto-nombre" href="{% url 'cliente:detalle_producto' item.Id_prod %}">{{ item.Nom }}</a>
+                        <p class="producto-precio">{{ item.Prec|cop }}</p>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+{% if request.user.is_authenticated and request.user.TD == "Cliente" %}
+<dialog class="dialogo" id="dialogo-reporte" aria-labelledby="titulo-reporte">
+    <form method="post" action="{% url 'cliente:reportar_producto' producto.Id_prod %}">
+        {% csrf_token %}
+        <div class="dialogo-cabecera">
+            <div><h2 id="titulo-reporte">Reportar publicación</h2><p>Nuestro equipo revisará «{{ producto.Nom }}».</p></div>
+            <button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button>
+        </div>
+        <div class="dialogo-cuerpo formulario">
+            {% for field in reporte_form %}{% include "app_usuario/_campo.html" %}{% endfor %}
+        </div>
+        <div class="dialogo-pie">
+            <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+            <button type="submit" class="btn btn-peligro">Enviar reporte</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endblock %}

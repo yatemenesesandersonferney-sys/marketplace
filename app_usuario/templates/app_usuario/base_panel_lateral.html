@@ -1,0 +1,23 @@
+{% extends "base_general.html" %}
+{% load marketplace %}
+{% block clase_body %}con-lateral{% endblock %}
+{% block cuerpo %}
+{% include "app_usuario/_cabecera.html" %}
+<div class="app">
+    <aside class="lateral" aria-label="Menú del panel">
+        <div class="lateral-titulo">{% block lateral_titulo %}{% endblock %}</div>
+        <nav class="lateral-nav" aria-label="Secciones del panel">
+            {% block navegacion %}{% endblock %}
+        </nav>
+        <div class="lateral-pie">{% block lateral_pie %}{% endblock %}</div>
+    </aside>
+    <main class="app-principal" {% block atributos_main %}{% endblock %}>
+        <div class="app-barra">
+            <button type="button" class="btn btn-secundario btn-sm boton-menu" data-menu-lateral aria-label="Abrir el menú del panel">{% icono "menu" "ico-sm" %} Menú</button>
+            <nav class="migas migas-panel" aria-label="Ruta">{% block migas %}{% endblock %}</nav>
+            <div class="barra-acciones">{% block acciones_barra %}{% endblock %}</div>
+        </div>
+        {% block panel %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "app_usuario/base_auth.html" %}
+{% load marketplace %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block clase_tarjeta %}ancha registro-{{ selected_role }}{% endblock %}
+{% block auth_lado %}
+    {% if selected_role == "vendedor" %}
+        <h2>Lleva tu tienda a toda la ciudad</h2>
+        <ul class="auth-beneficios">
+            <li>{% icono "caja" %}<span><strong>Publica tus productos</strong>Con foto, precio, existencias y categoría.</span></li>
+            <li>{% icono "qr" %}<span><strong>Despachos sin enredos</strong>Imprime la etiqueta con QR y un repartidor recoge el pedido.</span></li>
+            <li>{% icono "billetera" %}<span><strong>Recibe tu dinero</strong>Solicita el retiro de tus ventas a tu cuenta bancaria.</span></li>
+        </ul>
+    {% elif selected_role == "repartidor" %}
+        <h2>Reparte cuando quieras y gana por cada entrega</h2>
+        <ul class="auth-beneficios">
+            <li>{% icono "reloj" %}<span><strong>Tú eliges tu horario</strong>Activa tu disponibilidad solo cuando quieras trabajar.</span></li>
+            <li>{% icono "mapa" %}<span><strong>Rutas claras</strong>Navega con Google Maps a la tienda y al cliente.</span></li>
+            <li>{% icono "dinero" %}<span><strong>Ganancias a la vista</strong>Consulta lo que ganas por día y por semana.</span></li>
+        </ul>
+    {% else %}
+        <h2>Compra en las tiendas de tu ciudad</h2>
+        <ul class="auth-beneficios">
+            <li>{% icono "escudo" %}<span><strong>Tiendas verificadas</strong>Revisamos los documentos de cada vendedor.</span></li>
+            <li>{% icono "camion" %}<span><strong>Envío gratis desde $100.000</strong>Y seguimiento de tu pedido en cada paso.</span></li>
+            <li>{% icono "candado" %}<span><strong>Entregas comprobadas</strong>Tu pedido se entrega con un código que solo tú conoces.</span></li>
+        </ul>
+    {% endif %}
+{% endblock %}
+{% block auth %}
+<h1>Crear cuenta</h1>
+<p class="subtitulo">Selecciona el tipo de cuenta que quieres crear.</p>
+<nav class="auth-roles" aria-label="Tipo de cuenta">
+    <a class="rol-cliente {% if selected_role == 'cliente' %}activo{% endif %}" href="{% url 'register' %}?role=cliente" {% if selected_role == 'cliente' %}aria-current="page"{% endif %}>
+        <span class="rol-icono">{% icono "carrito" %}</span><span><strong>Cliente</strong><small>Compra y recibe en casa</small></span>
+    </a>
+    <a class="rol-vendedor {% if selected_role == 'vendedor' %}activo{% endif %}" href="{% url 'register' %}?role=vendedor" {% if selected_role == 'vendedor' %}aria-current="page"{% endif %}>
+        <span class="rol-icono">{% icono "tienda" %}</span><span><strong>Vendedor</strong><small>Vende en tu tienda</small></span>
+    </a>
+    <a class="rol-repartidor {% if selected_role == 'repartidor' %}activo{% endif %}" href="{% url 'register' %}?role=repartidor" {% if selected_role == 'repartidor' %}aria-current="page"{% endif %}>
+        <span class="rol-icono">{% icono "bicicleta" %}</span><span><strong>Repartidor</strong><small>Gana por entrega</small></span>
+    </a>
+</nav>
+<form method="post" class="formulario" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.role }}
+    {% if form.non_field_errors %}<div class="errores-formulario">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>{% endif %}
+    {% for field in form %}
+        {% if field.name != "role" %}{% include "app_usuario/_campo.html" %}{% endif %}
+    {% endfor %}
+    {% if selected_role != "cliente" %}
+        <div class="alerta alerta-info">{% icono "info" %}<div>Revisaremos tus documentos en menos de 24 horas. Formatos: JPG, PNG o WEBP de hasta 5 MB.</div></div>
+    {% endif %}
+    <button class="btn btn-primario btn-lg btn-bloque" type="submit">
+        {% if selected_role == "vendedor" %}Registrar tienda{% elif selected_role == "repartidor" %}Enviar documentos{% else %}Registrarme{% endif %}
+    </button>
+</form>
+<div class="auth-enlaces"><span class="texto-2">¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a></span></div>
+{% endblock %}

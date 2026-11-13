@@ -1,159 +1,57 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saludo Producto</title>
-    <!-- Importamos la fuente moderna -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            /* Colores para el badge de Producto (Rosa/Magenta) */
-            --product-pink: #db2777;
-            --product-pink-light: #fce7f3;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-color);
-            margin: 0;
-            padding: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 80vh;
-        }
-
-        /* Contenedor principal (la tarjeta blanca) */
-        .dashboard-container {
-            width: 100%;
-            max-width: 800px;
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            padding: 32px 40px;
-            border: 1px solid #e2e8f0;
-        }
-
-        /* Barra superior (Header) */
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 24px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 32px;
-        }
-
-        .brand-section {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .logo-placeholder {
-            width: 40px;
-            height: 40px;
-            background-color: #facc15; /* Amarillo del logo */
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-        }
-
-        .brand-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0;
-        }
-
-        /* El badge es rosa y dice Producto */
-        .badge-product {
-            background-color: var(--product-pink-light);
-            color: var(--product-pink);
-            font-size: 12px;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: 20px;
-        }
-
-        .header-actions {
-            color: var(--text-muted);
-            font-size: 20px;
-            display: flex;
-            gap: 16px;
-            cursor: pointer;
-        }
-
-        /* Sección de Saludo */
-        .greeting-section {
-            text-align: center; 
-            padding: 20px 0;
-        }
-
-        .greeting-title {
-            font-size: 32px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0 0 12px 0;
-        }
-
-        .greeting-subtitle {
-            font-size: 16px;
-            color: var(--text-muted);
-            margin: 0;
-            line-height: 1.5;
-        }
-
-        /* Animación de la mano */
-        .wave {
-            display: inline-block;
-            animation: wave-animation 2.5s infinite;
-            transform-origin: 70% 70%;
-        }
-
-        @keyframes wave-animation {
-            0% { transform: rotate( 0.0deg) }
-            10% { transform: rotate(14.0deg) }
-            20% { transform: rotate(-8.0deg) }
-            30% { transform: rotate(14.0deg) }
-            40% { transform: rotate(-4.0deg) }
-            50% { transform: rotate(10.0deg) }
-            60% { transform: rotate( 0.0deg) }
-            100% { transform: rotate( 0.0deg) }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="dashboard-container">
-        
-        <!-- Barra Superior -->
-        <div class="top-bar">
-            <div class="brand-section">
-                <div class="logo-placeholder">⚡</div>
-                <h1 class="brand-title">MarketExpress</h1>
-                <span class="badge-product">Producto</span>
-            </div>
-            <div class="header-actions">
-                <span>🏠</span>
-                <span>➡️</span>
-            </div>
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mis productos{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Mis productos{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Mis productos</h1><p>{{ productos|length }} producto{{ productos|length|pluralize }} en tu catálogo.</p></div></div>
+<section class="tarjeta">
+    <form method="get" class="barra-herramientas">
+        <div class="tienda-buscador">
+            {% icono "buscar" "ico-buscar" %}
+            <input type="search" name="q" value="{{ query }}" placeholder="Buscar por nombre" aria-label="Buscar productos">
         </div>
-
-        <!-- SOLO EL SALUDO -->
-        <div class="greeting-section">
-            <h2 class="greeting-title">¡Hola, Anderson! <span class="wave">👋</span></h2>
-            <p class="greeting-subtitle">Aquí puedes gestionar tu catálogo de productos.<br>¿Qué te gustaría agregar o editar hoy?</p>
-        </div>
-
+        <select name="estado" aria-label="Filtrar por estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option value="publicados" {% if estado == "publicados" %}selected{% endif %}>Publicados</option>
+            <option value="pausados" {% if estado == "pausados" %}selected{% endif %}>Pausados</option>
+            <option value="sin_stock" {% if estado == "sin_stock" %}selected{% endif %}>Sin existencias</option>
+        </select>
+    </form>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Existencias</th><th>Estado</th><th class="acciones">Acciones</th></tr></thead>
+            <tbody>
+            {% for producto in productos %}
+                <tr>
+                    <td>
+                        <div class="pedido-producto">
+                            <span class="miniatura" style="width:44px;height:44px">{% if producto.Foto_url %}<img src="{{ producto.Foto_url.url }}" alt="">{% endif %}</span>
+                            <div><span class="celda-principal">{{ producto.Nom }}</span><div class="celda-sub">ID {{ producto.pk }}{% if producto.envio_gratis %} · Envío gratis{% endif %}</div></div>
+                        </div>
+                    </td>
+                    <td class="texto-2">{{ producto.get_categoria_display }}</td>
+                    <td class="num">{{ producto.Prec|cop }}</td>
+                    <td class="num">{% if producto.Stock %}{{ producto.Stock }}{% else %}<span class="texto-rojo negrita">0</span>{% endif %}</td>
+                    <td>
+                        {% if producto.moderado %}<span class="insignia ins-rojo" title="{{ producto.motivo_moderacion }}">Pausado por moderación</span>
+                        {% elif producto.activo %}<span class="insignia ins-verde">Publicado</span>
+                        {% else %}<span class="insignia ins-gris">Pausado</span>{% endif %}
+                    </td>
+                    <td class="acciones">
+                        <div class="grupo-botones" style="justify-content:flex-end">
+                            <a class="btn btn-secundario btn-sm btn-icono" href="{% url 'producto:editar' producto.pk %}" aria-label="Editar {{ producto.Nom }}" title="Editar">{% icono "editar" "ico-sm" %}</a>
+                            {% if not producto.moderado %}
+                                <form method="post" action="{% url 'producto:cambiar_publicacion' producto.pk %}" class="en-linea">{% csrf_token %}<button class="btn btn-secundario btn-sm btn-icono" type="submit" aria-label="{% if producto.activo %}Pausar{% else %}Publicar{% endif %} {{ producto.Nom }}" title="{% if producto.activo %}Pausar{% else %}Publicar{% endif %}">{% if producto.activo %}{% icono "pausa" "ico-sm" %}{% else %}{% icono "reproducir" "ico-sm" %}{% endif %}</button></form>
+                            {% endif %}
+                            <form method="post" action="{% url 'producto:eliminar' producto.pk %}" class="en-linea" data-confirmar="¿Eliminar «{{ producto.Nom }}»? Si tiene pedidos, se archivará.">{% csrf_token %}<button class="btn btn-peligro-suave btn-sm btn-icono" type="submit" aria-label="Eliminar {{ producto.Nom }}" title="Eliminar">{% icono "papelera" "ico-sm" %}</button></form>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="vacio"><span class="vacio-icono">{% icono "caja" %}</span><h3>{% if query or estado %}Sin resultados{% else %}Aún no has publicado productos{% endif %}</h3><p>Publica tu primer producto para empezar a vender.</p><a class="btn btn-primario" href="{% url 'producto:publicar' %}">Agregar producto</a></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
     </div>
-
-</body>
-</html>
+</section>
+{% endblock %}

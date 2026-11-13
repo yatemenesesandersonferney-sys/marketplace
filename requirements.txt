@@ -1,0 +1,15 @@
+# Núcleo
+Django==6.1.1
+asgiref==3.12.1
+sqlparse==0.6.0
+tzdata==2026.3
+pillow==13.0.0
+segno==1.6.6
+XlsxWriter==3.3.0
+
+# Despliegue
+gunicorn==26.2.0
+whitenoise==6.12.0
+dj-database-url==3.1.2
+python-dotenv==1.2.4
+psycopg[binary]==3.3.6

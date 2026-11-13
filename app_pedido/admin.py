@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from app_pedido.models import Pedido
+
+admin.site.register(Pedido)

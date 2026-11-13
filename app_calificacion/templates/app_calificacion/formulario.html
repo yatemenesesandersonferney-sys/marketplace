@@ -1,0 +1,37 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Calificar entrega #{{ pedido.pk }}{% endblock %}
+{% block cliente_contenido %}
+<nav class="migas"><a href="{% url 'cliente:pedidos' %}">Mis pedidos</a>{% icono "chevron-der" %}<span>Calificar entrega</span></nav>
+<section class="tarjeta" style="max-width:560px;margin:0 auto">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="tarjeta-cuerpo formulario centro">
+            <span class="avatar avatar-lg" style="margin:0 auto">{{ repartidor.Id_repar.Nombre|iniciales }}</span>
+            <div>
+                <h1 style="font-size:20px">¿Cómo te fue con la entrega?</h1>
+                <p class="texto-2">{{ repartidor.Id_repar.Nombre }} entregó tu pedido #{{ pedido.pk }}.</p>
+            </div>
+            <fieldset style="border:0;padding:0;margin:0">
+                <legend class="sr-only">Puntuación</legend>
+                <div class="selector-estrellas">
+                    {% for valor in "54321" %}
+                        <input type="radio" name="Puntuacion" id="puntuacion-{{ valor }}" value="{{ valor }}" {% if form.Puntuacion.value|stringformat:"s" == valor %}checked{% endif %} required>
+                        <label for="puntuacion-{{ valor }}" title="{{ valor }} de 5">{% icono "estrella" %}<span class="sr-only">{{ valor }} estrellas</span></label>
+                    {% endfor %}
+                </div>
+                {% for error in form.Puntuacion.errors %}<span class="error">{{ error }}</span>{% endfor %}
+            </fieldset>
+            <div class="campo" style="text-align:left">
+                <label for="{{ form.Comentario.id_for_label }}">Cuéntanos más</label>
+                {{ form.Comentario }}
+                {% for error in form.Comentario.errors %}<span class="error">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+        <div class="tarjeta-pie grupo-botones" style="justify-content:flex-end">
+            <a class="btn btn-secundario" href="{% url 'cliente:pedidos' %}">Ahora no</a>
+            <button class="btn btn-primario" type="submit">Enviar calificación</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

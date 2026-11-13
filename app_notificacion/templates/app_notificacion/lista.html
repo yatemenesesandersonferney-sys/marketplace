@@ -1,0 +1,7 @@
+{% extends base %}
+{% load marketplace %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block migas %}<strong>Notificaciones</strong>{% endblock %}
+
+{% block cliente_contenido %}{% include "app_notificacion/_lista.html" %}{% endblock %}
+{% block panel %}{% include "app_notificacion/_lista.html" %}{% endblock %}

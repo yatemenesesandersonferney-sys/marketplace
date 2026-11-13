@@ -1,0 +1,57 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mis pedidos{% endblock %}
+{% block cliente_contenido %}
+<div class="cabecera-pagina">
+    <div><h1>Mis pedidos</h1><p>Consulta el estado de tus compras y califica tus entregas.</p></div>
+</div>
+<nav class="segmentos" style="margin-bottom:20px;width:max-content;max-width:100%" aria-label="Filtrar pedidos">
+    <a href="?" class="{% if not filtro %}activo{% endif %}">Todos</a>
+    <a href="?filtro=activos" class="{% if filtro == 'activos' %}activo{% endif %}">En curso</a>
+    <a href="?filtro=entregados" class="{% if filtro == 'entregados' %}activo{% endif %}">Entregados</a>
+    <a href="?filtro=cancelados" class="{% if filtro == 'cancelados' %}activo{% endif %}">Cancelados</a>
+</nav>
+
+<div class="pila-lg">
+    {% for pedido in pedidos %}
+        <article class="tarjeta pedido-tarjeta">
+            <div class="tarjeta-cabecera">
+                <div class="pedido-datos">
+                    <span>Pedido<strong>#{{ pedido.Id_pedido }}</strong></span>
+                    <span>Fecha<strong>{{ pedido.Fecha|date:"j M Y" }}</strong></span>
+                    <span>Total<strong>{{ pedido.Total|cop }}</strong></span>
+                    <span>Pago<strong>{{ pedido.Id_pago.Met }}</strong></span>
+                </div>
+                <span class="insignia ins-{{ pedido.Estado|tono }}">{{ pedido.Estado|etiqueta_estado }}</span>
+            </div>
+            <div class="tarjeta-cuerpo fila-entre fila-envolver" style="align-items:flex-end">
+                <div class="pedido-productos">
+                    {% for detalle in pedido.detalles.all %}
+                        <div class="pedido-producto">
+                            <span class="miniatura">{% if detalle.Id_producto.Foto_url %}<img src="{{ detalle.Id_producto.Foto_url.url }}" alt="">{% endif %}</span>
+                            <div><strong class="texto-sm">{{ detalle.Id_producto.Nom }}</strong><p class="texto-xs texto-2">{{ detalle.Cantidad }} × {{ detalle.Precio_unitario|cop }}</p></div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="grupo-botones">
+                    {% if pedido.espera_confirmacion_cliente %}
+                        <form method="post" action="{% url 'cliente:confirmar_recibido' pedido.Id_pedido %}" class="en-linea">{% csrf_token %}<button class="btn btn-exito btn-sm" type="submit">{% icono "check" "ico-sm" %} Confirmar que lo recibí</button></form>
+                    {% elif pedido.Estado == "Entregado" and pedido.Id_pedido not in calificados %}
+                        <a class="btn btn-secundario btn-sm" href="{% url 'calificacion:crear' pedido.Id_pedido %}">{% icono "estrella" "ico-sm" %} Calificar entrega</a>
+                    {% endif %}
+                    <a class="btn btn-primario btn-sm" href="{% url 'cliente:seguimiento_pedido' pedido.Id_pedido %}">Ver seguimiento</a>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <section class="tarjeta">
+            <div class="vacio">
+                <span class="vacio-icono">{% icono "paquete" %}</span>
+                <h3>{% if filtro %}No hay pedidos en esta sección{% else %}Aún no tienes pedidos{% endif %}</h3>
+                <p>Tus compras aparecerán aquí para que puedas seguirlas.</p>
+                <a class="btn btn-primario" href="{% url 'cliente:inicio' %}">Explorar productos</a>
+            </div>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

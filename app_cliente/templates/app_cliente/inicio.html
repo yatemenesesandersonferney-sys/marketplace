@@ -1,160 +1,94 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saludo de Cliente</title>
-    <!-- Importamos la fuente moderna -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            /* Colores para el badge de Cliente (Azul) */
-            --client-blue: #0284c7;
-            --client-blue-light: #e0f2fe;
-        }
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}{% if query %}Resultados para «{{ query }}»{% else %}Catálogo{% endif %}{% endblock %}
+{% block cliente_contenido %}
+<div class="buscador-catalogo">
+    <form class="buscador" method="get" action="{% url 'inicio_principal' %}" role="search">
+        <label class="sr-only" for="buscar-productos">Buscar productos</label>
+        {% icono "buscar" %}
+        <input id="buscar-productos" name="q" type="search" value="{{ query }}" placeholder="Buscar productos..." autocomplete="off"
+               data-sugerencias="{% url 'cliente:sugerencias' %}" aria-controls="lista-sugerencias" aria-expanded="false" aria-autocomplete="list">
+        <button class="btn btn-primario buscador-boton" type="submit">Buscar</button>
+        <ul class="sugerencias" id="lista-sugerencias" role="listbox" hidden></ul>
+    </form>
+    <a class="boton-favoritos {% if solo_favoritos %}activo{% endif %}" href="{% if solo_favoritos %}?{% else %}?favoritos=1{% endif %}" aria-label="{% if solo_favoritos %}Ver todos los productos{% else %}Ver mis favoritos{% endif %}" title="Mis favoritos">{% icono "corazon" %}<span class="ocultar-movil">Favoritos</span></a>
+</div>
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-color);
-            margin: 0;
-            padding: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 80vh;
-        }
+<nav class="filtros" aria-label="Categorías y filtros">
+    {% icono "filtro" %}
+    <a class="filtro {% if not categoria_actual and not filtro_actual and not solo_favoritos %}activo{% endif %}" href="?{% if query %}q={{ query|urlencode }}{% endif %}">Todas</a>
+    {% for valor, etiqueta in categorias %}
+        <a class="filtro {% if categoria_actual == valor %}activo{% endif %}" href="?q={{ query|urlencode }}&categoria={{ valor|urlencode }}">{{ etiqueta }}</a>
+    {% endfor %}
+    <span class="divisor" aria-hidden="true"></span>
+    <a class="filtro {% if filtro_actual == 'mas_vendido' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=mas_vendido">Más vendido</a>
+    <a class="filtro {% if filtro_actual == 'recomendado' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=recomendado">Recomendado para ti</a>
+    <a class="filtro {% if filtro_actual == 'envio_gratis' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=envio_gratis">Envío gratis</a>
+</nav>
 
-        /* Contenedor principal (la tarjeta blanca) */
-        .dashboard-container {
-            width: 100%;
-            max-width: 800px;
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            padding: 32px 40px;
-            border: 1px solid #e2e8f0;
-        }
-
-        /* Barra superior (Header) */
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 24px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 32px;
-        }
-
-        .brand-section {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .logo-placeholder {
-            width: 40px;
-            height: 40px;
-            background-color: #facc15; /* Amarillo del logo */
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-        }
-
-        .brand-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0;
-        }
-
-        /* El badge ahora es azul y dice Cliente */
-        .badge-client {
-            background-color: var(--client-blue-light);
-            color: var(--client-blue);
-            font-size: 12px;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: 20px;
-        }
-
-        .header-actions {
-            color: var(--text-muted);
-            font-size: 20px;
-            display: flex;
-            gap: 16px;
-            cursor: pointer;
-        }
-
-        /* Sección de Saludo */
-        .greeting-section {
-            text-align: center; 
-            padding: 20px 0;
-        }
-
-        .greeting-title {
-            font-size: 32px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0 0 12px 0;
-        }
-
-        .greeting-subtitle {
-            font-size: 16px;
-            color: var(--text-muted);
-            margin: 0;
-            line-height: 1.5;
-        }
-
-        /* Animación de la mano */
-        .wave {
-            display: inline-block;
-            animation: wave-animation 2.5s infinite;
-            transform-origin: 70% 70%;
-        }
-
-        @keyframes wave-animation {
-            0% { transform: rotate( 0.0deg) }
-            10% { transform: rotate(14.0deg) }
-            20% { transform: rotate(-8.0deg) }
-            30% { transform: rotate(14.0deg) }
-            40% { transform: rotate(-4.0deg) }
-            50% { transform: rotate(10.0deg) }
-            60% { transform: rotate( 0.0deg) }
-            100% { transform: rotate( 0.0deg) }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="dashboard-container">
-        
-        <!-- Barra Superior -->
-        <div class="top-bar">
-            <div class="brand-section">
-                <div class="logo-placeholder">⚡</div>
-                <h1 class="brand-title">MarketExpress</h1>
-                <!-- Aquí está el cambio a Cliente -->
-                <span class="badge-client">Cliente</span>
-            </div>
-            <div class="header-actions">
-                <span>🏠</span>
-                <span>➡️</span>
+{% if portada %}
+    <section class="portada" aria-label="Bienvenida">
+        <div class="portada-texto">
+            <span class="portada-etiqueta">{% icono "camion" "ico-sm" %} Envío gratis desde $100.000</span>
+            <h1>Lo que necesitas, de las tiendas de tu ciudad</h1>
+            <p>Compra a comercios locales verificados y recibe tu pedido en la puerta de tu casa.</p>
+            <div class="grupo-botones">
+                <a class="btn btn-marca btn-lg" href="#mas-vendidos">Ver más vendidos</a>
+                {% if not request.user.is_authenticated %}<a class="btn btn-lg portada-secundario" href="{% url 'register' %}?role=vendedor">Vende con nosotros</a>{% endif %}
             </div>
         </div>
+        <ul class="portada-garantias">
+            <li>{% icono "escudo" %}<div><strong>Tiendas verificadas</strong><span>Revisamos los documentos de cada vendedor.</span></div></li>
+            <li>{% icono "billetera" %}<div><strong>Paga como prefieras</strong><span>Efectivo contraentrega, tarjeta, transferencia o Nequi.</span></div></li>
+            <li>{% icono "candado" %}<div><strong>Entrega con código</strong><span>Solo tú confirmas que recibiste el pedido.</span></div></li>
+        </ul>
+    </section>
 
-        <!-- Saludo para el Cliente -->
-        <div class="greeting-section">
-            <h2 class="greeting-title">¡Hola, Anderson! <span class="wave">👋</span></h2>
-            <p class="greeting-subtitle">Bienvenido a tu cuenta de MarketExpress.<br>¿Qué te gustaría pedir hoy?</p>
+    {% if mas_vendidos %}
+        <section class="seccion-productos" id="mas-vendidos">
+            <div class="seccion-cabecera">
+                <div><h2>Más vendidos</h2><p>Lo que más compran los clientes</p></div>
+                <a class="enlace" href="?filtro=mas_vendido">Ver todos {% icono "chevron-der" "ico-sm" %}</a>
+            </div>
+            <div class="fila-productos">
+                {% for producto in mas_vendidos %}{% include "app_cliente/_producto.html" %}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if envio_gratis %}
+        <section class="seccion-productos">
+            <div class="seccion-cabecera">
+                <div><h2>Con envío gratis</h2><p>Llegan a tu casa sin costo de domicilio</p></div>
+                <a class="enlace" href="?filtro=envio_gratis">Ver todos {% icono "chevron-der" "ico-sm" %}</a>
+            </div>
+            <div class="fila-productos">
+                {% for producto in envio_gratis %}{% include "app_cliente/_producto.html" %}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endif %}
+
+<section class="seccion-productos" aria-label="Productos">
+    <div class="seccion-cabecera">
+        <div>
+            <h2>{% if solo_favoritos %}Mis favoritos{% elif query %}Resultados para «{{ query }}»{% elif portada %}Todos los productos{% else %}Productos{% endif %}</h2>
+            <p>{{ productos|length }} producto{{ productos|length|pluralize }}</p>
         </div>
-
     </div>
-
-</body>
-</html>
+    <div class="grilla-productos">
+        {% for producto in productos %}
+            {% include "app_cliente/_producto.html" %}
+        {% empty %}
+            <div class="tarjeta" style="grid-column:1/-1">
+                <div class="vacio">
+                    <span class="vacio-icono">{% if solo_favoritos %}{% icono "corazon" %}{% else %}{% icono "buscar" %}{% endif %}</span>
+                    <h3>{% if solo_favoritos %}Aún no tienes favoritos{% else %}No encontramos productos{% endif %}</h3>
+                    <p>{% if solo_favoritos %}Toca el corazón de un producto para guardarlo aquí.{% else %}Prueba con otra palabra o revisa todas las categorías.{% endif %}</p>
+                    <a class="btn btn-secundario" href="{% url 'inicio_principal' %}">Ver todo el catálogo</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

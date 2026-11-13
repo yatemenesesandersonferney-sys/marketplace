@@ -1,0 +1,61 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Moderación{% endblock %}
+{% block migas %}<strong>Administración</strong> · Moderación{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Publicaciones reportadas</h1><p>Pausa las publicaciones que incumplen las políticas; el vendedor recibe la causa.</p></div></div>
+
+<section class="tarjeta">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Producto</th><th>Tienda</th><th>Reportes</th><th>Motivos</th><th class="acciones">Acciones</th></tr></thead>
+            <tbody>
+            {% for producto in productos_reportados %}
+                <tr>
+                    <td><a class="celda-principal enlace" href="{% url 'cliente:detalle_producto' producto.pk %}" target="_blank" rel="noopener">{{ producto.Nom }}</a><div class="celda-sub">{{ producto.Prec|cop }}</div></td>
+                    <td>{{ producto.Id_ven.Nom_Nego }}</td>
+                    <td><span class="insignia ins-rojo sin-punto">{{ producto.total_reportes }}</span></td>
+                    <td class="texto-sm">{% for reporte in producto.reportes.all %}{% if reporte.Estado == "Abierto" %}<div>{{ reporte.get_Motivo_display }}{% if reporte.Detalle %}: <span class="texto-2">{{ reporte.Detalle|truncatechars:60 }}</span>{% endif %}</div>{% endif %}{% endfor %}</td>
+                    <td class="acciones">
+                        <div class="grupo-botones" style="justify-content:flex-end">
+                            <form method="post" action="{% url 'administrador:moderar_producto' producto.pk %}" class="en-linea">{% csrf_token %}<button class="btn btn-fantasma btn-sm" name="accion" value="descartar" type="submit">Descartar</button></form>
+                            <button type="button" class="btn btn-peligro btn-sm" data-abrir="pausar-{{ producto.pk }}">{% icono "pausa" "ico-sm" %} Pausar publicación</button>
+                        </div>
+                        <dialog class="dialogo" id="pausar-{{ producto.pk }}" style="text-align:left">
+                            <form method="post" action="{% url 'administrador:moderar_producto' producto.pk %}">
+                                {% csrf_token %}<input type="hidden" name="accion" value="pausar">
+                                <div class="dialogo-cabecera"><div><h2>Pausar «{{ producto.Nom }}»</h2><p>Se retirará del catálogo y {{ producto.Id_ven.Nom_Nego }} no podrá reactivarla.</p></div><button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button></div>
+                                <div class="dialogo-cuerpo campo">
+                                    <label for="causa-{{ producto.pk }}">Causa</label>
+                                    <select id="causa-{{ producto.pk }}" name="causa" required>
+                                        <option value="">Selecciona la causa</option>
+                                        {% for valor, etiqueta in motivos %}<option value="{{ etiqueta }}">{{ etiqueta }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                <div class="dialogo-pie"><button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button><button type="submit" class="btn btn-peligro">Pausar publicación</button></div>
+                            </form>
+                        </dialog>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5"><div class="vacio"><span class="vacio-icono">{% icono "bandera" %}</span><h3>Sin reportes abiertos</h3><p>Cuando un cliente reporte una publicación, aparecerá aquí.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if moderados %}
+<section class="tarjeta" style="margin-top:24px">
+    <div class="tarjeta-cabecera"><h2>Publicaciones pausadas por moderación</h2></div>
+    <ul class="lista-filas">
+        {% for producto in moderados %}
+            <li>
+                <div><strong>{{ producto.Nom }}</strong><div class="texto-xs texto-2">{{ producto.Id_ven.Nom_Nego }} · {{ producto.motivo_moderacion }}</div></div>
+                <form method="post" action="{% url 'administrador:moderar_producto' producto.pk %}" class="en-linea">{% csrf_token %}<button class="btn btn-secundario btn-sm" name="accion" value="restaurar" type="submit">Permitir de nuevo</button></form>
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}
