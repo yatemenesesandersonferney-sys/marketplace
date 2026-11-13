@@ -1,4 +1,9 @@
+from pathlib import Path
+
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
+from django.utils.text import slugify
 from django.utils.timezone import localdate
 
 from app_producto.models import Producto
@@ -180,16 +185,34 @@ def _tienda(correo, telefono, nombre_tienda):
     return vendedor
 
 
+FOTOS = Path(__file__).resolve().parent / "fotos_catalogo"
+
+
+def _foto(producto):
+    """Copia la foto de demostración al almacenamiento si el producto no tiene una propia."""
+    if producto.Foto_url and not producto.Foto_url.name.startswith("productos/catalogo/"):
+        return
+    origen = FOTOS / f"{slugify(producto.Nom)}.jpg"
+    if not origen.exists():
+        return
+    destino = f"productos/catalogo/{origen.name}"
+    if not default_storage.exists(destino):
+        with origen.open("rb") as archivo:
+            destino = default_storage.save(destino, File(archivo))
+    if producto.Foto_url.name != destino:
+        producto.Foto_url.name = destino
+        producto.save(update_fields=("Foto_url",))
+
+
 def _publicar(vendedor, productos):
     for nombre, categoria, precio, stock, descripcion, mas_vendido, envio_gratis in productos:
-        Producto.objects.update_or_create(
+        producto, _ = Producto.objects.update_or_create(
             Id_ven=vendedor,
             Nom=nombre,
             defaults={
                 "Prec": precio,
                 "Stock": stock,
                 "Desc_text": descripcion,
-                "Foto_url": "",
                 "Fec_regis": localdate(),
                 "Meto_pago_preferido": "Efectivo",
                 "activo": True,
@@ -198,6 +221,7 @@ def _publicar(vendedor, productos):
                 "envio_gratis": envio_gratis,
             },
         )
+        _foto(producto)
 
 
 class Command(BaseCommand):

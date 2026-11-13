@@ -88,6 +88,24 @@ exponerse desde el servidor web. Para recuperar contraseñas por correo,
 configura `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
 y las variables `DJANGO_EMAIL_*`.
 
+### Publicar gratis en Render
+
+El archivo `render.yaml` crea la base de datos PostgreSQL y el servicio web en
+el plan gratuito:
+
+1. Entra a [render.com](https://render.com) con tu cuenta de GitHub.
+2. **New → Blueprint** y elige este repositorio y la rama a publicar.
+3. Render pide un solo valor: `ADMIN_ACCESS_CODE` (la clave del escudo rojo).
+4. Al terminar, la aplicación queda en `https://marketexpress.onrender.com`
+   (o el nombre que Render asigne). El dominio se agrega solo a
+   `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`.
+
+Limitaciones del plan gratuito: el servicio se suspende tras 15 minutos sin
+visitas (la primera carga tarda cerca de un minuto), la base de datos gratuita
+vence a los 30 días y las fotos que suban los usuarios se pierden al
+reiniciar, porque no hay disco persistente. El catálogo de demostración se
+vuelve a cargar con sus fotos en cada despliegue (`SEMBRAR_CATALOGO=true`).
+
 ## Funcionalidades por rol
 
 - **Cliente:** catálogo con filtros y autocompletado, detalle con calificaciones,

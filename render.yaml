@@ -1,0 +1,35 @@
+# Blueprint de Render: crea la base de datos y el servicio web en el plan gratuito.
+# En Render: New > Blueprint > elegir este repositorio. Solo pide escribir ADMIN_ACCESS_CODE.
+databases:
+  - name: marketexpress-db
+    plan: free
+    databaseName: marketexpress
+    user: marketexpress
+
+services:
+  - type: web
+    name: marketexpress
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn pr_marketplace.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --access-logfile - --error-logfile -
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: marketexpress-db
+          property: connectionString
+      - key: ADMIN_ACCESS_CODE
+        sync: false
+      # Sin Nginx delante, Django entrega las fotos de /media/.
+      - key: DJANGO_SERVE_MEDIA
+        value: "true"
+      - key: SEMBRAR_CATALOGO
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "2"
