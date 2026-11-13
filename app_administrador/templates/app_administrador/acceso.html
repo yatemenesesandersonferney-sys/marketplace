@@ -3,6 +3,13 @@
 {% block titulo %}Acceso de administración{% endblock %}
 {% block clase_tarjeta %}admin{% endblock %}
 {% block icono_auth %}{% icono "escudo" %}{% endblock %}
+{% block auth_lado %}
+    <h2>Área restringida</h2>
+    <ul class="auth-beneficios">
+        <li>{% icono "candado" %}<span><strong>Doble verificación</strong>Además de tu sesión, el panel exige la clave privada de administración.</span></li>
+        <li>{% icono "alerta" %}<span><strong>Intentos limitados</strong>Después de 5 intentos fallidos el acceso se bloquea en esta sesión.</span></li>
+    </ul>
+{% endblock %}
 {% block auth %}
 <h1>Área de administración</h1>
 <p class="subtitulo">Hola, {{ request.user.get_short_name }}. Ingresa la clave privada de administración para continuar.</p>

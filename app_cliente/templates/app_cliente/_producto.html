@@ -1,0 +1,42 @@
+{% load marketplace %}
+<article class="producto">
+    <div class="producto-media">
+        <a class="producto-imagen" href="{% url 'cliente:detalle_producto' producto.Id_prod %}" aria-label="Ver {{ producto.Nom }}">
+            {% if producto.Foto_url %}
+                <img src="{{ producto.Foto_url.url }}" alt="{{ producto.Nom }}" loading="lazy">
+            {% else %}
+                <span class="sin-imagen">{% icono "caja" %}</span>
+            {% endif %}
+            <span class="producto-etiquetas">
+                {% if producto.mas_vendido %}<span class="etiqueta-producto amarilla">Más vendido</span>{% endif %}
+            </span>
+        </a>
+        <form method="post" action="{% url 'cliente:favorito' producto.Id_prod %}" class="producto-favorito" data-favorito>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="corazon {% if producto.Id_prod in favoritos %}activo{% endif %}" aria-pressed="{% if producto.Id_prod in favoritos %}true{% else %}false{% endif %}" aria-label="Guardar {{ producto.Nom }} en favoritos">{% icono "corazon" %}</button>
+        </form>
+    </div>
+    <div class="producto-info">
+        <span class="producto-tienda">{{ producto.Id_ven.Nom_Nego }}</span>
+        <a class="producto-nombre" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">{{ producto.Nom }}</a>
+        {% if producto.promedio %}<p class="producto-meta">{% estrellas producto.promedio %}<span>{{ producto.promedio|floatformat:1 }}</span></p>{% endif %}
+        <p class="producto-precio">{{ producto.Prec|cop }}</p>
+        {% if producto.envio_gratis %}<p class="producto-envio">{% icono "camion" "ico-sm" %} Envío gratis</p>{% endif %}
+    </div>
+    <div class="producto-acciones">
+        {% if request.user.is_authenticated %}
+            {% if request.user.TD == "Cliente" %}
+                <form method="post" action="{% url 'cliente:agregar_carrito' producto.Id_prod %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-agregar btn-bloque btn-sm" type="submit">{% icono "carrito" "ico-sm" %} <span>Agregar<span class="texto-largo"> al carrito</span></span></button>
+                </form>
+            {% else %}
+                <a class="btn btn-secundario btn-bloque btn-sm" href="{% url 'cliente:detalle_producto' producto.Id_prod %}">Ver detalle</a>
+            {% endif %}
+        {% else %}
+            <a class="btn btn-secundario btn-bloque btn-sm" href="{% url 'usuario:login' %}?next={% url 'cliente:detalle_producto' producto.Id_prod %}">Inicia sesión para comprar</a>
+        {% endif %}
+    </div>
+</article>

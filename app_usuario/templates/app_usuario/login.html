@@ -23,8 +23,11 @@
     <a href="{% url 'usuario:recuperar' %}">¿Olvidaste tu contraseña?</a>
     <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crear una cuenta nueva</a>
 </div>
-<div class="auth-separador grupo-botones">
-    <a class="btn btn-primario btn-bloque" href="{% url 'register' %}?role=repartidor">{% icono "bicicleta" %} Registrarme como repartidor</a>
-    <a class="btn btn-secundario btn-bloque" href="{% url 'register' %}?role=vendedor">{% icono "tienda" %} Registrar mi tienda</a>
+<div class="auth-separador">
+    <p class="auth-separador-titulo">¿Quieres trabajar con nosotros?</p>
+    <div class="auth-atajos">
+        <a class="auth-atajo" href="{% url 'register' %}?role=vendedor"><span class="rol-icono rol-vendedor">{% icono "tienda" %}</span><span><strong>Registrar mi tienda</strong><small>Vende en MarketExpress</small></span></a>
+        <a class="auth-atajo" href="{% url 'register' %}?role=repartidor"><span class="rol-icono rol-repartidor">{% icono "bicicleta" %}</span><span><strong>Registrarme como repartidor</strong><small>Gana por cada entrega</small></span></a>
+    </div>
 </div>
 {% endblock %}

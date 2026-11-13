@@ -3,7 +3,7 @@
     <div class="cabecera-interior">
         <a class="marca" href="{% if request.user.TD == 'Vendedor' %}{% url 'vendedor:inicio' %}{% elif request.user.TD == 'Repartidor' %}{% url 'repartidor:inicio' %}{% else %}{% url 'inicio_principal' %}{% endif %}">
             <span class="marca-logo">{% icono "tienda" %}</span>
-            <span>MarketExpress</span>
+            <span>Market<b>Express</b></span>
         </a>
         {% if request.user.is_authenticated %}
             <span class="rol-insignia">

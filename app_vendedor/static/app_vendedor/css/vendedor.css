@@ -11,7 +11,9 @@
 .etiqueta-envio .et-codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 26px; font-weight: 800; letter-spacing: .15em; }
 @media print {
     body { background: #fff; }
-    body::before, .no-imprimir, .cabecera, .pestanas, .barra-acciones, .toasts { display: none !important; }
+    body::before, .no-imprimir, .cabecera, .pestanas, .barra-acciones, .toasts, .lateral, .app-barra { display: none !important; }
+    .app { display: block; }
+    .app-principal { padding: 0; }
     .contenedor { padding: 0; }
     .etiqueta-envio { margin: 0; }
 }

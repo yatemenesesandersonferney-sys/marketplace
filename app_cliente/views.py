@@ -193,6 +193,13 @@ def catalogo_publico(request):
     if filtro != "recomendado":
         productos = productos.order_by("-mas_vendido", "-Id_prod")
 
+    # Vitrina de la portada: solo cuando no hay búsqueda ni filtros activos.
+    portada = not (query or categoria or filtro or solo_favoritos)
+    vitrina = (
+        productos_visibles().filter(Stock__gt=0).select_related("Id_ven")
+        .annotate(promedio=Avg("puntuaciones__Puntuacion"))
+        .order_by("-Id_prod")
+    )
     return render(
         request,
         "app_cliente/inicio.html",
@@ -204,6 +211,9 @@ def catalogo_publico(request):
             "categoria_actual": categoria,
             "filtro_actual": filtro,
             "categorias": Producto.Categoria.choices,
+            "portada": portada,
+            "mas_vendidos": vitrina.filter(mas_vendido=True)[:10] if portada else [],
+            "envio_gratis": vitrina.filter(envio_gratis=True)[:10] if portada else [],
         },
     )
 

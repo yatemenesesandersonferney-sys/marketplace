@@ -22,14 +22,28 @@
 
 <footer class="pie">
     <div class="pie-interior">
-        <a class="marca marca-sm" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>MarketExpress</span></a>
-        <nav class="pie-enlaces" aria-label="Enlaces">
+        <div class="pie-marca">
+            <a class="marca marca-sm" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>Market<b>Express</b></span></a>
+            <p>Productos de tiendas locales verificadas, con entrega a domicilio y seguimiento de cada pedido.</p>
+        </div>
+        <nav class="pie-columna" aria-label="Comprar">
+            <h4>Comprar</h4>
+            <a href="{% url 'inicio_principal' %}">Catálogo</a>
+            <a href="{% url 'inicio_principal' %}?filtro=mas_vendido">Más vendidos</a>
+            <a href="{% url 'inicio_principal' %}?filtro=envio_gratis">Envío gratis</a>
+        </nav>
+        <nav class="pie-columna" aria-label="Trabaja con nosotros">
+            <h4>Trabaja con nosotros</h4>
             <a href="{% url 'register' %}?role=vendedor">Registra tu tienda</a>
             <a href="{% url 'register' %}?role=repartidor">Sé repartidor</a>
-            <a href="{% url 'usuario:recuperar' %}">Recuperar contraseña</a>
         </nav>
-        <span>© {% now "Y" %} MarketExpress · Precios en COP</span>
+        <nav class="pie-columna" aria-label="Ayuda">
+            <h4>Ayuda</h4>
+            <a href="{% url 'usuario:recuperar' %}">Recuperar contraseña</a>
+            {% if request.user.is_authenticated and request.user.TD == "Cliente" %}<a href="{% url 'cliente:pedidos' %}">Seguir un pedido</a>{% endif %}
+        </nav>
     </div>
+    <div class="pie-legal">© {% now "Y" %} MarketExpress · Precios en pesos colombianos (COP); el IVA se suma al pagar.</div>
 </footer>
 {% endwith %}
 {% endblock %}
