@@ -1,5 +1,9 @@
 # MarketExpress
 
+> **Versión actual: WordPress.** El proyecto final es el plugin que está en la carpeta
+> [`wordpress`](wordpress), con sus pasos de instalación. El resto del repositorio es la
+> primera versión, hecha en Django, que se conserva como referencia.
+
 MarketExpress es una aplicación Django con cuentas `Cliente`, `Vendedor`,
 `Repartidor` y `Administrador`. El registro de vendedores y repartidores crea
 cuentas pendientes; un administrador debe aprobarlas antes de habilitar sus
