@@ -1,0 +1,29 @@
+{% load marketplace %}
+<div class="desplegable">
+    <button type="button" class="icono-accion" data-desplegable aria-controls="menu-notificaciones" aria-expanded="false" aria-label="Notificaciones{% if notificaciones_sin_leer %} ({{ notificaciones_sin_leer }} sin leer){% endif %}">
+        {% icono "campana" %}
+        {% if notificaciones_sin_leer %}<span class="contador-badge rojo">{{ notificaciones_sin_leer|stringformat:"d" }}</span>{% endif %}
+    </button>
+    <div class="desplegable-menu menu-notificaciones" id="menu-notificaciones" hidden>
+        <div class="desplegable-cabecera">
+            <strong>Notificaciones</strong>
+            {% if notificaciones_sin_leer %}
+                <form method="post" action="{% url 'notificacion:marcar_todas' %}" class="en-linea">{% csrf_token %}<button type="submit" class="enlace texto-xs" style="border:0;background:none;cursor:pointer;padding:0">Marcar como leídas</button></form>
+            {% endif %}
+        </div>
+        <ul>
+            {% for notificacion in notificaciones_recientes %}
+                <li>
+                    <a href="{% url 'notificacion:abrir' notificacion.pk %}" class="{% if not notificacion.Leida %}no-leida{% endif %}">
+                        <strong>{{ notificacion.Titulo }}</strong>
+                        <span>{{ notificacion.Mensaje|truncatechars:110 }}</span>
+                        <time datetime="{{ notificacion.Fecha|date:'c' }}">hace {{ notificacion.Fecha|timesince }}</time>
+                    </a>
+                </li>
+            {% empty %}
+                <li><div class="vacio" style="padding:24px 12px">{% icono "campana" %}<span class="texto-sm">No tienes notificaciones.</span></div></li>
+            {% endfor %}
+        </ul>
+        <a class="ver-todas" href="{% url 'notificacion:lista' %}">Ver todas</a>
+    </div>
+</div>

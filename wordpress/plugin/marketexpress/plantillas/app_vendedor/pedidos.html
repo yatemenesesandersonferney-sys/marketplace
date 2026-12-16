@@ -1,0 +1,24 @@
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Pedidos{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Pedidos{% endblock %}
+{% block panel %}
+<div class="app-cabecera">
+    <div><h1>Pedidos</h1><p>Confirma cada pedido, prepáralo e imprime la etiqueta para el repartidor.</p></div>
+</div>
+<section class="tarjeta">
+    <div class="barra-herramientas">
+        <nav class="segmentos" aria-label="Filtrar por estado">
+            <a href="?estado=activos" class="{% if filtro == 'activos' %}activo{% endif %}">En curso</a>
+            <a href="?estado=Pendiente" class="{% if filtro == 'Pendiente' %}activo{% endif %}">Por confirmar {% if conteos.Pendiente %}<span class="contador">{{ conteos.Pendiente }}</span>{% endif %}</a>
+            <a href="?estado=Confirmado" class="{% if filtro == 'Confirmado' %}activo{% endif %}">Confirmados</a>
+            <a href="?estado=Preparando" class="{% if filtro == 'Preparando' %}activo{% endif %}">En preparación</a>
+            <a href="?estado=Listo" class="{% if filtro == 'Listo' %}activo{% endif %}">Listos</a>
+            <a href="?estado=Entregado" class="{% if filtro == 'Entregado' %}activo{% endif %}">Entregados</a>
+            <a href="?estado=Cancelado" class="{% if filtro == 'Cancelado' %}activo{% endif %}">Cancelados</a>
+            <a href="?estado=todos" class="{% if filtro == 'todos' %}activo{% endif %}">Todos</a>
+        </nav>
+    </div>
+    {% include "app_vendedor/_tabla_pedidos.html" %}
+</section>
+{% endblock %}

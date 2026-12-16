@@ -1,0 +1,94 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}{% if query %}Resultados para «{{ query }}»{% else %}Catálogo{% endif %}{% endblock %}
+{% block cliente_contenido %}
+<div class="buscador-catalogo">
+    <form class="buscador" method="get" action="{% url 'inicio_principal' %}" role="search">
+        <label class="sr-only" for="buscar-productos">Buscar productos</label>
+        {% icono "buscar" %}
+        <input id="buscar-productos" name="q" type="search" value="{{ query }}" placeholder="Buscar productos..." autocomplete="off"
+               data-sugerencias="{% url 'cliente:sugerencias' %}" aria-controls="lista-sugerencias" aria-expanded="false" aria-autocomplete="list">
+        <button class="btn btn-primario buscador-boton" type="submit">Buscar</button>
+        <ul class="sugerencias" id="lista-sugerencias" role="listbox" hidden></ul>
+    </form>
+    <a class="boton-favoritos {% if solo_favoritos %}activo{% endif %}" href="{% if solo_favoritos %}?{% else %}?favoritos=1{% endif %}" aria-label="{% if solo_favoritos %}Ver todos los productos{% else %}Ver mis favoritos{% endif %}" title="Mis favoritos">{% icono "corazon" %}<span class="ocultar-movil">Favoritos</span></a>
+</div>
+
+<nav class="filtros" aria-label="Categorías y filtros">
+    {% icono "filtro" %}
+    <a class="filtro {% if not categoria_actual and not filtro_actual and not solo_favoritos %}activo{% endif %}" href="?{% if query %}q={{ query|urlencode }}{% endif %}">Todas</a>
+    {% for valor, etiqueta in categorias %}
+        <a class="filtro {% if categoria_actual == valor %}activo{% endif %}" href="?q={{ query|urlencode }}&categoria={{ valor|urlencode }}">{{ etiqueta }}</a>
+    {% endfor %}
+    <span class="divisor" aria-hidden="true"></span>
+    <a class="filtro {% if filtro_actual == 'mas_vendido' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=mas_vendido">Más vendido</a>
+    <a class="filtro {% if filtro_actual == 'recomendado' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=recomendado">Recomendado para ti</a>
+    <a class="filtro {% if filtro_actual == 'envio_gratis' %}activo{% endif %}" href="?q={{ query|urlencode }}&filtro=envio_gratis">Envío gratis</a>
+</nav>
+
+{% if portada %}
+    <section class="portada" aria-label="Bienvenida">
+        <div class="portada-texto">
+            <span class="portada-etiqueta">{% icono "camion" "ico-sm" %} Envío gratis desde $100.000</span>
+            <h1>Lo que necesitas, de las tiendas de tu ciudad</h1>
+            <p>Compra a comercios locales verificados y recibe tu pedido en la puerta de tu casa.</p>
+            <div class="grupo-botones">
+                <a class="btn btn-marca btn-lg" href="#mas-vendidos">Ver más vendidos</a>
+                {% if not request.user.is_authenticated %}<a class="btn btn-lg portada-secundario" href="{% url 'register' %}?role=vendedor">Vende con nosotros</a>{% endif %}
+            </div>
+        </div>
+        <ul class="portada-garantias">
+            <li>{% icono "escudo" %}<div><strong>Tiendas verificadas</strong><span>Revisamos los documentos de cada vendedor.</span></div></li>
+            <li>{% icono "billetera" %}<div><strong>Paga como prefieras</strong><span>Efectivo contraentrega, tarjeta, transferencia o Nequi.</span></div></li>
+            <li>{% icono "candado" %}<div><strong>Entrega con código</strong><span>Solo tú confirmas que recibiste el pedido.</span></div></li>
+        </ul>
+    </section>
+
+    {% if mas_vendidos %}
+        <section class="seccion-productos" id="mas-vendidos">
+            <div class="seccion-cabecera">
+                <div><h2>Más vendidos</h2><p>Lo que más compran los clientes</p></div>
+                <a class="enlace" href="?filtro=mas_vendido">Ver todos {% icono "chevron-der" "ico-sm" %}</a>
+            </div>
+            <div class="fila-productos">
+                {% for producto in mas_vendidos %}{% include "app_cliente/_producto.html" %}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if envio_gratis %}
+        <section class="seccion-productos">
+            <div class="seccion-cabecera">
+                <div><h2>Con envío gratis</h2><p>Llegan a tu casa sin costo de domicilio</p></div>
+                <a class="enlace" href="?filtro=envio_gratis">Ver todos {% icono "chevron-der" "ico-sm" %}</a>
+            </div>
+            <div class="fila-productos">
+                {% for producto in envio_gratis %}{% include "app_cliente/_producto.html" %}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endif %}
+
+<section class="seccion-productos" aria-label="Productos">
+    <div class="seccion-cabecera">
+        <div>
+            <h2>{% if solo_favoritos %}Mis favoritos{% elif query %}Resultados para «{{ query }}»{% elif portada %}Todos los productos{% else %}Productos{% endif %}</h2>
+            <p>{{ productos|length }} producto{{ productos|length|pluralize }}</p>
+        </div>
+    </div>
+    <div class="grilla-productos">
+        {% for producto in productos %}
+            {% include "app_cliente/_producto.html" %}
+        {% empty %}
+            <div class="tarjeta" style="grid-column:1/-1">
+                <div class="vacio">
+                    <span class="vacio-icono">{% if solo_favoritos %}{% icono "corazon" %}{% else %}{% icono "buscar" %}{% endif %}</span>
+                    <h3>{% if solo_favoritos %}Aún no tienes favoritos{% else %}No encontramos productos{% endif %}</h3>
+                    <p>{% if solo_favoritos %}Toca el corazón de un producto para guardarlo aquí.{% else %}Prueba con otra palabra o revisa todas las categorías.{% endif %}</p>
+                    <a class="btn btn-secundario" href="{% url 'inicio_principal' %}">Ver todo el catálogo</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

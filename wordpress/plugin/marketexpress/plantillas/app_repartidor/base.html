@@ -1,0 +1,29 @@
+{% extends "app_usuario/base_panel.html" %}
+{% load static marketplace %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_repartidor/css/repartidor.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'app_repartidor/js/repartidor.js' %}" defer></script>{% endblock %}
+{% block franja %}
+    {% with repartidor=request.user.repartidor %}
+    <form method="post" action="{% url 'repartidor:disponibilidad' %}" class="franja-disponible {% if not repartidor.disponible %}apagada{% endif %}">
+        {% csrf_token %}
+        <input type="hidden" name="disponible" value="{% if repartidor.disponible %}no{% else %}si{% endif %}">
+        <span>{% if repartidor.disponible %}Disponible para recibir pedidos{% else %}No disponible: activa el interruptor para recibir rutas{% endif %}</span>
+        <button type="button" class="interruptor-control" role="switch" aria-checked="{% if repartidor.disponible %}true{% else %}false{% endif %}" aria-label="Disponible para recibir pedidos" data-interruptor></button>
+    </form>
+    {% endwith %}
+{% endblock %}
+{% block barra_superior %}{% endblock %}
+{% block navegacion %}
+{% with n=request.resolver_match.url_name %}
+    {% if n == "inicio" %}
+        <a href="#disponibles" data-pestana="disponibles">Pedidos disponibles</a>
+        <a href="#entrega" data-pestana="entrega">Entrega actual</a>
+        <a href="#ganancias" data-pestana="ganancias">Mis ganancias</a>
+    {% else %}
+        <a href="{% url 'repartidor:inicio' %}#disponibles">Pedidos disponibles</a>
+        <a href="{% url 'repartidor:inicio' %}#entrega">Entrega actual</a>
+        <a href="{% url 'repartidor:inicio' %}#ganancias">Mis ganancias</a>
+    {% endif %}
+    <a href="{% url 'repartidor:editar_perfil' %}" class="{% if n == 'editar_perfil' %}activo{% endif %}">Mi perfil</a>
+{% endwith %}
+{% endblock %}

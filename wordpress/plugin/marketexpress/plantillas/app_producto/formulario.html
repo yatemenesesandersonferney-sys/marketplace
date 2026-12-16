@@ -1,0 +1,50 @@
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block migas %}<a href="{% url 'producto:inicio' %}">Mis productos</a> · {{ titulo }}{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>{{ titulo }}</h1><p>Los clientes verán esta información en el catálogo.</p></div></div>
+{% if producto.moderado %}
+    <div class="alerta alerta-error" style="margin-bottom:20px">{% icono "bandera" %}<div><strong>Publicación pausada por moderación</strong>{{ producto.motivo_moderacion }}</div></div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate class="rejilla-2-1">
+    {% csrf_token %}
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Información del producto</h2></div>
+        <div class="tarjeta-cuerpo formulario-2col">
+            {% with field=form.Nom ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Prec %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Stock %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.categoria ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.Desc_text ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+        </div>
+    </section>
+    <aside class="pila-lg">
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Foto</h2></div>
+            <div class="tarjeta-cuerpo pila">
+                <div class="detalle-galeria" style="position:static;aspect-ratio:1/1">
+                    {% if producto.Foto_url %}<img id="vista-producto" src="{{ producto.Foto_url.url }}" alt="Foto actual">{% else %}<img id="vista-producto" alt="" hidden><span class="sin-imagen">{% icono "camara" %}</span>{% endif %}
+                </div>
+                <div class="campo{% if form.Foto_url.errors %} con-error{% endif %}">
+                    <label for="{{ form.Foto_url.id_for_label }}">Subir foto</label>
+                    <input type="file" name="{{ form.Foto_url.html_name }}" id="{{ form.Foto_url.id_for_label }}" accept=".jpg,.jpeg,.png,.webp" capture="environment" data-vista-previa="vista-producto">
+                    <span class="ayuda">{{ form.Foto_url.help_text }}</span>
+                    {% for error in form.Foto_url.errors %}<span class="error">{{ error }}</span>{% endfor %}
+                </div>
+            </div>
+        </section>
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Destacados</h2></div>
+            <div class="tarjeta-cuerpo pila">
+                {% with field=form.envio_gratis %}{% include "app_usuario/_campo.html" %}{% endwith %}
+                {% with field=form.mas_vendido %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            </div>
+        </section>
+        <div class="grupo-botones">
+            <a class="btn btn-secundario" href="{% url 'producto:inicio' %}">Cancelar</a>
+            <button class="btn btn-primario" type="submit" style="flex:1">Guardar producto</button>
+        </div>
+    </aside>
+</form>
+{% endblock %}

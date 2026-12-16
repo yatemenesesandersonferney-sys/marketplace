@@ -1,0 +1,24 @@
+{% extends "app_repartidor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block migas %}<a href="{% url 'repartidor:inicio' %}">Entregas</a> · Mi perfil{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Mi perfil</h1><p>Mantén actualizados tus datos y tu vehículo.</p></div></div>
+<form method="post" enctype="multipart/form-data" novalidate style="max-width:720px">
+    {% csrf_token %}
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Datos personales y vehículo</h2>{% if repartidor.Veri %}<span class="insignia ins-verde">Verificado</span>{% else %}<span class="insignia ins-amarillo">En revisión</span>{% endif %}</div>
+        <div class="tarjeta-cuerpo formulario-2col">
+            {% with field=form.nombre %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.telefono %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.tipo_vehiculo %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.placa %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.foto_perfil ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+        </div>
+        <div class="tarjeta-pie grupo-botones" style="justify-content:flex-end">
+            <a class="btn btn-secundario" href="{% url 'repartidor:inicio' %}">Cancelar</a>
+            <button class="btn btn-primario" type="submit">Guardar cambios</button>
+        </div>
+    </section>
+</form>
+{% endblock %}

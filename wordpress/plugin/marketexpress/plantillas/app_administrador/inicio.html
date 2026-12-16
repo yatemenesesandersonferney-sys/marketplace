@@ -1,0 +1,86 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Panel de administración{% endblock %}
+{% block migas %}<strong>Administración</strong> · Resumen{% endblock %}
+{% block panel %}
+<div class="app-cabecera">
+    <div><h1>Dashboard</h1><span class="sr-only">Panel de administración</span><p>Actividad de la plataforma al {% now "j \d\e F, H:i" %}.</p></div>
+    <a class="btn btn-secundario" href="{% url 'administrador:reportes' %}">{% icono "descarga" "ico-sm" %} Exportar ventas</a>
+</div>
+
+<section class="metricas">
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "dinero" %} Ventas totales</span><p class="metrica-valor">{{ ventas_totales|cop }}</p><p class="metrica-nota">Hoy: {{ ventas_hoy|cop }}</p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "paquete" %} Pedidos de hoy</span><p class="metrica-valor">{{ pedidos_hoy }}</p><p class="metrica-nota">Ticket promedio {{ ticket_promedio|cop }}</p></div>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "usuarios" %} Usuarios activos</span><p class="metrica-valor">{{ usuarios_activos }}</p></div>
+    <div class="tarjeta metrica {% if novedades %}metrica-alerta{% endif %}"><span class="metrica-etiqueta">{% icono "alerta" %} Entregas con novedad</span><p class="metrica-valor">{{ novedades }}</p><p class="metrica-nota"><a class="enlace" href="{% url 'envio:inicio' %}?estado=Novedad">Revisar envíos</a></p></div>
+</section>
+
+<section class="tarjeta" style="margin-top:24px">
+    <div class="tarjeta-cabecera"><div><h2>Pendientes de revisión</h2><p>Solicitudes que esperan una decisión del equipo.</p></div></div>
+    <ul class="lista-filas">
+        <li><span class="fila">{% icono "tienda" %} Tiendas por verificar</span><span class="fila"><strong>{{ vendedores_pendientes }}</strong><a class="btn btn-secundario btn-sm" href="{% url 'administrador:verificaciones' %}">Revisar</a></span></li>
+        <li><span class="fila">{% icono "vehiculo" %} Repartidores por verificar</span><span class="fila"><strong>{{ repartidores_pendientes }}</strong><a class="btn btn-secundario btn-sm" href="{% url 'administrador:verificaciones' %}#repartidores">Revisar</a></span></li>
+        <li><span class="fila">{% icono "bandera" %} Publicaciones reportadas</span><span class="fila"><strong>{{ reportes_abiertos }}</strong><a class="btn btn-secundario btn-sm" href="{% url 'administrador:moderacion' %}">Revisar</a></span></li>
+        <li><span class="fila">{% icono "balanza" %} Disputas abiertas</span><span class="fila"><strong>{{ reclamos_abiertos }}</strong><a class="btn btn-secundario btn-sm" href="{% url 'administrador:disputas' %}">Revisar</a></span></li>
+        <li><span class="fila">{% icono "billetera" %} Solicitudes de retiro</span><span class="fila"><strong>{{ retiros_pendientes }}</strong><a class="btn btn-secundario btn-sm" href="{% url 'administrador:retiros' %}">Revisar</a></span></li>
+    </ul>
+</section>
+
+<div class="rejilla-2-1" style="margin-top:24px">
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><div><h2>Ventas últimos 7 días</h2><p>Pagos aprobados</p></div></div>
+        <div class="tarjeta-cuerpo">{% grafico_lineas ventas_7_dias %}</div>
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Día</th><th class="num">Ventas</th></tr></thead>
+                <tbody>
+                    {% for dia in ventas_7_dias reversed %}
+                        <tr><td>{{ dia.fecha|date:"l j" }}{% if forloop.first %} <span class="insignia ins-amarillo sin-punto">Hoy</span>{% endif %}</td><td class="num negrita">{{ dia.total|cop }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <div class="pila-lg">
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Mejores tiendas</h2></div>
+            <ul class="lista-filas">
+                {% for fila in ranking_vendedores %}
+                    <li><span class="fila"><span class="posicion {% if forloop.first %}oro{% endif %}">{{ forloop.counter }}</span>{{ fila.Id_producto__Id_ven__Nom_Nego }}</span><strong>{{ fila.total|cop }}</strong></li>
+                {% empty %}<li class="texto-2">Aún no hay ventas entregadas.</li>{% endfor %}
+            </ul>
+        </section>
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Mejores repartidores</h2></div>
+            <ul class="lista-filas">
+                {% for repartidor in ranking_repartidores %}
+                    <li><span class="fila"><span class="posicion {% if forloop.first %}oro{% endif %}">{{ forloop.counter }}</span>{{ repartidor.Id_repar.Nombre }}</span><span class="texto-2 texto-sm">{{ repartidor.entregas }} entregas{% if repartidor.promedio %} · {{ repartidor.promedio|floatformat:1 }}★{% endif %}</span></li>
+                {% empty %}<li class="texto-2">Aún no hay entregas completadas.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
+
+<section class="tarjeta" style="margin-top:24px">
+    <div class="tarjeta-cabecera"><h2>Pedidos recientes</h2><a class="btn btn-secundario btn-sm" href="{% url 'pedido:inicio' %}">Ver todos</a></div>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th class="num">Total</th><th>Estado</th><th class="acciones"></th></tr></thead>
+            <tbody>
+            {% for pedido in pedidos %}
+                <tr>
+                    <td class="celda-principal">#{{ pedido.pk }}</td>
+                    <td>{{ pedido.Id_clie.Id_clie.Nombre }}</td>
+                    <td class="texto-2">{{ pedido.Fecha|date:"j M Y" }}</td>
+                    <td class="num">{{ pedido.Total|cop }}</td>
+                    <td><span class="insignia ins-{{ pedido.Estado|tono }}">{{ pedido.Estado|etiqueta_estado }}</span></td>
+                    <td class="acciones"><a class="btn btn-fantasma btn-sm" href="{% url 'detalle_pedido:inicio' pedido.pk %}">Ver detalle {% icono "chevron-der" "ico-sm" %}</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="vacio"><p>Aún no hay pedidos.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

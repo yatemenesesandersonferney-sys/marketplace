@@ -1,0 +1,53 @@
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Panel de {{ vendedor.Nom_Nego }}{% endblock %}
+{% block panel %}
+{% if not vendedor.cuenta_bancaria %}
+    <div class="alerta alerta-aviso" style="margin-bottom:16px">{% icono "billetera" %}<div><strong>Vincula tu cuenta bancaria</strong>La necesitas para retirar el dinero de tus ventas. <a class="enlace" href="{% url 'vendedor:editar_negocio' %}">Agregar cuenta</a></div></div>
+{% endif %}
+
+<section class="metricas">
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "dinero" %} Ventas del día</span><p class="metrica-valor">{{ ventas_hoy|cop }}</p></div>
+    <a class="tarjeta metrica {% if pedidos_pendientes %}metrica-alerta{% endif %}" href="{% url 'vendedor:pedidos' %}?estado=Pendiente"><span class="metrica-etiqueta">{% icono "portapapeles" %} Pedidos pendientes</span><p class="metrica-valor">{{ pedidos_pendientes }}</p></a>
+    <a class="tarjeta metrica" href="{% url 'producto:inicio' %}"><span class="metrica-etiqueta">{% icono "caja" %} Productos activos</span><p class="metrica-valor">{{ productos_activos }}</p>{% if productos_sin_stock %}<p class="metrica-nota texto-rojo">{{ productos_sin_stock }} sin existencias</p>{% endif %}</a>
+    <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "estrella" %} Calificación promedio</span><p class="metrica-valor">{% if calificacion_promedio %}{{ calificacion_promedio|floatformat:1 }} <span class="texto-sm" style="color:#eab308">★</span>{% else %}–{% endif %}</p></div>
+</section>
+
+<section class="tarjeta" style="margin-top:16px">
+    <div class="tarjeta-cabecera"><h2>Ventas últimos 7 días</h2><span class="texto-sm texto-2">Total <strong style="color:var(--texto)">{{ ventas_semana|cop }}</strong></span></div>
+    <div class="tarjeta-cuerpo">{% grafico_lineas ventas_7_dias %}</div>
+</section>
+
+<div class="rejilla-2-1" style="margin-top:16px">
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Últimos pedidos</h2><a class="enlace texto-sm" href="{% url 'vendedor:pedidos' %}">Ver todos</a></div>
+        <ul class="lista-filas">
+            {% for pedido in pedidos %}
+                <li>
+                    <div>
+                        <strong>Pedido #{{ pedido.pk }}</strong>
+                        <div class="texto-xs texto-2">{{ pedido.Id_clie.Id_clie.Nombre }} · {{ pedido.Fecha|date:"j M" }}</div>
+                    </div>
+                    <div style="display:grid;justify-items:end;gap:4px">
+                        <span class="insignia ins-{{ pedido.Estado|tono }} sin-punto">{{ pedido.Estado|etiqueta_estado }}</span>
+                        <a class="enlace texto-sm" href="{% url 'vendedor:pedidos' %}?estado={{ pedido.Estado }}">Gestionar</a>
+                    </div>
+                </li>
+            {% empty %}
+                <li style="background:none"><div class="vacio" style="width:100%;padding:24px"><span class="vacio-icono">{% icono "paquete" %}</span><p>No tienes pedidos en curso.</p></div></li>
+            {% endfor %}
+        </ul>
+    </section>
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Más vendidos</h2></div>
+        <ul class="lista-filas">
+            {% for producto in mas_vendidos %}
+                <li><span class="fila"><span class="posicion {% if forloop.first %}oro{% endif %}">{{ forloop.counter }}</span>{{ producto.Id_producto__Nom|truncatechars:26 }}</span><span class="texto-2 texto-sm">{{ producto.unidades }} und.</span></li>
+            {% empty %}
+                <li class="texto-2">Aún no hay ventas entregadas.</li>
+            {% endfor %}
+        </ul>
+        <div class="tarjeta-pie fila-entre"><span class="texto-sm texto-2">Saldo disponible</span><a class="negrita texto-verde" href="{% url 'vendedor:solicitar_retiro' %}">{{ vendedor.saldo|cop }}</a></div>
+    </section>
+</div>
+{% endblock %}

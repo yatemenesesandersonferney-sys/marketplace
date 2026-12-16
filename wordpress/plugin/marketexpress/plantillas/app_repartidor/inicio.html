@@ -1,0 +1,205 @@
+{% extends "app_repartidor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Panel de entregas{% endblock %}
+{% block migas %}<strong>Entregas</strong>{% endblock %}
+{% block atributos_main %}{% if not envios and repartidor.disponible and repartidor.Veri %}data-recargar="15"{% endif %}{% endblock %}
+{% block panel %}
+<div class="app-cabecera" style="margin-bottom:14px">
+    <div><h1>Hola, {{ request.user.get_short_name }}</h1><p>{% if envios %}Tienes {{ envios|length }} entrega{{ envios|length|pluralize }} en curso.{% else %}Acepta una ruta para empezar.{% endif %}</p></div>
+</div>
+
+{% if not repartidor.Veri %}
+    <div class="alerta alerta-aviso" style="margin-bottom:20px">{% icono "reloj" %}<div><strong>Documentos en revisión</strong>Podrás aceptar rutas cuando aprobemos tus documentos. Te avisaremos por correo.</div></div>
+{% endif %}
+
+
+<div data-panel="entrega" class="pila-lg" {% if envios %}data-panel-inicial="entrega"{% endif %}>
+    {% for envio in envios %}
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera">
+                <div><h2>Pedido #{{ envio.Id_Pedido_id }}</h2><p>{{ envio.unidades }} unidad{{ envio.unidades|pluralize:"es" }} · Ganas {{ envio.Costo_Envio|cop }}</p></div>
+                <span class="insignia ins-{{ envio.Estado_envio|tono }}">{{ envio.get_Estado_envio_display }}</span>
+            </div>
+            <div class="tarjeta-cuerpo rejilla-2">
+                <ol class="ruta-pasos">
+                    <li class="{% if envio.Estado_envio == 'Repartidor_asignado' %}actual{% else %}hecho{% endif %}">
+                        <span class="marcador">{% icono "tienda" %}</span>
+                        <div>
+                            <strong>Recoger en {{ envio.tienda.Nom_Nego|default:"la tienda" }}</strong>
+                            <span>{{ envio.tienda.Dire_Nego }}</span>
+                            {% if envio.Estado_envio == "Repartidor_asignado" and envio.navegar_tienda %}<div style="margin-top:8px"><a class="btn btn-secundario btn-sm" href="{{ envio.navegar_tienda }}" target="_blank" rel="noopener noreferrer">{% icono "navegar" "ico-sm" %} Navegar a la tienda</a></div>{% endif %}
+                        </div>
+                    </li>
+                    <li class="{% if envio.Estado_envio == 'En_camino' or envio.Estado_envio == 'Recogido' or envio.Estado_envio == 'Novedad' %}actual{% endif %}">
+                        <span class="marcador">{% icono "ubicacion" %}</span>
+                        <div>
+                            <strong>Entregar a {{ envio.Id_Pedido.Id_clie.Id_clie.Nombre }}</strong>
+                            <span>{{ envio.Direccion_Entrega }}</span>
+                            <div class="texto-sm texto-2">Tel. <a class="enlace" href="tel:{{ envio.Id_Pedido.Id_clie.Id_clie.Telefono }}">{{ envio.Id_Pedido.Id_clie.Id_clie.Telefono }}</a></div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="marcador">{% icono "check" %}</span>
+                        <div>
+                            <strong>Confirmar la entrega</strong>
+                            <span>Pide al cliente su código de entrega y toma la foto.</span>
+                        </div>
+                    </li>
+                </ol>
+
+                <div class="pila">
+                    {% if envio.Estado_envio == "Repartidor_asignado" %}
+                        <form method="post" action="{% url 'repartidor:actualizar_estado' envio.pk %}" class="formulario">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="recogido">
+                            <div class="campo campo-codigo">
+                                <label for="codigo-{{ envio.pk }}">Código del paquete</label>
+                                <input id="codigo-{{ envio.pk }}" name="codigo_paquete" maxlength="40" autocomplete="off" placeholder="ABC123" required>
+                                <span class="ayuda">Escanea el QR de la etiqueta o escribe el código impreso.</span>
+                            </div>
+                            <div id="visor-{{ envio.pk }}" class="escaner" hidden></div>
+                            <div class="grupo-botones">
+                                <button type="button" class="btn btn-secundario" data-escanear="codigo-{{ envio.pk }}" data-visor="visor-{{ envio.pk }}">{% icono "qr" "ico-sm" %} Escanear QR</button>
+                                <button type="submit" class="btn btn-primario" style="flex:1">Confirmar recogida</button>
+                            </div>
+                        </form>
+                    {% elif envio.Estado_envio == "Recogido" %}
+                        <form method="post" action="{% url 'repartidor:actualizar_estado' envio.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="en_camino"><button type="submit" class="btn btn-primario btn-bloque">Iniciar ruta al cliente</button></form>
+                    {% elif envio.Estado_envio == "En_camino" %}
+                        <a class="btn btn-primario btn-bloque" href="{{ envio.navegar_cliente }}" target="_blank" rel="noopener noreferrer">{% icono "mapa" %} Navegar hacia el cliente</a>
+                        <form method="post" action="{% url 'repartidor:actualizar_estado' envio.pk %}" enctype="multipart/form-data" class="formulario confirmar-entrega">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="entregado">
+                            <div>
+                                <h3>¿Ya entregaste el pedido?</h3>
+                                <p class="texto-sm texto-2">Pide al cliente su código de 6 dígitos.</p>
+                            </div>
+                            <div class="campo campo-codigo">
+                                <label for="entrega-{{ envio.pk }}">Código de entrega</label>
+                                <input id="entrega-{{ envio.pk }}" name="codigo_entrega" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required>
+                            </div>
+                            <div class="campo">
+                                <span class="etiqueta-campo">Foto de prueba de entrega <span class="texto-3">(opcional)</span></span>
+                                <label class="subir-archivo" for="foto-{{ envio.pk }}">
+                                    {% icono "camara" %}
+                                    <span data-nombre-archivo>Subir foto</span>
+                                    <input id="foto-{{ envio.pk }}" type="file" name="foto_entrega" accept=".jpg,.jpeg,.png,.webp" capture="environment">
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-exito btn-bloque">{% icono "check" %} Confirmar entrega</button>
+                        </form>
+                        <button type="button" class="btn btn-peligro-suave btn-bloque" data-abrir="novedad-{{ envio.pk }}">{% icono "alerta" "ico-sm" %} Reportar novedad</button>
+                    {% elif envio.Estado_envio == "Novedad" %}
+                        <div class="alerta alerta-error">{% icono "alerta" %}<div><strong>Novedad reportada (intento {{ envio.Intentos }})</strong>{{ envio.Id_Pedido.Motivo_novedad }}</div></div>
+                        <form method="post" action="{% url 'repartidor:actualizar_estado' envio.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="reintentar"><button type="submit" class="btn btn-primario btn-bloque">{% icono "devolver" "ico-sm" %} Reintentar entrega</button></form>
+                    {% endif %}
+                    {% if envio.Id_Pedido.Id_pago.Met == "Efectivo" %}
+                        <div class="alerta alerta-info">{% icono "billetera" %}<div>Pago en efectivo: cobra <strong style="display:inline">{{ envio.Id_Pedido.Total|cop }}</strong> al entregar.</div></div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        {% if envio.Estado_envio == "En_camino" %}
+        <dialog class="dialogo" id="novedad-{{ envio.pk }}" aria-labelledby="titulo-novedad-{{ envio.pk }}">
+            <form method="post" action="{% url 'repartidor:actualizar_estado' envio.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="novedad">
+                <div class="dialogo-cabecera">
+                    <div><h2 id="titulo-novedad-{{ envio.pk }}">Reportar novedad</h2><p>Notificaremos al cliente y a soporte, y se programará un nuevo intento.</p></div>
+                    <button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button>
+                </div>
+                <div class="dialogo-cuerpo formulario">
+                    <div class="campo">
+                        <label for="motivo-{{ envio.pk }}">Motivo</label>
+                        <select id="motivo-{{ envio.pk }}" name="motivo" required>
+                            <option value="">Selecciona un motivo</option>
+                            {% for motivo in motivos_novedad %}<option value="{{ motivo }}">{{ motivo }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="detalle-{{ envio.pk }}">Detalle <span class="texto-3">(opcional)</span></label>
+                        <textarea id="detalle-{{ envio.pk }}" name="detalle" rows="3" maxlength="300"></textarea>
+                    </div>
+                </div>
+                <div class="dialogo-pie">
+                    <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-peligro">Confirmar reporte</button>
+                </div>
+            </form>
+        </dialog>
+        {% endif %}
+    {% empty %}
+        <section class="tarjeta"><div class="vacio"><span class="vacio-icono">{% icono "bicicleta" %}</span><h3>No tienes una entrega en curso</h3><p>Acepta un pedido en «Pedidos disponibles» para empezar una ruta.</p></div></section>
+    {% endfor %}
+    {% if historial_entregas %}
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><div><h2>Entregas que confirmaste</h2><p>Mira si el cliente ya confirmó que las recibió.</p></div></div>
+            <ul class="lista-filas">
+                {% for envio in historial_entregas %}
+                    <li><div><strong>Pedido #{{ envio.Id_Pedido_id }}</strong><div class="texto-xs texto-2">{{ envio.dia|date:"j M" }} · {{ envio.Direccion_Entrega|truncatechars:40 }}</div></div><span class="insignia sin-punto {% if envio.Id_Pedido.Fecha_confirmacion_cliente %}ins-verde{% else %}ins-amarillo{% endif %}">{% if envio.Id_Pedido.Fecha_confirmacion_cliente %}Cliente confirmó{% else %}Falta confirmación del cliente{% endif %}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+</div>
+
+<div data-panel="disponibles" {% if not envios %}data-panel-inicial="disponibles"{% endif %}>
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><div><h2>Pedidos disponibles</h2><p>Pedidos listos para recoger en las tiendas.</p></div><span class="insignia ins-azul sin-punto">{{ disponibles|length }}</span></div>
+        {% if disponibles %}
+            <ul class="lista-filas">
+                {% for envio in disponibles %}
+                    <li>
+                        <div>
+                            <strong>Pedido #{{ envio.Id_Pedido_id }}</strong>
+                            <div class="texto-sm texto-2">{% icono "tienda" "ico-sm" %} {{ envio.tienda.Nom_Nego|default:"Tienda" }} → {{ envio.Direccion_Entrega }}</div>
+                        </div>
+                        <div class="fila">
+                            <strong class="texto-verde">{{ envio.Costo_Envio|cop }}</strong>
+                            <form method="post" action="{% url 'repartidor:aceptar_envio' envio.pk %}" class="en-linea">{% csrf_token %}<button type="submit" class="btn btn-primario btn-sm" {% if not repartidor.disponible or not repartidor.Veri %}disabled{% endif %}>Aceptar ruta</button></form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="vacio"><span class="vacio-icono">{% icono "bicicleta" %}</span><h3>No hay pedidos disponibles ahora</h3><p>{% if repartidor.disponible %}Esta página se actualiza sola cada 15 segundos.{% else %}Activa tu disponibilidad para ver nuevas rutas.{% endif %}</p></div>
+        {% endif %}
+    </section>
+</div>
+
+<div data-panel="ganancias">
+    <section class="metricas">
+        <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "dinero" %} Hoy</span><p class="metrica-valor">{{ ganancias_hoy|cop }}</p></div>
+        <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "grafico" %} Esta semana</span><p class="metrica-valor">{{ ganancias_semana|cop }}</p></div>
+        <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "billetera" %} Total acumulado</span><p class="metrica-valor">{{ repartidor.Gana_Totales|cop }}</p><p class="metrica-nota">{{ entregas_totales }} entrega{{ entregas_totales|pluralize }}</p></div>
+        <div class="tarjeta metrica"><span class="metrica-etiqueta">{% icono "estrella" %} Calificación</span><p class="metrica-valor">{% if calificacion %}{{ calificacion|floatformat:1 }}{% else %}–{% endif %}</p><p class="metrica-nota">{% estrellas calificacion %}</p></div>
+    </section>
+
+    <div class="rejilla-2" style="margin-top:16px">
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Ganancias de los últimos 7 días</h2></div>
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <thead><tr><th>Día</th><th class="num">Entregas</th><th class="num">Ganancia</th></tr></thead>
+                    <tbody>
+                        {% for dia in ultimos_7_dias reversed %}
+                            <tr><td>{{ dia.fecha|date:"l j" }}{% if forloop.first %} <span class="insignia ins-amarillo sin-punto">Hoy</span>{% endif %}</td><td class="num">{{ dia.entregas }}</td><td class="num negrita">{{ dia.total|cop }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Entregas recientes</h2></div>
+            <ul class="lista-filas">
+                {% for envio in historial_entregas %}
+                    <li><div><strong>Pedido #{{ envio.Id_Pedido_id }}</strong><div class="texto-xs texto-2">{{ envio.dia|date:"j M" }} · {{ envio.Direccion_Entrega|truncatechars:40 }}</div></div><div class="fila"><span class="insignia sin-punto {% if envio.Id_Pedido.Fecha_confirmacion_cliente %}ins-verde{% else %}ins-amarillo{% endif %}">{% if envio.Id_Pedido.Fecha_confirmacion_cliente %}Cliente confirmó{% else %}Falta confirmación del cliente{% endif %}</span><span class="texto-verde negrita">+{{ envio.Costo_Envio|cop }}</span></div></li>
+                {% empty %}
+                    <li class="texto-2">Aún no tienes entregas completadas.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

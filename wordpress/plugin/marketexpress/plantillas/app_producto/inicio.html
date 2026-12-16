@@ -1,0 +1,57 @@
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mis productos{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Mis productos{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Mis productos</h1><p>{{ productos|length }} producto{{ productos|length|pluralize }} en tu catálogo.</p></div></div>
+<section class="tarjeta">
+    <form method="get" class="barra-herramientas">
+        <div class="tienda-buscador">
+            {% icono "buscar" "ico-buscar" %}
+            <input type="search" name="q" value="{{ query }}" placeholder="Buscar por nombre" aria-label="Buscar productos">
+        </div>
+        <select name="estado" aria-label="Filtrar por estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option value="publicados" {% if estado == "publicados" %}selected{% endif %}>Publicados</option>
+            <option value="pausados" {% if estado == "pausados" %}selected{% endif %}>Pausados</option>
+            <option value="sin_stock" {% if estado == "sin_stock" %}selected{% endif %}>Sin existencias</option>
+        </select>
+    </form>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Existencias</th><th>Estado</th><th class="acciones">Acciones</th></tr></thead>
+            <tbody>
+            {% for producto in productos %}
+                <tr>
+                    <td>
+                        <div class="pedido-producto">
+                            <span class="miniatura" style="width:44px;height:44px">{% if producto.Foto_url %}<img src="{{ producto.Foto_url.url }}" alt="">{% endif %}</span>
+                            <div><span class="celda-principal">{{ producto.Nom }}</span><div class="celda-sub">ID {{ producto.pk }}{% if producto.envio_gratis %} · Envío gratis{% endif %}</div></div>
+                        </div>
+                    </td>
+                    <td class="texto-2">{{ producto.get_categoria_display }}</td>
+                    <td class="num">{{ producto.Prec|cop }}</td>
+                    <td class="num">{% if producto.Stock %}{{ producto.Stock }}{% else %}<span class="texto-rojo negrita">0</span>{% endif %}</td>
+                    <td>
+                        {% if producto.moderado %}<span class="insignia ins-rojo" title="{{ producto.motivo_moderacion }}">Pausado por moderación</span>
+                        {% elif producto.activo %}<span class="insignia ins-verde">Publicado</span>
+                        {% else %}<span class="insignia ins-gris">Pausado</span>{% endif %}
+                    </td>
+                    <td class="acciones">
+                        <div class="grupo-botones" style="justify-content:flex-end">
+                            <a class="btn btn-secundario btn-sm btn-icono" href="{% url 'producto:editar' producto.pk %}" aria-label="Editar {{ producto.Nom }}" title="Editar">{% icono "editar" "ico-sm" %}</a>
+                            {% if not producto.moderado %}
+                                <form method="post" action="{% url 'producto:cambiar_publicacion' producto.pk %}" class="en-linea">{% csrf_token %}<button class="btn btn-secundario btn-sm btn-icono" type="submit" aria-label="{% if producto.activo %}Pausar{% else %}Publicar{% endif %} {{ producto.Nom }}" title="{% if producto.activo %}Pausar{% else %}Publicar{% endif %}">{% if producto.activo %}{% icono "pausa" "ico-sm" %}{% else %}{% icono "reproducir" "ico-sm" %}{% endif %}</button></form>
+                            {% endif %}
+                            <form method="post" action="{% url 'producto:eliminar' producto.pk %}" class="en-linea" data-confirmar="¿Eliminar «{{ producto.Nom }}»? Si tiene pedidos, se archivará.">{% csrf_token %}<button class="btn btn-peligro-suave btn-sm btn-icono" type="submit" aria-label="Eliminar {{ producto.Nom }}" title="Eliminar">{% icono "papelera" "ico-sm" %}</button></form>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="vacio"><span class="vacio-icono">{% icono "caja" %}</span><h3>{% if query or estado %}Sin resultados{% else %}Aún no has publicado productos{% endif %}</h3><p>Publica tu primer producto para empezar a vender.</p><a class="btn btn-primario" href="{% url 'producto:publicar' %}">Agregar producto</a></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

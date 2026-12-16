@@ -1,0 +1,28 @@
+{% extends "app_usuario/base_panel_lateral.html" %}
+{% load static marketplace %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'app_administrador/css/administrador.css' %}">{% endblock %}
+{% block lateral_titulo %}
+    <span class="avatar avatar-admin">{% icono "escudo" %}</span>
+    <div><strong>Administración</strong><span>{{ request.user.get_short_name }}</span></div>
+{% endblock %}
+{% block navegacion %}
+{% with n=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+    <p class="lateral-grupo">General</p>
+    <a href="{% url 'administrador:inicio' %}" class="{% if ns == 'administrador' and n == 'inicio' %}activo{% endif %}">{% icono "panel" %}<span>Dashboard</span></a>
+    <a href="{% url 'administrador:reportes' %}" class="{% if n == 'reportes' or ns == 'pago' %}activo{% endif %}">{% icono "grafico" %}<span>Reportes</span></a>
+    <p class="lateral-grupo">Revisión</p>
+    <a href="{% url 'administrador:verificaciones' %}" class="{% if n == 'verificaciones' %}activo{% endif %}">{% icono "documento" %}<span>Solicitudes pendientes</span></a>
+    <a href="{% url 'administrador:moderacion' %}" class="{% if n == 'moderacion' %}activo{% endif %}">{% icono "bandera" %}<span>Publicaciones reportadas</span></a>
+    <a href="{% url 'administrador:disputas' %}" class="{% if n == 'disputas' %}activo{% endif %}">{% icono "balanza" %}<span>Disputas abiertas</span></a>
+    <p class="lateral-grupo">Operación</p>
+    <a href="{% url 'pedido:inicio' %}" class="{% if ns == 'pedido' or ns == 'detalle_pedido' %}activo{% endif %}">{% icono "paquete" %}<span>Pedidos</span></a>
+    <a href="{% url 'envio:inicio' %}?estado=Sin_asignar" class="{% if ns == 'envio' %}activo{% endif %}">{% icono "camion" %}<span>Pedidos sin asignar</span></a>
+    <a href="{% url 'administrador:retiros' %}" class="{% if n == 'retiros' %}activo{% endif %}">{% icono "billetera" %}<span>Retiros</span></a>
+    <a href="{% url 'administrador:usuarios' %}" class="{% if n == 'usuarios' %}activo{% endif %}">{% icono "usuarios" %}<span>Usuarios</span></a>
+    <p class="lateral-grupo">Tienda</p>
+    <a href="{% url 'administrador:banner' %}" class="{% if n == 'banner' %}activo{% endif %}">{% icono "megafono" %}<span>Banner</span></a>
+{% endwith %}
+{% endblock %}
+{% block lateral_pie %}
+<form method="post" action="{% url 'administrador:salir' %}">{% csrf_token %}<button type="submit" class="btn btn-secundario btn-bloque btn-sm">{% icono "salir" "ico-sm" %} Salir del modo administrador</button></form>
+{% endblock %}

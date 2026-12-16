@@ -1,0 +1,31 @@
+{% extends "app_vendedor/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mi negocio{% endblock %}
+{% block migas %}<strong>{{ vendedor.Nom_Nego }}</strong> · Mi negocio{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Mi negocio</h1><p>Datos visibles para tus clientes y cuenta para recibir tus retiros.</p></div></div>
+<form method="post" enctype="multipart/form-data" novalidate style="max-width:760px" class="pila-lg">
+    {% csrf_token %}
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><h2>Datos de la tienda</h2>{% if vendedor.verificado %}<span class="insignia ins-verde">Verificada</span>{% endif %}</div>
+        <div class="tarjeta-cuerpo formulario-2col">
+            {% with field=form.nombre_negocio %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.telefono %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.direccion ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.foto_perfil ancho=True %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            <div class="campo campo-ancho"><span class="etiqueta-campo">NIT / RUT</span><span class="texto-2">{{ vendedor.nit_rut|default:"No registrado" }}</span></div>
+        </div>
+    </section>
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera"><div><h2>Cuenta bancaria</h2><p>A esta cuenta transferimos tus retiros.</p></div></div>
+        <div class="tarjeta-cuerpo formulario-2col">
+            {% with field=form.banco %}{% include "app_usuario/_campo.html" %}{% endwith %}
+            {% with field=form.cuenta_bancaria %}{% include "app_usuario/_campo.html" %}{% endwith %}
+        </div>
+    </section>
+    <div class="grupo-botones" style="justify-content:flex-end">
+        <a class="btn btn-secundario" href="{% url 'vendedor:inicio' %}">Cancelar</a>
+        <button class="btn btn-primario" type="submit">Guardar cambios</button>
+    </div>
+</form>
+{% endblock %}

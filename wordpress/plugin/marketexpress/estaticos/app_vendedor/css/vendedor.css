@@ -1,0 +1,19 @@
+/* MarketExpress · Panel de la tienda y etiqueta de envío. */
+
+.etiqueta-envio { width: 100mm; margin: 0 auto; background: #fff; border: 2px solid #000; color: #000; font-size: 12px; }
+.etiqueta-envio > div { padding: 8px 10px; border-bottom: 2px solid #000; }
+.etiqueta-envio > div:last-child { border-bottom: 0; }
+.etiqueta-envio .et-cabecera { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 16px; }
+.etiqueta-envio .et-titulo { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.etiqueta-envio .et-grande { font-size: 15px; font-weight: 700; }
+.etiqueta-envio .et-qr { display: flex; gap: 12px; align-items: center; }
+.etiqueta-envio .et-qr svg { width: 34mm; height: 34mm; }
+.etiqueta-envio .et-codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 26px; font-weight: 800; letter-spacing: .15em; }
+@media print {
+    body { background: #fff; }
+    body::before, .no-imprimir, .cabecera, .pestanas, .barra-acciones, .toasts, .lateral, .app-barra { display: none !important; }
+    .app { display: block; }
+    .app-principal { padding: 0; }
+    .contenedor { padding: 0; }
+    .etiqueta-envio { margin: 0; }
+}

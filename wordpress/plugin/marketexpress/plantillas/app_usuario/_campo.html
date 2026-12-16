@@ -1,0 +1,28 @@
+{% load marketplace %}
+<div class="campo{% if field.errors %} con-error{% endif %}{% if ancho %} campo-ancho{% endif %}">
+    {% with tipo=field.field.widget.input_type icono_nombre=field.name|icono_campo %}
+    {% if tipo == "checkbox" %}
+        <label class="campo-check">{{ field }} {{ field.label }}</label>
+    {% elif tipo == "file" %}
+        <span class="etiqueta-campo">{{ field.label }}{% if not field.field.required %} <span class="texto-3">(opcional)</span>{% endif %}</span>
+        <label class="subir-archivo" for="{{ field.id_for_label }}">
+            {% icono "camara" %}
+            <span data-nombre-archivo>Subir foto</span>
+            {{ field }}
+        </label>
+    {% else %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="texto-3">(opcional)</span>{% endif %}</label>
+        {% if icono_nombre and tipo != "select" %}
+            <div class="control{% if tipo == 'password' %} control-clave{% endif %}">
+                {% icono icono_nombre %}
+                {{ field }}
+                {% if tipo == "password" %}<button type="button" class="ver-clave" data-ver-clave aria-label="Mostrar contraseña">{% icono "ojo" %}</button>{% endif %}
+            </div>
+        {% else %}
+            {{ field }}
+        {% endif %}
+    {% endif %}
+    {% if field.help_text %}<span class="ayuda">{{ field.help_text }}</span>{% endif %}
+    {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    {% endwith %}
+</div>

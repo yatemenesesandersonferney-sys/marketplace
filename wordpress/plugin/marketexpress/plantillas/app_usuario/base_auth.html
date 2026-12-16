@@ -1,0 +1,28 @@
+{% extends "base_general.html" %}
+{% load marketplace %}
+{% block clase_body %}fondo-auth{% endblock %}
+{% block cuerpo %}
+<main class="auth">
+    <aside class="auth-lado" aria-label="MarketExpress">
+        <a class="marca" href="{% url 'inicio_principal' %}"><span class="marca-logo">{% icono "tienda" %}</span><span>Market<b>Express</b></span></a>
+        <div class="auth-lado-texto">
+            {% block auth_lado %}
+                <h2>Las tiendas de tu ciudad, a domicilio</h2>
+                <ul class="auth-beneficios">
+                    <li>{% icono "escudo" %}<span><strong>Tiendas verificadas</strong>Revisamos los documentos de cada vendedor y repartidor.</span></li>
+                    <li>{% icono "billetera" %}<span><strong>Pagos flexibles</strong>Efectivo contraentrega, tarjeta, transferencia o Nequi.</span></li>
+                    <li>{% icono "candado" %}<span><strong>Entregas comprobadas</strong>Cada pedido se entrega con un código que solo tú conoces.</span></li>
+                </ul>
+            {% endblock %}
+        </div>
+        <p class="auth-lado-pie">© {% now "Y" %} MarketExpress</p>
+    </aside>
+    <div class="auth-contenido">
+        <section class="auth-tarjeta {% block clase_tarjeta %}{% endblock %}">
+            <a class="auth-logo" href="{% url 'inicio_principal' %}" aria-label="MarketExpress, ir a la tienda">{% block icono_auth %}{% icono "tienda" %}{% endblock %}</a>
+            {% block auth %}{% endblock %}
+        </section>
+        <p class="auth-pie"><a href="{% url 'inicio_principal' %}">{% icono "flecha-izq" "ico-sm" %} Volver a la tienda</a></p>
+    </div>
+</main>
+{% endblock %}

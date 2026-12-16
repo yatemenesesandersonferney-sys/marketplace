@@ -1,0 +1,27 @@
+{% extends "app_usuario/base_auth.html" %}
+{% load marketplace %}
+{% block titulo %}Acceso de administración{% endblock %}
+{% block clase_tarjeta %}admin{% endblock %}
+{% block icono_auth %}{% icono "escudo" %}{% endblock %}
+{% block auth_lado %}
+    <h2>Área restringida</h2>
+    <ul class="auth-beneficios">
+        <li>{% icono "candado" %}<span><strong>Doble verificación</strong>Además de tu sesión, el panel exige la clave privada de administración.</span></li>
+        <li>{% icono "alerta" %}<span><strong>Intentos limitados</strong>Después de 5 intentos fallidos el acceso se bloquea en esta sesión.</span></li>
+    </ul>
+{% endblock %}
+{% block auth %}
+<h1>Área de administración</h1>
+<p class="subtitulo">Hola, {{ request.user.get_short_name }}. Ingresa la clave privada de administración para continuar.</p>
+<form method="post" class="formulario">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="campo campo-codigo">
+        <label for="clave">Clave de administrador</label>
+        <div class="control">{% icono "escudo" %}<input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="one-time-code" required autofocus></div>
+        <span class="ayuda centro">Tienes 5 intentos por sesión.</span>
+    </div>
+    <button class="btn btn-primario btn-lg btn-bloque" type="submit">Continuar</button>
+</form>
+<div class="auth-enlaces"><a href="{% url 'inicio_principal' %}">Volver a la tienda</a></div>
+{% endblock %}

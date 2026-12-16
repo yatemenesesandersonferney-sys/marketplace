@@ -1,0 +1,79 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Verificaciones{% endblock %}
+{% block migas %}<strong>Administración</strong> · Verificaciones{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Verificaciones pendientes</h1><p>Revisa los documentos antes de habilitar una tienda o un repartidor.</p></div></div>
+
+<section class="seccion">
+    <h2 style="margin-bottom:12px">Tiendas ({{ vendedores|length }})</h2>
+    <div class="rejilla-tarjetas">
+        {% for vendedor in vendedores %}
+            <article class="tarjeta">
+                <div class="tarjeta-cuerpo pila">
+                    <div class="fila-entre"><h3>{{ vendedor.Nom_Nego }}</h3><span class="insignia ins-amarillo">Pendiente</span></div>
+                    <dl class="lista-datos texto-sm">
+                        <div><dt>Responsable</dt><dd>{{ vendedor.Id_ven.Correo }}</dd></div>
+                        <div><dt>NIT / RUT</dt><dd>{{ vendedor.nit_rut|default:"—" }}</dd></div>
+                        <div><dt>Celular</dt><dd>{{ vendedor.Id_ven.Telefono }}</dd></div>
+                        <div><dt>Dirección</dt><dd>{{ vendedor.Dire_Nego }}</dd></div>
+                        <div><dt>Solicitud</dt><dd>{{ vendedor.Id_ven.Fecha_registro|date:"j M Y" }}</dd></div>
+                    </dl>
+                    {% if vendedor.rut_foto_url %}<a class="documento-miniatura" href="{{ vendedor.rut_foto_url }}" target="_blank" rel="noopener">{% icono "documento" %} Ver RUT / NIT</a>{% else %}<p class="texto-sm texto-rojo">Sin documento adjunto</p>{% endif %}
+                </div>
+                <div class="tarjeta-pie grupo-botones">
+                    <button type="button" class="btn btn-secundario btn-sm" data-abrir="rechazar-v-{{ vendedor.pk }}">Rechazar</button>
+                    <form method="post" action="{% url 'administrador:verificar_vendedor' vendedor.pk %}" class="en-linea" style="flex:1">{% csrf_token %}<input type="hidden" name="verificado" value="si"><button type="submit" class="btn btn-exito btn-sm btn-bloque">{% icono "check" "ico-sm" %} Aprobar tienda</button></form>
+                </div>
+            </article>
+            <dialog class="dialogo" id="rechazar-v-{{ vendedor.pk }}">
+                <form method="post" action="{% url 'administrador:verificar_vendedor' vendedor.pk %}">
+                    {% csrf_token %}<input type="hidden" name="verificado" value="no">
+                    <div class="dialogo-cabecera"><div><h2>Rechazar {{ vendedor.Nom_Nego }}</h2><p>Le enviaremos el motivo por correo.</p></div><button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button></div>
+                    <div class="dialogo-cuerpo campo"><label for="motivo-v-{{ vendedor.pk }}">Motivo</label><textarea id="motivo-v-{{ vendedor.pk }}" name="motivo" rows="3" required placeholder="Ej.: El RUT no es legible."></textarea></div>
+                    <div class="dialogo-pie"><button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button><button type="submit" class="btn btn-peligro">Rechazar</button></div>
+                </form>
+            </dialog>
+        {% empty %}
+            <div class="tarjeta"><div class="vacio"><span class="vacio-icono">{% icono "check" %}</span><p>No hay tiendas pendientes.</p></div></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="seccion" id="repartidores">
+    <h2 style="margin-bottom:12px">Repartidores ({{ repartidores|length }})</h2>
+    <div class="rejilla-tarjetas">
+        {% for repartidor in repartidores %}
+            <article class="tarjeta">
+                <div class="tarjeta-cuerpo pila">
+                    <div class="fila-entre"><h3>{{ repartidor.Id_repar.Nombre }}</h3><span class="insignia ins-amarillo">Pendiente</span></div>
+                    <dl class="lista-datos texto-sm">
+                        <div><dt>Correo</dt><dd>{{ repartidor.Id_repar.Correo }}</dd></div>
+                        <div><dt>Celular</dt><dd>{{ repartidor.Id_repar.Telefono }}</dd></div>
+                        <div><dt>Vehículo</dt><dd>{{ repartidor.Tipo_Vehi }}{% if repartidor.Num_Lice != "N/A" %} · {{ repartidor.Num_Lice }}{% endif %}</dd></div>
+                    </dl>
+                    <div class="grupo-botones">
+                        {% if repartidor.Foto_Docu %}<a class="documento-miniatura" href="{{ repartidor.Foto_Docu }}" target="_blank" rel="noopener">{% icono "documento" %} Cédula</a>{% endif %}
+                        {% if repartidor.Foto_Licencia %}<a class="documento-miniatura" href="{{ repartidor.Foto_Licencia }}" target="_blank" rel="noopener">{% icono "documento" %} Licencia</a>{% endif %}
+                        {% if repartidor.Foto_Soat %}<a class="documento-miniatura" href="{{ repartidor.Foto_Soat }}" target="_blank" rel="noopener">{% icono "documento" %} SOAT</a>{% endif %}
+                    </div>
+                </div>
+                <div class="tarjeta-pie grupo-botones">
+                    <button type="button" class="btn btn-secundario btn-sm" data-abrir="rechazar-r-{{ repartidor.pk }}">Rechazar</button>
+                    <form method="post" action="{% url 'administrador:verificar_repartidor' repartidor.pk %}" class="en-linea" style="flex:1">{% csrf_token %}<input type="hidden" name="verificado" value="si"><button type="submit" class="btn btn-exito btn-sm btn-bloque">{% icono "check" "ico-sm" %} Aprobar repartidor</button></form>
+                </div>
+            </article>
+            <dialog class="dialogo" id="rechazar-r-{{ repartidor.pk }}">
+                <form method="post" action="{% url 'administrador:verificar_repartidor' repartidor.pk %}">
+                    {% csrf_token %}<input type="hidden" name="verificado" value="no">
+                    <div class="dialogo-cabecera"><div><h2>Rechazar a {{ repartidor.Id_repar.Nombre }}</h2><p>Le enviaremos el motivo por correo.</p></div><button type="button" class="btn btn-fantasma btn-icono btn-sm" data-cerrar aria-label="Cerrar">{% icono "x" %}</button></div>
+                    <div class="dialogo-cuerpo campo"><label for="motivo-r-{{ repartidor.pk }}">Motivo</label><textarea id="motivo-r-{{ repartidor.pk }}" name="motivo" rows="3" required placeholder="Ej.: El SOAT está vencido."></textarea></div>
+                    <div class="dialogo-pie"><button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button><button type="submit" class="btn btn-peligro">Rechazar</button></div>
+                </form>
+            </dialog>
+        {% empty %}
+            <div class="tarjeta"><div class="vacio"><span class="vacio-icono">{% icono "check" %}</span><p>No hay repartidores pendientes.</p></div></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

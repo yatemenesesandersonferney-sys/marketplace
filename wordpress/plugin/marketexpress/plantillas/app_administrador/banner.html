@@ -1,0 +1,19 @@
+{% extends "app_administrador/base.html" %}
+{% load marketplace %}
+{% block titulo %}Banner{% endblock %}
+{% block panel %}
+<div class="app-cabecera"><div><h1>Banner promocional</h1><p>Mensaje de la franja de promoción que ven todos los visitantes de la tienda.</p></div></div>
+<section class="tarjeta" style="max-width:760px">
+    <div class="franja-promo vista-previa"><div>{% icono "etiqueta" %}<span id="vista-banner">{{ banner.Texto|default:banner_texto }}</span></div></div>
+    <form method="post" class="tarjeta-cuerpo formulario">
+        {% csrf_token %}
+        <div class="campo">
+            <label for="texto">Mensaje</label>
+            <input id="texto" name="texto" maxlength="160" required value="{{ banner.Texto|default:banner_texto }}" oninput="document.getElementById('vista-banner').textContent=this.value">
+            <span class="ayuda">Máximo 160 caracteres. Ej.: Envío gratis en compras superiores a $100.000 · Hasta 50% OFF en tecnología</span>
+        </div>
+        <label class="campo-check"><input type="checkbox" name="activo" value="si" {% if not banner or banner.Activo %}checked{% endif %}> Mostrar este mensaje en la tienda</label>
+        <div><button class="btn btn-primario" type="submit">Guardar banner</button></div>
+    </form>
+</section>
+{% endblock %}

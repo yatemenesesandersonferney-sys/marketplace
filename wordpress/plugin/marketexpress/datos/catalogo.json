@@ -1,0 +1,436 @@
+[
+ {
+  "correo": "catalogo@marketexpress.local",
+  "telefono": "0000000000",
+  "tienda": "MarketExpress Deportes",
+  "productos": [
+   {
+    "Nom": "Coderas acolchadas de voleibol",
+    "categoria": "Deportes",
+    "Prec": 45000,
+    "Stock": 30,
+    "Desc_text": "Protección cómoda y flexible para entrenamientos y partidos.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "coderas-acolchadas-de-voleibol.jpg"
+   },
+   {
+    "Nom": "Red de voleibol reforzada",
+    "categoria": "Deportes",
+    "Prec": 185000,
+    "Stock": 12,
+    "Desc_text": "Red resistente para juego recreativo y entrenamiento.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "red-de-voleibol-reforzada.jpg"
+   },
+   {
+    "Nom": "Balón de voleibol profesional",
+    "categoria": "Deportes",
+    "Prec": 125000,
+    "Stock": 20,
+    "Desc_text": "Balón de voleibol para prácticas y competencias.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "balon-de-voleibol-profesional.jpg"
+   },
+   {
+    "Nom": "Rodilleras deportivas acolchadas",
+    "categoria": "Deportes",
+    "Prec": 58000,
+    "Stock": 25,
+    "Desc_text": "Soporte y protección para movimientos de alto impacto.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "rodilleras-deportivas-acolchadas.jpg"
+   },
+   {
+    "Nom": "Proteína whey sabor vainilla",
+    "categoria": "Suplementos",
+    "Prec": 159000,
+    "Stock": 18,
+    "Desc_text": "Suplemento de proteína en polvo para complementar tu rutina.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "proteina-whey-sabor-vainilla.jpg"
+   },
+   {
+    "Nom": "Creatina monohidratada",
+    "categoria": "Suplementos",
+    "Prec": 89000,
+    "Stock": 22,
+    "Desc_text": "Creatina monohidratada en presentación para entrenamiento.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "creatina-monohidratada.jpg"
+   },
+   {
+    "Nom": "Barras de proteína x 6",
+    "categoria": "Suplementos",
+    "Prec": 42000,
+    "Stock": 40,
+    "Desc_text": "Paquete de barras para llevar a tus entrenamientos.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "barras-de-proteina-x-6.jpg"
+   },
+   {
+    "Nom": "Camiseta deportiva transpirable",
+    "categoria": "Ropa",
+    "Prec": 69000,
+    "Stock": 35,
+    "Desc_text": "Camiseta liviana para entrenar con comodidad.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "camiseta-deportiva-transpirable.jpg"
+   },
+   {
+    "Nom": "Pantaloneta deportiva",
+    "categoria": "Ropa",
+    "Prec": 55000,
+    "Stock": 28,
+    "Desc_text": "Pantaloneta flexible para actividad física.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "pantaloneta-deportiva.jpg"
+   },
+   {
+    "Nom": "Medias deportivas de compresión",
+    "categoria": "Ropa",
+    "Prec": 36000,
+    "Stock": 32,
+    "Desc_text": "Medias cómodas para uso deportivo.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "medias-deportivas-de-compresion.jpg"
+   },
+   {
+    "Nom": "Botella deportiva reutilizable",
+    "categoria": "Accesorios",
+    "Prec": 39000,
+    "Stock": 45,
+    "Desc_text": "Botella reutilizable para hidratarte durante el día.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "botella-deportiva-reutilizable.jpg"
+   },
+   {
+    "Nom": "Bolso deportivo multiuso",
+    "categoria": "Accesorios",
+    "Prec": 98000,
+    "Stock": 15,
+    "Desc_text": "Bolso espacioso para llevar ropa y accesorios deportivos.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "bolso-deportivo-multiuso.jpg"
+   }
+  ]
+ },
+ {
+  "correo": "catalogo-variado@marketexpress.local",
+  "telefono": "0000000001",
+  "tienda": "MarketExpress Tecnología y Hogar",
+  "productos": [
+   {
+    "Nom": "Portátil 15,6\" Core i5, 16 GB RAM, 512 GB SSD",
+    "categoria": "Computadores",
+    "Prec": 2899000,
+    "Stock": 8,
+    "Desc_text": "Portátil para estudio y trabajo con pantalla Full HD y batería de larga duración.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "portatil-156-core-i5-16-gb-ram-512-gb-ssd.jpg"
+   },
+   {
+    "Nom": "Computador de escritorio Ryzen 5 con monitor 24\"",
+    "categoria": "Computadores",
+    "Prec": 3450000,
+    "Stock": 5,
+    "Desc_text": "Equipo completo con teclado y mouse, listo para oficina o diseño.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "computador-de-escritorio-ryzen-5-con-monitor-24.jpg"
+   },
+   {
+    "Nom": "Monitor 27\" Full HD IPS",
+    "categoria": "Computadores",
+    "Prec": 789000,
+    "Stock": 14,
+    "Desc_text": "Monitor con bordes delgados, ideal para trabajar con varias ventanas.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "monitor-27-full-hd-ips.jpg"
+   },
+   {
+    "Nom": "Teclado y mouse inalámbricos",
+    "categoria": "Computadores",
+    "Prec": 119000,
+    "Stock": 30,
+    "Desc_text": "Combo inalámbrico silencioso con receptor USB.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "teclado-y-mouse-inalambricos.jpg"
+   },
+   {
+    "Nom": "Celular Android 6,5\" 128 GB",
+    "categoria": "Celulares",
+    "Prec": 1099000,
+    "Stock": 20,
+    "Desc_text": "Celular con cámara triple, batería de 5.000 mAh y carga rápida.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "celular-android-65-128-gb.jpg"
+   },
+   {
+    "Nom": "Tablet 10\" 64 GB con Wi-Fi",
+    "categoria": "Celulares",
+    "Prec": 899000,
+    "Stock": 12,
+    "Desc_text": "Tablet para clases, lectura y entretenimiento.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "tablet-10-64-gb-con-wi-fi.jpg"
+   },
+   {
+    "Nom": "Cargador rápido USB-C 25 W",
+    "categoria": "Celulares",
+    "Prec": 59000,
+    "Stock": 50,
+    "Desc_text": "Cargador compacto compatible con la mayoría de celulares.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "cargador-rapido-usb-c-25-w.jpg"
+   },
+   {
+    "Nom": "Audífonos inalámbricos con cancelación de ruido",
+    "categoria": "Audio",
+    "Prec": 349000,
+    "Stock": 18,
+    "Desc_text": "Audífonos Bluetooth con hasta 30 horas de batería.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "audifonos-inalambricos-con-cancelacion-de-ruido.jpg"
+   },
+   {
+    "Nom": "Parlante Bluetooth resistente al agua",
+    "categoria": "Audio",
+    "Prec": 189000,
+    "Stock": 22,
+    "Desc_text": "Parlante portátil para la playa, la piscina o la casa.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "parlante-bluetooth-resistente-al-agua.jpg"
+   },
+   {
+    "Nom": "Televisor Smart TV 50\" 4K",
+    "categoria": "Audio",
+    "Prec": 1899000,
+    "Stock": 7,
+    "Desc_text": "Televisor con aplicaciones de streaming y control por voz.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "televisor-smart-tv-50-4k.jpg"
+   },
+   {
+    "Nom": "Consola de videojuegos con dos controles",
+    "categoria": "Videojuegos",
+    "Prec": 2390000,
+    "Stock": 6,
+    "Desc_text": "Consola de última generación con almacenamiento de 1 TB.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "consola-de-videojuegos-con-dos-controles.jpg"
+   },
+   {
+    "Nom": "Control inalámbrico para consola",
+    "categoria": "Videojuegos",
+    "Prec": 269000,
+    "Stock": 15,
+    "Desc_text": "Control ergonómico con vibración y batería recargable.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "control-inalambrico-para-consola.jpg"
+   },
+   {
+    "Nom": "Licuadora de 10 velocidades",
+    "categoria": "Electrodomesticos",
+    "Prec": 229000,
+    "Stock": 16,
+    "Desc_text": "Vaso de vidrio de 1,5 litros y cuchillas de acero inoxidable.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "licuadora-de-10-velocidades.jpg"
+   },
+   {
+    "Nom": "Freidora de aire 4 litros",
+    "categoria": "Electrodomesticos",
+    "Prec": 399000,
+    "Stock": 11,
+    "Desc_text": "Cocina con poco aceite, con temporizador y control de temperatura.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "freidora-de-aire-4-litros.jpg"
+   },
+   {
+    "Nom": "Cafetera de goteo 12 tazas",
+    "categoria": "Electrodomesticos",
+    "Prec": 149000,
+    "Stock": 19,
+    "Desc_text": "Cafetera programable con jarra de vidrio.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "cafetera-de-goteo-12-tazas.jpg"
+   },
+   {
+    "Nom": "Silla de oficina ergonómica",
+    "categoria": "Hogar",
+    "Prec": 529000,
+    "Stock": 9,
+    "Desc_text": "Silla con soporte lumbar, brazos ajustables y base giratoria.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "silla-de-oficina-ergonomica.jpg"
+   },
+   {
+    "Nom": "Juego de sábanas doble 200 hilos",
+    "categoria": "Hogar",
+    "Prec": 129000,
+    "Stock": 25,
+    "Desc_text": "Sábanas suaves de algodón con funda de almohada.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "juego-de-sabanas-doble-200-hilos.jpg"
+   },
+   {
+    "Nom": "Lámpara LED de escritorio",
+    "categoria": "Hogar",
+    "Prec": 79000,
+    "Stock": 27,
+    "Desc_text": "Lámpara con tres tonos de luz y brazo flexible.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "lampara-led-de-escritorio.jpg"
+   },
+   {
+    "Nom": "Tenis urbanos unisex",
+    "categoria": "Ropa",
+    "Prec": 219000,
+    "Stock": 24,
+    "Desc_text": "Tenis cómodos para el día a día.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "tenis-urbanos-unisex.jpg"
+   },
+   {
+    "Nom": "Kit de cuidado facial",
+    "categoria": "Belleza",
+    "Prec": 98000,
+    "Stock": 20,
+    "Desc_text": "Limpiador, tónico e hidratante para todo tipo de piel.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "kit-de-cuidado-facial.jpg"
+   },
+   {
+    "Nom": "Secador de cabello 2.000 W",
+    "categoria": "Belleza",
+    "Prec": 139000,
+    "Stock": 13,
+    "Desc_text": "Secador con dos velocidades y aire frío.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "secador-de-cabello-2000-w.jpg"
+   },
+   {
+    "Nom": "Bloques de construcción 500 piezas",
+    "categoria": "Juguetes",
+    "Prec": 119000,
+    "Stock": 17,
+    "Desc_text": "Juego de construcción para mayores de 6 años.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "bloques-de-construccion-500-piezas.jpg"
+   },
+   {
+    "Nom": "Cuaderno argollado 5 materias x 3",
+    "categoria": "Libros",
+    "Prec": 36000,
+    "Stock": 60,
+    "Desc_text": "Paquete de cuadernos cuadriculados para el colegio o la universidad.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "cuaderno-argollado-5-materias-x-3.jpg"
+   },
+   {
+    "Nom": "Novela bestseller en pasta blanda",
+    "categoria": "Libros",
+    "Prec": 59000,
+    "Stock": 30,
+    "Desc_text": "Una de las novelas más vendidas del año.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "novela-bestseller-en-pasta-blanda.jpg"
+   },
+   {
+    "Nom": "Alimento para perro adulto 8 kg",
+    "categoria": "Mascotas",
+    "Prec": 145000,
+    "Stock": 21,
+    "Desc_text": "Alimento balanceado para perros adultos de raza mediana.",
+    "mas_vendido": 1,
+    "envio_gratis": 1,
+    "foto": "alimento-para-perro-adulto-8-kg.jpg"
+   },
+   {
+    "Nom": "Cama acolchada para mascota",
+    "categoria": "Mascotas",
+    "Prec": 89000,
+    "Stock": 14,
+    "Desc_text": "Cama lavable para perros y gatos pequeños.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "cama-acolchada-para-mascota.jpg"
+   },
+   {
+    "Nom": "Taladro percutor inalámbrico 20 V",
+    "categoria": "Herramientas",
+    "Prec": 349000,
+    "Stock": 10,
+    "Desc_text": "Incluye dos baterías, cargador y maletín.",
+    "mas_vendido": 0,
+    "envio_gratis": 1,
+    "foto": "taladro-percutor-inalambrico-20-v.jpg"
+   },
+   {
+    "Nom": "Juego de destornilladores x 32",
+    "categoria": "Herramientas",
+    "Prec": 69000,
+    "Stock": 26,
+    "Desc_text": "Puntas intercambiables para reparaciones en casa.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "juego-de-destornilladores-x-32.jpg"
+   },
+   {
+    "Nom": "Café colombiano en grano 500 g",
+    "categoria": "Mercado",
+    "Prec": 32000,
+    "Stock": 45,
+    "Desc_text": "Café de origen, tostión media.",
+    "mas_vendido": 1,
+    "envio_gratis": 0,
+    "foto": "cafe-colombiano-en-grano-500-g.jpg"
+   },
+   {
+    "Nom": "Aceite de oliva extra virgen 1 L",
+    "categoria": "Mercado",
+    "Prec": 48000,
+    "Stock": 33,
+    "Desc_text": "Aceite de oliva prensado en frío.",
+    "mas_vendido": 0,
+    "envio_gratis": 0,
+    "foto": "aceite-de-oliva-extra-virgen-1-l.jpg"
+   }
+  ]
+ }
+]

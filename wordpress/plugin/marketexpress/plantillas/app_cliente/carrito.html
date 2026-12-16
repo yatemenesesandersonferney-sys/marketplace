@@ -1,0 +1,64 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Carrito{% endblock %}
+{% block cliente_contenido %}
+<div class="cabecera-pagina">
+    <div>
+        <h1>Carrito de compras</h1>
+        <p>{% if items %}{{ carrito_cantidad }} unidad{{ carrito_cantidad|pluralize:"es" }} en tu carrito.{% else %}Revisa tus productos antes de pagar.{% endif %}</p>
+    </div>
+</div>
+{% if items %}
+<div class="dos-columnas">
+    <section class="tarjeta" aria-label="Productos del carrito">
+        {% for item in items %}
+            <article class="item-carrito">
+                <a class="item-carrito-imagen" href="{% url 'cliente:detalle_producto' item.producto.Id_prod %}">
+                    {% if item.producto.Foto_url %}<img src="{{ item.producto.Foto_url.url }}" alt="{{ item.producto.Nom }}">{% else %}<span class="sin-imagen">{% icono "caja" %}</span>{% endif %}
+                </a>
+                <div>
+                    <h3><a href="{% url 'cliente:detalle_producto' item.producto.Id_prod %}">{{ item.producto.Nom }}</a></h3>
+                    <p class="texto-sm texto-2">{{ item.producto.Prec|cop }} c/u · {{ item.producto.Stock }} disponibles</p>
+                    <div class="cantidad" role="group" aria-label="Cantidad de {{ item.producto.Nom }}">
+                        <form method="post" action="{% url 'cliente:cambiar_cantidad' item.producto.Id_prod 'restar' %}">{% csrf_token %}<button type="submit" aria-label="Quitar una unidad">{% icono "menos" "ico-sm" %}</button></form>
+                        <span aria-live="polite">{{ item.cantidad }}</span>
+                        <form method="post" action="{% url 'cliente:cambiar_cantidad' item.producto.Id_prod 'sumar' %}">{% csrf_token %}<button type="submit" aria-label="Agregar una unidad" {% if item.cantidad >= item.producto.Stock %}disabled{% endif %}>{% icono "mas" "ico-sm" %}</button></form>
+                    </div>
+                </div>
+                <div class="item-carrito-total">
+                    <span>{{ item.subtotal|cop }}</span>
+                    <form method="post" action="{% url 'cliente:eliminar_carrito' item.producto.Id_prod %}">{% csrf_token %}<button class="btn btn-fantasma btn-sm" type="submit" aria-label="Eliminar {{ item.producto.Nom }}">{% icono "papelera" "ico-sm" %} Eliminar</button></form>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+
+    <aside class="tarjeta columna-fija">
+        <div class="tarjeta-cabecera"><h2>Resumen del pedido</h2></div>
+        <div class="tarjeta-cuerpo">
+            <div class="resumen-fila"><span>Subtotal</span><strong>{{ subtotal|cop }}</strong></div>
+            <div class="resumen-fila"><span>IVA (19%)</span><strong>{{ impuestos|cop }}</strong></div>
+            <div class="resumen-fila"><span>Envío</span><strong>{% if costo_envio %}{{ costo_envio|cop }}{% else %}<span class="texto-verde">Gratis</span>{% endif %}</strong></div>
+            <div class="resumen-fila resumen-total"><span>Total</span><strong>{{ total|cop }}</strong></div>
+            {% if costo_envio %}
+                <div class="progreso-envio">
+                    Te faltan <strong>{{ falta_envio_gratis|cop }}</strong> para tener envío gratis.
+                    <div class="pista"><i style="width:{{ avance_envio }}%"></i></div>
+                </div>
+            {% endif %}
+            <a class="btn btn-primario btn-lg btn-bloque" style="margin-top:16px" href="{% url 'cliente:checkout' %}">Realizar pedido</a>
+            <a class="btn btn-fantasma btn-bloque" style="margin-top:6px" href="{% url 'cliente:inicio' %}">Seguir comprando</a>
+        </div>
+    </aside>
+</div>
+{% else %}
+<section class="tarjeta">
+    <div class="vacio">
+        <span class="vacio-icono">{% icono "carrito" %}</span>
+        <h3>Tu carrito está vacío</h3>
+        <p>Explora el catálogo y agrega lo que necesites.</p>
+        <a class="btn btn-primario" href="{% url 'cliente:inicio' %}">Explorar productos</a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

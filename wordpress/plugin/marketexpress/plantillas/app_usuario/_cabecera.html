@@ -1,0 +1,45 @@
+{% load marketplace %}
+<header class="cabecera">
+    <div class="cabecera-interior">
+        <a class="marca" href="{% if request.user.TD == 'Vendedor' %}{% url 'vendedor:inicio' %}{% elif request.user.TD == 'Repartidor' %}{% url 'repartidor:inicio' %}{% else %}{% url 'inicio_principal' %}{% endif %}">
+            <span class="marca-logo">{% icono "tienda" %}</span>
+            <span>Market<b>Express</b></span>
+        </a>
+        {% if request.user.is_authenticated %}
+            <span class="rol-insignia">
+                {% if request.session.admin_access_granted and request.resolver_match.namespace in "administrador pedido envio pago calificacion detalle_pedido notificacion" %}<strong>Administrador</strong> · Gestionar
+                {% elif request.user.TD == "Vendedor" %}<strong>Vendedor</strong> · Vender
+                {% elif request.user.TD == "Repartidor" %}<strong>Repartidor</strong> · Repartir
+                {% elif request.user.TD == "Administrador" %}<strong>Administrador</strong> · Comprar
+                {% else %}<strong>Cliente</strong> · Comprar{% endif %}
+            </span>
+
+            <nav class="cabecera-acciones" aria-label="Tu cuenta">
+                {% include "app_notificacion/_campana.html" %}
+                <a class="icono-accion" href="{% if request.user.TD == 'Cliente' %}{% url 'cliente:perfil' %}{% elif request.user.TD == 'Vendedor' %}{% url 'vendedor:editar_negocio' %}{% elif request.user.TD == 'Repartidor' %}{% url 'repartidor:editar_perfil' %}{% else %}{% url 'notificacion:lista' %}{% endif %}" aria-label="Mi perfil" title="Mi perfil">{% icono "usuario" %}</a>
+                {% if request.user.TD == "Cliente" %}
+                    <a class="icono-accion" href="{% url 'cliente:carrito' %}" aria-label="Carrito ({{ carrito_cantidad }} productos)" title="Carrito">
+                        {% icono "carrito" %}
+                        {% if carrito_cantidad %}<span class="contador-badge">{{ carrito_cantidad }}</span>{% endif %}
+                    </a>
+                {% endif %}
+                {% if request.user.puede_entrar_admin %}
+                    <a class="icono-accion admin" href="{% url 'administrador:acceso' %}" aria-label="Administración" title="Administración">{% icono "escudo" %}</a>
+                {% endif %}
+                <a class="icono-accion ocultar-movil" href="{% url 'inicio_principal' %}" aria-label="Ir a la tienda" title="Ir a la tienda">{% icono "inicio" %}</a>
+                <form method="post" action="{% url 'usuario:logout' %}" class="en-linea">
+                    {% csrf_token %}
+                    <button type="submit" class="icono-accion" aria-label="Cerrar sesión" title="Cerrar sesión">{% icono "salir" %}</button>
+                </form>
+            </nav>
+        {% else %}
+            <nav class="cabecera-acciones" aria-label="Accesos">
+                <a class="enlace-cabecera ocultar-movil" href="{% url 'register' %}?role=vendedor">Vende con nosotros</a>
+                <a class="enlace-cabecera ocultar-movil" href="{% url 'register' %}?role=repartidor">Reparte con nosotros</a>
+                <a class="enlace-cabecera" href="{% url 'usuario:login' %}">Ingresar</a>
+                <a class="btn btn-primario btn-sm" href="{% url 'register' %}">Crear cuenta</a>
+                <a class="icono-accion admin" href="{% url 'administrador:acceso' %}" aria-label="Administración" title="Administración">{% icono "escudo" %}</a>
+            </nav>
+        {% endif %}
+    </div>
+</header>

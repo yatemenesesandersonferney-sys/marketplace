@@ -1,0 +1,33 @@
+{% extends "app_cliente/base.html" %}
+{% load marketplace %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block cliente_contenido %}
+<div class="cabecera-pagina"><div><h1>Mi perfil</h1><p>Tus datos de contacto y de entrega.</p></div></div>
+<div class="rejilla-2-1">
+    <section class="tarjeta">
+        <div class="tarjeta-cuerpo perfil-cabecera">
+            <span class="avatar avatar-lg">{% if cliente.Foto_perfil %}<img src="{{ cliente.Foto_perfil.url }}" alt="Foto de {{ usuario.Nombre }}">{% else %}{{ usuario.Nombre|iniciales }}{% endif %}</span>
+            <div style="flex:1">
+                <h2>{{ usuario.Nombre }}</h2>
+                <p class="texto-2 texto-sm">Cliente desde {{ usuario.Fecha_registro|date:"F \d\e Y" }}</p>
+            </div>
+            <a class="btn btn-secundario" href="{% url 'cliente:editar_perfil' %}">{% icono "editar" "ico-sm" %} Editar</a>
+        </div>
+        <div class="tarjeta-pie">
+            <dl class="lista-datos">
+                <div><dt>Correo</dt><dd>{{ usuario.Correo }}</dd></div>
+                <div><dt>Celular</dt><dd>{{ usuario.Telefono }}</dd></div>
+                <div><dt>Dirección de entrega</dt><dd>{{ cliente.Dire }}</dd></div>
+            </dl>
+        </div>
+    </section>
+    <aside class="pila-lg">
+        <div class="metricas" style="grid-template-columns:1fr 1fr">
+            <div class="tarjeta metrica"><span class="metrica-etiqueta">Pedidos</span><p class="metrica-valor">{{ total_pedidos }}</p></div>
+            <div class="tarjeta metrica"><span class="metrica-etiqueta">En curso</span><p class="metrica-valor">{{ pedidos_activos }}</p></div>
+        </div>
+        <a class="tarjeta tarjeta-cuerpo fila-entre" href="{% url 'cliente:pedidos' %}"><span class="fila">{% icono "paquete" %} Ver mis pedidos</span>{% icono "chevron-der" %}</a>
+        <a class="tarjeta tarjeta-cuerpo fila-entre" href="{% url 'usuario:recuperar' %}"><span class="fila">{% icono "candado" %} Cambiar contraseña</span>{% icono "chevron-der" %}</a>
+    </aside>
+</div>
+{% endblock %}
